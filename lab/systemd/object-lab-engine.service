@@ -1,0 +1,20 @@
+[Unit]
+Description=Object Lab Rust reconstruction engine
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=objectlab
+Group=objectlab
+EnvironmentFile=/etc/object-lab/engine.env
+ExecStart=/opt/object-lab/bin/object-engine-service
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,30 @@
+{
+  "record_id": "step-08-e-universal-core-profile-contract",
+  "step_id": "08",
+  "module": "object_core_profile",
+  "kind": "verification",
+  "observed": [
+    "The shared Rust core now has a universal profile contract with validated stage IDs 1 through 13, quality selection, supported depth storage, F32 geometry and UV storage, memory and UV buffer budgets, and UV chart limits.",
+    "Unsupported F64 geometry or UV requests and serialized stage IDs outside 1 through 13 are rejected rather than reported as implemented.",
+    "The Rust workspace passed 63 tests and the shared core crate passed a wasm32-unknown-unknown compile check with the already installed target.",
+    "Production geometry V1 and the per-face UV atlas were not replaced. No category-specific Rust modules or duplicate engine were introduced."
+  ],
+  "inferred": [
+    "Independent future product adapters can use the same core profile without embedding domain assumptions in the reconstruction algorithms."
+  ],
+  "limitations": [
+    "Stage IDs reserve positions; they do not prove all thirteen stages are implemented. Browser profile controls and WASM runtime behavior were not tested.",
+    "No industrial or medical accuracy, regulatory suitability, product deployment, licensing integration or model training is claimed."
+  ],
+  "artifacts": [
+    {"path":"engine/src/object_core_profile.rs","role":"source"},
+    {"path":"engine/src/lib.rs","role":"source"},
+    {"path":"UNIVERSAL_CORE_ARCHITECTURE.md","role":"report"},
+    {"path":"STEP_08_OBJECT_UV_TEXTURE.md","role":"report"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu check --target wasm32-unknown-unknown -p object-engine-core --quiet","result":"pass"}
+  ],
+  "model_training": false
+}

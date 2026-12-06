@@ -1,0 +1,21 @@
+[Unit]
+Description=Object Lab Python AI service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=objectlab
+Group=objectlab
+WorkingDirectory=/opt/object-lab/lab
+EnvironmentFile=/etc/object-lab/ai.env
+ExecStart=/opt/object-lab/venv/bin/uvicorn ai_service:app --host 10.0.0.13 --port 8791 --workers 1
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

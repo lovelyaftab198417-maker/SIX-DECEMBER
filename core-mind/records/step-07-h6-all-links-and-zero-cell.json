@@ -1,0 +1,68 @@
+{
+  "record_id": "step-07-h6-all-links-and-zero-cell",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "verification",
+  "observed": [
+    "Among 45 unique unresolved multi-cell zero scalar fields, independent finite angular sampling found a multi-sheet sign signal in 19 and no such signal in 26.",
+    "The seed-7 zero-cell raw mesh has a four-incident-face edge between vertex IDs 23 and 25. At its midpoint, independent piecewise-trilinear evaluation gave +0.10259362096354963.",
+    "A radius-0.02 grid-unit circle at the seed-7 abnormal edge midpoint had 720 positive samples and zero sign transitions.",
+    "The guarded cube extractor continues to reject the abnormal mesh. No production extraction code was modified."
+  ],
+  "inferred": [
+    "The seed-7 mesh edge is unlikely to represent a genuine zero-level contact at its sampled midpoint; polygon fan triangulation or shared-face ownership requires further source-level investigation."
+  ],
+  "limitations": [
+    "Finite angular sampling is not a certified proof of mathematical singularity or regularity; the 19 and 26 groups are evidence signals, not accepted topology classifications.",
+    "The exact cause of the seed-7 four-face edge has not been isolated to one extraction decision. No topology correction has been accepted.",
+    "Production V1 remains active, the cube path remains experimental, and Step 08 remains on hold. Core Mind is an evidence ledger, not model training."
+  ],
+  "artifacts": [
+    {
+      "path": "STEP_07_OBJECT_GEOMETRY.md",
+      "role": "report",
+      "sha256": "926bff90a1884109b306adc44436c7cceb83327cb79ea7fc844ce0443d68b012"
+    },
+    {
+      "path": "scripts/classify_multicell_zero_links.py",
+      "role": "test",
+      "sha256": "d984c537c793eac6c1f4c9e06020d3cf3568bbf583dfe7bec0fb8b6a6fd2848a"
+    },
+    {
+      "path": "scripts/analyze_multicell_zero.py",
+      "role": "test",
+      "sha256": "0e3832ebff49b11e5c73537916f238241ce94e9bc8132e70ae7efd29e8933f02"
+    },
+    {
+      "path": "outputs/step-07/cube-multicell-zero-all-links.json",
+      "role": "output",
+      "sha256": "d633af917c06bae6e28bcfbb1136b7f3a594791990746c2e1d284f6763a2b15f"
+    },
+    {
+      "path": "outputs/step-07/cube-multicell-trace-7-3.json",
+      "role": "output",
+      "sha256": "858e0de413cef1a216227411954a7914221195a3ca848961be4fca6ba201f483"
+    },
+    {
+      "path": "outputs/step-07/cube-multicell-zero-local-analysis.json",
+      "role": "output",
+      "sha256": "8f53406b7a150258215b392191712bde4d416114390dcee18e4be607122ef4bc"
+    }
+  ],
+  "evidence": [
+    {
+      "command": ".venv\\Scripts\\python.exe scripts/classify_multicell_zero_links.py",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet -- multicell_trace 7 3",
+      "result": "pass"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe scripts/analyze_multicell_zero.py",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T09:58:22.478Z"
+}

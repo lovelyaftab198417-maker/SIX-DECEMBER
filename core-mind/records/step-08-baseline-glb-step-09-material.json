@@ -1,0 +1,33 @@
+{
+  "record_id":"step-08-baseline-glb-step-09-material",
+  "step_id":"09",
+  "module":"object_uv_object_material_glb",
+  "kind":"verification",
+  "observed":[
+    "The seven unresolved synthetic adaptive-atlas seams were documented as known limitations and no further seam experiment was run.",
+    "An opt-in GLB exporter accepts the validated per-face UV baseline, checks geometry and UV fingerprints and atlas dimensions, and enforces a 256 MiB conservative preflight. A small fixture verified embedded PNG reference, TEXCOORD_0 count and altered-geometry rejection.",
+    "The existing material contract now validates finite RGBA, roughness and metallic values in [0,1]. Textured GLB output uses neutral RGB factor and BLEND alpha mode; translucent untextured output also uses BLEND.",
+    "Angular exposes roughness, metallic and opacity controls using the existing manifest fields and rejects invalid input.",
+    "Rust workspace tests passed 73 of 73; Angular tests 2 of 2; core WASM compilation and Angular production build passed."
+  ],
+  "inferred":[],
+  "limitations":[
+    "Full 754180-face V1 UV GLB export was not executed; the current face-duplicating writer is expected to exceed the 256 MiB preflight.",
+    "UV WASM bindings, Angular atlas preview, adaptive-atlas GLB compatibility, actual-photo validation and standard GLB viewer appearance remain unverified. No model training occurred."
+  ],
+  "artifacts":[
+    {"path":"STEP_08_OBJECT_UV_TEXTURE.md","role":"report","sha256":"e33a303af9f86617abdf3525349654045e2fe50ac4fea49ad08e9f6b783abda3"},
+    {"path":"STEP_09_OBJECT_MATERIAL.md","role":"report","sha256":"0753e3f1eada4eb708c1703db25401586ab1b45107192764d749ce6fb0a83544"},
+    {"path":"engine/src/glb.rs","role":"source","sha256":"7c7c804c41be786a665b8b72fda214a5e415b8bcc12c83e7a44f4332d699c107"},
+    {"path":"engine/src/types.rs","role":"source","sha256":"3fb6d56a7f119d5aae16140ff1c0170a9cde7ae49bfe25a7b911ab399a51e837"},
+    {"path":"web/src/app/app.ts","role":"source","sha256":"897ddb402f44a58bce3a3f18ce1b2af5f99c5a7db9682fd84d22e689c1898ab0"}
+  ],
+  "evidence":[
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu check -p object-engine-core --target wasm32-unknown-unknown --quiet","result":"pass"},
+    {"command":"npm test","result":"pass"},
+    {"command":"npm run build","result":"pass"}
+  ],
+  "model_training":false,
+  "recorded_at":"2026-11-26T16:15:00Z"
+}

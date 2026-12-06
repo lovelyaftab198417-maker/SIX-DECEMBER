@@ -1,0 +1,9 @@
+{
+  "name": "object-reconstruction-engine-root",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/check-project.mjs",
+    "build": "npm --prefix web run build",
+    "start": "npm --prefix web run start"
+  }
+}

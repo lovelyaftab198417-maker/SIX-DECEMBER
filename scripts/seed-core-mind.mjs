@@ -1,0 +1,33 @@
+import {saveRecord} from './core-mind-ledger.mjs';
+
+const records=[
+  {record_id:'step-01-reconstruction-baseline',step_id:'01',module:'object_reconstruction',kind:'verification',
+    observed:['Rust workspace includes local object reconstruction and GLB framing tests.'],
+    inferred:['Image-only views cannot directly observe hidden surfaces or depth.'],
+    limitations:['This record does not certify reconstruction quality for arbitrary real photographs.'],
+    artifacts:[{path:'engine/src/lib.rs',role:'source'}],
+    evidence:[{command:'cargo test --workspace --offline',result:'pass'}],model_training:false},
+  {record_id:'step-02-mask-baseline',step_id:'02',module:'object_mask',kind:'verification',
+    observed:['Binary and soft mask processing is implemented in Rust and exposed to the browser through WebAssembly.'],
+    inferred:[],limitations:['Fully opaque images require independent background segmentation.'],
+    artifacts:[{path:'engine/src/object_mask.rs',role:'source'},{path:'STEP_02_OBJECT_MASK.md',role:'report'}],
+    evidence:[{command:'cargo test --workspace --offline',result:'pass'},{command:'node scripts/validate-mask-browser.mjs',result:'pass'}],model_training:false},
+  {record_id:'step-03-segmentation-baseline',step_id:'03',module:'object_segmentation',kind:'verification',
+    observed:['Basic and Advanced object-agnostic segment maps and metadata are implemented and browser-tested.'],
+    inferred:['Color regions and connected components are not semantic object parts.'],
+    limitations:['No ONNX model is installed; Intelligent mode is only an adapter contract.'],
+    artifacts:[{path:'engine/src/object_segmentation.rs',role:'source'},{path:'STEP_03_STATUS.md',role:'report'}],
+    evidence:[{command:'cargo test --workspace --offline',result:'pass'},{command:'node scripts/validate-mask-browser.mjs',result:'pass'}],model_training:false},
+  {record_id:'step-04-boundary-baseline',step_id:'04',module:'object_boundary',kind:'verification',
+    observed:['The local boundary engine preserves contour hierarchy and exports JSON and SVG.','A local Chrome sample produced aligned mask, boundaries, and preview.'],
+    inferred:[],limitations:['The chat reference images were not tested as local files.','RSS deltas are not peak RAM.'],
+    artifacts:[{path:'engine/src/object_boundary.rs',role:'source'},{path:'web/public/object-boundary.config.json',role:'config'},
+      {path:'STEP_04_OBJECT_BOUNDARY.md',role:'report'}],
+    evidence:[{command:'cargo test --workspace --offline',result:'pass'},{command:'npm test',result:'pass'},
+      {command:'node scripts/validate-mask-browser.mjs',result:'pass'}],model_training:false},
+  {record_id:'step-04-user-visual-reference',step_id:'04',module:'object_boundary',kind:'reference',
+    observed:['User shared a white binary object silhouette on black and a gray-fill preview with green exterior and blue internal lines.'],
+    inferred:[],limitations:['The two chat images have no project file path or hash; no pixel-level comparison has been run.'],
+    artifacts:[],evidence:[{command:'Pixel-level comparison with local reference images',result:'not_run'}],model_training:false},
+];
+for(const record of records)console.log(await saveRecord(record));

@@ -1,0 +1,31 @@
+@use 'tailwindcss';
+
+:root {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #e6f0f5;
+    background: #07131d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+select,
+input[type="file"] {
+    max-width: 100%;
+    min-width: 0;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}

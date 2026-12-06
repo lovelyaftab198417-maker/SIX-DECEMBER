@@ -1,0 +1,45 @@
+{
+  "record_id": "step-06-user-volume-reference",
+  "step_id": "06",
+  "module": "object_volume",
+  "kind": "reference",
+  "observed": [
+    "User supplied a three-view silhouette composite in chat and object-volume-report.json plus object-volume.npz in Downloads. The chat image has not been inspected as a pixel file.",
+    "The report declares shape_yxz [384,256,96], 745880 occupied of 9437184 voxels, front_iou 1.0, method single_view_symmetric_proxy, observed_views [front], inferred_views [back,left,right,top,bottom], and arbitrary voxel units.",
+    "The NPZ contains occupancy bool [384,256,96], axis_order YXZ, method single_view_symmetric_proxy, and voxel_size 1.0. Measured occupied count is 745880; occupancy is exactly symmetric along the Z axis.",
+    "External source SHA-256: report 1cca6bf85a046edea51bc3be4700a1b57f04a191755412767332b1f40dc29a1d; NPZ 32d37497cfa117123bed325be560014a8719558d4d438a4bf080862fa2d22383.",
+    "The later report (1) JSON has the same SHA-256 as the first report, and projections (1) and (2) PNGs have the same SHA-256 b6ed60e1226750ae8e1472faee425038cb1310e05916a188ae6bce3d0d03de05."
+  ],
+  "inferred": [
+    "The volume represents a single-front-view symmetric thickness proxy; it does not demonstrate calibrated fusion of the three views depicted in chat.",
+    "Front IoU 1.0 measures agreement with the source front silhouette only, not hidden-surface accuracy or physical dimensions."
+  ],
+  "limitations": [
+    "No source front mask file or per-view camera calibration was supplied for independent IoU verification.",
+    "The supplied projection PNG is a visual preview. It does not establish independently observed side or top camera views.",
+    "No model training, measured depth, mesh generation, or GLB validation follows from these files."
+  ],
+  "artifacts": [
+    {
+      "path": "core-mind/references/step-06-object-volume-report.json",
+      "role": "report",
+      "sha256": "b91858b51fa974900ad3d69fdd2b78bc0e873b8b6e2b6766bcc299e8e197884e"
+    },
+    {
+      "path": "core-mind/references/step-06-user-volume.npz",
+      "role": "output",
+      "sha256": "32d37497cfa117123bed325be560014a8719558d4d438a4bf080862fa2d22383"
+    },
+    {
+      "path": "core-mind/references/step-06-user-projections.png",
+      "role": "output",
+      "sha256": "b6ed60e1226750ae8e1472faee425038cb1310e05916a188ae6bce3d0d03de05"
+    }
+  ],
+  "evidence": [
+    {"command": "Inspect NPZ arrays, compare shape and occupied count with report, check Z-axis symmetry", "result": "pass"},
+    {"command": "Recompute front IoU against source mask and verify multi-view calibration", "result": "not_run"}
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-25T17:24:36.000Z"
+}

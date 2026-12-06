@@ -1,0 +1,65 @@
+{
+  "record_id": "step-07-h2-scalar-memory-diagnostic",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "correction",
+  "observed": [
+    "An isolated allocation-lifetime experiment released the scalar field before experimental mesh orientation. Native process peak RSS fell from 134459392 to 95268864 bytes, while position and face outputs remained byte-for-byte identical by SHA-256.",
+    "The lifetime experiment produced 131600 vertices, 263196 faces, one watertight component, 648.6691 ms extraction plus orientation and 294.8415 ms validation.",
+    "A deterministic extended sweep ran 1416 fixtures: 254 corner patterns in four scalar styles and 400 randomized 4x4x4 multi-cell fields. It found 498 invalid meshes, all in near-zero corner styles.",
+    "The 254 binary, 254 nonbinary weighted corner and 400 randomized multi-cell fixtures had no validator failures in this sweep. The 254 uniformly near-zero and 244 mixed near-zero corner fixtures failed.",
+    "Temporarily removing the fixed small-triangle cutoff did not reduce the 498 failures, so the change was reverted. The Rust workspace regression suite passed 46 tests."
+  ],
+  "inferred": [
+    "Retaining the large scalar field during the adjacency-based orientation pass was a major source of native peak memory in the standalone benchmark. The near-zero failures have a different or additional cause beyond the fixed triangle-area cutoff."
+  ],
+  "limitations": [
+    "The memory result is from an isolated native run without production candidate preflight or WASM/browser validation.",
+    "The finite sweep does not prove trilinear component topology or absence of self-intersections. Exact saddle ties, broad scalar magnitudes and feature-preserving refinement remain untested.",
+    "Horizontal bands remain unresolved. Production V1 remains active; Step 08 remains on hold.",
+    "Core Mind is a local evidence ledger; no model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "STEP_07_OBJECT_GEOMETRY.md",
+      "role": "report",
+      "sha256": "db800158a0bc34e0c2a1fec50a6d1cdf899560cc06e7b1963c9d3a37821ab4d6"
+    },
+    {
+      "path": "engine/examples/cube_extended_diagnostic.rs",
+      "role": "test",
+      "sha256": "f688f6b1308d091f82167bb18d5f25dcfb8c14236877595f4c82da4d4dd396b9"
+    },
+    {
+      "path": "engine/examples/cube_bilinear_lifetime_benchmark.rs",
+      "role": "test",
+      "sha256": "7e00d6303b70ff544d55121432f02dce5fbcbd91a27500a6450b467c7030b041"
+    },
+    {
+      "path": "outputs/step-07/cube-extended-diagnostic.json",
+      "role": "output",
+      "sha256": "db28935f90cea06ceb158c0666ea1b5bb4bb3cb20777331b4cea138740ff8e9c"
+    },
+    {
+      "path": "outputs/step-07/cube-bilinear-best-lifetime-experimental-report.json",
+      "role": "output",
+      "sha256": "9a0e98d963745826092c0c9abb0a38e718b92ce67b2a1698184b9b263ff35837"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_bilinear_lifetime_benchmark --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T08:56:12.559Z"
+}

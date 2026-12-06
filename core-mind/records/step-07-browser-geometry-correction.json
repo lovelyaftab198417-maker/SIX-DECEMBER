@@ -1,0 +1,53 @@
+{
+  "record_id": "step-07-browser-geometry-correction",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "correction",
+  "observed": [
+    "After the earlier Step 07 record, installed local Chrome headless loaded the Angular app, uploaded the saved bit-packed Step 06 volume and matching metadata, ran High Quality WASM and rendered a 649x480 WebGL canvas with Mesh validation PASS.",
+    "The same browser session exercised solid and sampled-wireframe modes; screenshots were saved locally.",
+    "The screenshot still shows horizontal voxel stair layers, and sampled wireframe edges appear dotted at whole-object scale."
+  ],
+  "inferred": [
+    "The browser mesh remains inferred from one front silhouette and a relative thickness proxy."
+  ],
+  "limitations": [
+    "The Chrome run verifies functional local browser integration but does not establish final visual quality or browser peak memory.",
+    "Triangle count and common-rasterizer silhouette IoU targets remain unmet.",
+    "This is an append-only correction to the earlier browser-not-run observation, not model training."
+  ],
+  "artifacts": [
+    {
+      "path": "STEP_07_OBJECT_GEOMETRY.md",
+      "role": "report",
+      "sha256": "bb6ba270086ebe72fbb87ae88c162f4438c20ee4e7175bc4f66c0fada4799bc0"
+    },
+    {
+      "path": "scripts/validate-geometry-browser.mjs",
+      "role": "test",
+      "sha256": "572d87b32c2cbb39eb1cba0273569e13a344628528cd405c3e4b5ba996f52d06"
+    },
+    {
+      "path": "outputs/step-07/browser-geometry-high_quality.png",
+      "role": "output",
+      "sha256": "365aa467b1b6748a2005f47e57535a07f8d2b53619169d6794c0acfb4b22817e"
+    },
+    {
+      "path": "outputs/step-07/browser-geometry-high_quality-wireframe.png",
+      "role": "output",
+      "sha256": "e4074aa244b2bed8e3351a2cf7d0cf30ee0595f06d8197c3bf9b6dd2c2e40323"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "node scripts/validate-geometry-browser.mjs high_quality",
+      "result": "pass"
+    },
+    {
+      "command": "Visual surface quality acceptance",
+      "result": "not_run"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-25T21:23:54.722Z"
+}

@@ -1,0 +1,41 @@
+# Ubuntu edge VM. Replace example.invalid and private IPs during deployment.
+# /etc/nginx/object-lab/upstream-token.conf must contain:
+# proxy_set_header Authorization "Bearer <same LAB_API_TOKEN as Go VM>";
+server {
+    listen 443 ssl;
+    server_name example.invalid;
+    ssl_certificate /etc/letsencrypt/live/example.invalid/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.invalid/privkey.pem;
+    root /srv/object-lab/web;
+    index index.html;
+    client_max_body_size 20m;
+    auth_basic "Object Lab";
+    auth_basic_user_file /etc/nginx/object-lab/.htpasswd;
+
+    location /api/objects/reconstruct {
+        include /etc/nginx/object-lab/upstream-token.conf;
+        proxy_pass http://10.0.0.12:8790/api/lab/reconstruct;
+        proxy_request_buffering on;
+        proxy_read_timeout 1200s;
+    }
+
+    location /api/lab/generate-image {
+        include /etc/nginx/object-lab/upstream-token.conf;
+        proxy_pass http://10.0.0.12:8790/api/lab/generate-image;
+        proxy_read_timeout 240s;
+    }
+
+    location /api/health {
+        proxy_pass http://10.0.0.12:8790/health;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+server {
+    listen 80;
+    server_name example.invalid;
+    return 301 https://$host$request_uri;
+}

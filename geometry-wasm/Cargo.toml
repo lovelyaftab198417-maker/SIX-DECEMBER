@@ -1,0 +1,9 @@
+[package]
+name = "object-geometry-wasm"
+version = "0.1.0"
+edition = "2024"
+[lib]
+crate-type = ["cdylib"]
+[dependencies]
+object-engine-core = { path = "../engine" }
+serde_json = "1"

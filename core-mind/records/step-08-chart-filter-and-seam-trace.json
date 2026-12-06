@@ -1,0 +1,39 @@
+{
+  "record_id": "step-08-chart-filter-and-seam-trace",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "verification",
+  "observed": [
+    "The rejected alpha-aware source bilinear experiment increased synthetic checkerboard seam differences from 20 to 382. The accepted nearest-source bake was restored and reproduced 20 differences.",
+    "All 20 recorded mismatch pairs matched their actual nearest source texels. Their independently rounded atlas sample positions projected 0.00922 to 0.11838 source pixels apart across a checkerboard transition.",
+    "At identical shared-edge world positions, chart-bounded bilinear samples still differed by more than 8 RGB units in 20 of 20 pairs, with maximum channel difference 180. The baked discontinuities are real.",
+    "On each saved 754180-face V1 atlas, the chart-aware Rust sampler tested 1833636 samples at seven LOD values across 87316 charts, plus 87316 boundary clamp checks with zero clamp mismatches.",
+    "Gradient native release sampling took 613.73 ms with 61677568-byte peak working set and 57917440-byte peak process commit. Checkerboard sampling took 653.13 ms with 61685760-byte peak working set and 57921536-byte peak commit. No persistent mip pyramid was allocated.",
+    "Rust workspace regression tests passed 71 of 71 and the Rust core compiled for wasm32-unknown-unknown. Production V1 geometry and UV baseline remain active."
+  ],
+  "inferred": [
+    "Independent atlas pixel rounding combined with nearest-source sampling near a hard checkerboard transition is the likely cause of the observed seam discontinuity."
+  ],
+  "limitations": [
+    "The sampled chart-aware CPU path is not integrated with the existing GLB exporter or a standard GLB renderer. GPU filtering remains unverified.",
+    "A fixed set of chart locations and LOD values does not prove complete texture continuity. The 20 checkerboard discontinuities remain unresolved.",
+    "The original source photo was unavailable. No model training occurred."
+  ],
+  "artifacts": [
+    {"path":"engine/src/object_uv.rs","role":"source","sha256":"56a60292a1cc7207e58e0aa350cbf648ae3d6528d283722e667f0b0cc19e7a1d"},
+    {"path":"engine/examples/uv_chart_filter_benchmark.rs","role":"test","sha256":"0901e7edf7a79f86a63444184f0a269f3c6d7d4193bb7ed23577edfc4a9159c1"},
+    {"path":"scripts/analyze_seam_samples.py","role":"test","sha256":"ea2f08f266cab605e97ca5312ada7ee4702f1bd3c4b97782ba155149afb7c75e"},
+    {"path":"STEP_08_OBJECT_UV_TEXTURE.md","role":"report","sha256":"345d5bde29624e7e1702f0c8bd562570906a4496e768c0fc88799b9a8d4f9208"},
+    {"path":"outputs/step-08/v1-chart-checkerboard-seam-trace.json","role":"output","sha256":"9859fef3c3b774f840f74dbb8a1a4e66ba079a0f1f7e0f57f1bb611d31469835"},
+    {"path":"outputs/step-08/v1-chart-adaptive-checkerboard-chart-filter-benchmark.json","role":"output","sha256":"9e1851a2af40aff3134248b493dfaf0e3c1cd68da41bca5250aee2acf405a444"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu check -p object-engine-core --target wasm32-unknown-unknown --quiet","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/analyze_seam_samples.py","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_chart_filter_benchmark --quiet -- checkerboard","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_chart_filter_benchmark --quiet -- gradient","result":"pass"}
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T14:30:00Z"
+}

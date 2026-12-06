@@ -1,0 +1,43 @@
+{
+  "record_id": "step-08-f-rejected-seam-candidate",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "verification",
+  "observed": [
+    "An opt-in Rust shared-edge candidate used existing mesh adjacency, deterministic world-space edge midpoints, calibrated source projection, source alpha, and the unchanged perspective depth visibility guard. The production baker did not invoke it.",
+    "On the 754180-face V1 mesh and unchanged 87316-chart 4096 by 3306 atlas, the candidate changed original checkerboard mismatches from 20 to 1, offset checkerboard from 22 to 3, diagonal transitions from 29 to 3, and continuous gradient from 0 to 0.",
+    "Independent NumPy audits covered all 294858 cross-chart two-face edges and 18936 directly observed pairs in the original fixture. They found zero changed unobserved texels, zero alpha changes, zero provenance changes and zero writes outside chart rectangles.",
+    "The remaining original checkerboard edge had expected inverse depth 0.39024389 and depth-buffer inverse depth 0.39128140. Their difference 0.00103751 exceeded the unchanged 0.001 visibility threshold.",
+    "Three newly mismatched seams appeared in each offset and diagonal fixture. An atlas texel changed for one seam also belonged to a previously matching neighboring seam; the counterpart on that seam was unchanged.",
+    "The unchanged UV map passed 9717337 subpixel interior samples with zero detected overlaps and zero reserved-padding samples. Rust workspace tests passed 71 of 71 and the WASM core compiled.",
+    "The original checkerboard release run reported 256.92 ms candidate time, 225951744-byte peak process commit and 177582080-byte peak working set for the complete benchmark process. Production Geometry V1 and UV baseline remain selected."
+  ],
+  "inferred": [
+    "A safe seam correction must account for shared atlas-texel constraints across adjacent seam edges; independent pair edits can introduce new discontinuities."
+  ],
+  "limitations": [
+    "The candidate failed acceptance and is not used by the production baker or GLB exporter.",
+    "Finite subpixel overlap sampling is not analytic proof. Tests used synthetic textures; original-photo validation remains unavailable. No model training occurred."
+  ],
+  "artifacts": [
+    {"path":"STEP_08_OBJECT_UV_TEXTURE.md","role":"report","sha256":"4558a8c286687488300b1c150512386ecd04566ef99ce29ce425d60c53652d53"},
+    {"path":"engine/src/object_uv.rs","role":"source","sha256":"5f1cfa93a0bd096f93c96ebaf3c6a9d73d951cc013e0817a5a55d847d0b86107"},
+    {"path":"engine/examples/uv_seam_benchmark.rs","role":"test","sha256":"903e7afd6db8216c81e5054cfcbda40bb219f9e1425db198327a0bf4911b4a69"},
+    {"path":"scripts/audit_seam_candidate.py","role":"test","sha256":"2f9afbacc54a233a1306e60b7b10efdcb3969472a8f85aa66f4b6052560aadac"},
+    {"path":"outputs/step-08/v1-chart-seam-candidate-checkerboard-independent-audit.json","role":"output","sha256":"f69aef49dccbffbf8058b97db28e96f44587cd40f932c4c725fd75e8224ae24c"},
+    {"path":"outputs/step-08/v1-chart-seam-candidate-checkerboard-offset-independent-audit.json","role":"output","sha256":"cb804b990c9921a7fe5d3b28ab65ab921aabf8f0796fd0604023de478b89c4c7"},
+    {"path":"outputs/step-08/v1-chart-seam-candidate-checkerboard-diagonal-independent-audit.json","role":"output","sha256":"7a994878d4402952f1ef9819f1f4dbe03b24da34411737032ac54dbdc7a6dd21"},
+    {"path":"outputs/step-08/v1-chart-seam-candidate-gradient-independent-audit.json","role":"output","sha256":"d690fa1088deccd736fd5600992c7be447d8ad7957701419b22f74946e6b89c0"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu check -p object-engine-core --target wasm32-unknown-unknown --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_subpixel_audit --quiet","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/audit_seam_candidate.py checkerboard","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/audit_seam_candidate.py checkerboard-offset","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/audit_seam_candidate.py checkerboard-diagonal","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/audit_seam_candidate.py gradient","result":"pass"}
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T15:40:00Z"
+}

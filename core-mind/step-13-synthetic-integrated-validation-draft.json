@@ -1,0 +1,31 @@
+{
+  "record_id":"step-13-synthetic-integrated-validation",
+  "step_id":"13",
+  "module":"object_asset_validation",
+  "kind":"verification",
+  "observed":[
+    "Three saved full-size V1 GLB fixtures passed independent native asset checks for source-face positions, accessor mapping, finite UVs, materials and structural data.",
+    "The synthetic checkerboard GLB contains 754180 triangles and 729363 nontransparent atlas texels. This is synthetic texture evidence only.",
+    "Rust workspace 81/81 tests, core WASM check, Angular 2/2 tests and Angular production build passed."
+  ],
+  "inferred":[],
+  "limitations":[
+    "The original Step 01 source image is unavailable locally. The later chat image has not been segmented or matched to the saved V1 mesh.",
+    "Standard viewer visual quality, rig deformation, full browser user flow, official glTF conformance and end-to-end stage memory attribution remain unverified.",
+    "This is partial integrated validation. No model training occurred."
+  ],
+  "artifacts":[
+    {"path":"STEP_13_COMPLETE_ASSET_VALIDATION.md","role":"report"},
+    {"path":"scripts/validate_final_object_assets.py","role":"test"},
+    {"path":"outputs/step-13/final-object-asset-validation.json","role":"output"},
+    {"path":"outputs/step-12/v1-streamed-synthetic-texture-report.json","role":"report"}
+  ],
+  "evidence":[
+    {"command":".venv/Scripts/python.exe scripts/validate_final_object_assets.py","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu check -p object-engine-core --target wasm32-unknown-unknown --quiet","result":"pass"},
+    {"command":"npm test","result":"pass"},
+    {"command":"npm run build","result":"pass"}
+  ],
+  "model_training":false
+}

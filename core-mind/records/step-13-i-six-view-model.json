@@ -1,0 +1,41 @@
+{
+  "record_id": "step-13-i-six-view-model",
+  "step_id": "13",
+  "module": "object_quality",
+  "kind": "model_generation",
+  "status": "browser_rejected",
+  "observed": [
+    "Generated an Enhanced six-view GLB from the saved 640x640 front, back, right, left, top and bottom PNGs.",
+    "Generated GLB size is 87308328 bytes.",
+    "Generated GLB has 365314 vertices and 730628 triangles.",
+    "The UV stage reported 510603 projected faces and 7564325 visible texels.",
+    "The Rust engine health endpoint responded successfully.",
+    "Quality and Enhanced modes require both positive_z and negative_z in UI multi-view reconstruction.",
+    "A browser screenshot showed a sparse/fragmented side or back render with white atlas shards instead of a clean complete suit."
+  ],
+  "inferred": [
+    "The six source views should provide independent front, back and side texture ownership.",
+    "Browser visual acceptance is required before final quality claims."
+  ],
+  "limitations": [
+    "The browser view remains unacceptable: sparse texture and white surface shards are visible.",
+    "The final camera orientation did not establish which exact front/back source owns the sparse region.",
+    "Real face and suit correspondence remains visually unverified."
+  ],
+  "artifacts": [
+    {
+      "path": "outputs/step-13/man-suit-six-view-enhanced.glb",
+      "role": "generated_model"
+    },
+    {
+      "path": "outputs/step-13/man-suit-six-view-enhanced-report.json",
+      "role": "generation_report"
+    },
+    {
+      "path": "scripts/generate_six_view_quality.py",
+      "role": "generator"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-02T17:26:56.000Z"
+}

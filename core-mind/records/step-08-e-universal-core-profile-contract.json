@@ -1,0 +1,53 @@
+{
+  "record_id": "step-08-e-universal-core-profile-contract",
+  "step_id": "08",
+  "module": "object_core_profile",
+  "kind": "verification",
+  "observed": [
+    "The shared Rust core now has a universal profile contract with validated stage IDs 1 through 13, quality selection, supported depth storage, F32 geometry and UV storage, memory and UV buffer budgets, and UV chart limits.",
+    "Unsupported F64 geometry or UV requests and serialized stage IDs outside 1 through 13 are rejected rather than reported as implemented.",
+    "The Rust workspace passed 63 tests and the shared core crate passed a wasm32-unknown-unknown compile check with the already installed target.",
+    "Production geometry V1 and the per-face UV atlas were not replaced. No category-specific Rust modules or duplicate engine were introduced."
+  ],
+  "inferred": [
+    "Independent future product adapters can use the same core profile without embedding domain assumptions in the reconstruction algorithms."
+  ],
+  "limitations": [
+    "Stage IDs reserve positions; they do not prove all thirteen stages are implemented. Browser profile controls and WASM runtime behavior were not tested.",
+    "No industrial or medical accuracy, regulatory suitability, product deployment, licensing integration or model training is claimed."
+  ],
+  "artifacts": [
+    {
+      "path": "engine/src/object_core_profile.rs",
+      "role": "source",
+      "sha256": "d63e80abb4386880063ccc0751dada34d0a6234b7d58debd914e00f58081c35f"
+    },
+    {
+      "path": "engine/src/lib.rs",
+      "role": "source",
+      "sha256": "d9144fc215fb253b3ce3a7aa644c21117146e87d349473c514482ad600eedffe"
+    },
+    {
+      "path": "UNIVERSAL_CORE_ARCHITECTURE.md",
+      "role": "report",
+      "sha256": "e39e8fcd82bad9bda08b448c983e76eb0cc07ebd4a5871afb0031091e1e1b9a2"
+    },
+    {
+      "path": "STEP_08_OBJECT_UV_TEXTURE.md",
+      "role": "report",
+      "sha256": "189def23f572f1d5aa4675f290d0c8029c7f1c8bd843415acede7e1b519b4226"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu check --target wasm32-unknown-unknown -p object-engine-core --quiet",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T11:54:41.775Z"
+}

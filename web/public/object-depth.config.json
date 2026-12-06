@@ -1,0 +1,8 @@
+{
+  "mode": "distance_transform",
+  "depth_scale": 0.5,
+  "gamma": 0.8,
+  "width": 1024,
+  "height": 1536,
+  "precision": "float32"
+}

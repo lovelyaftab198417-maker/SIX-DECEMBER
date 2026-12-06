@@ -1,0 +1,17 @@
+{
+  "example_id": "preserve-mask-topology",
+  "source_record_id": "step-05-depth-implementation",
+  "module": "object_depth",
+  "data_kind": "decision_example",
+  "input_summary": "A requested output resolution removes a thin disconnected object region or an internal hole.",
+  "expected_decision": "Reject that processing resolution and request a higher resolution that preserves foreground components and holes.",
+  "artifacts": [
+    {"path": "engine/src/object_depth.rs", "role": "evidence", "sha256": "4ea9d5ba86c496272ca7b9001718b6c43afd69ef8d3374130e78e29c8075e677"}
+  ],
+  "review": {
+    "verdict": "needs_review",
+    "reviewer": "",
+    "reason": "Generated from Step 05 topology test; human review is pending.",
+    "approved_for_training": false
+  }
+}

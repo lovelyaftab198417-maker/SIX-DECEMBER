@@ -1,0 +1,36 @@
+{
+  "record_id": "step-08-b-perspective-subpixel-synthetic",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "verification",
+  "observed": [
+    "The Rust UV engine now offers a single calibrated perspective camera bake with near-plane clipping, inverse-depth rasterization, 2x2 subpixel visibility and alpha-aware source sampling. The orthographic path uses a 2x2 depth grid.",
+    "Synthetic camera projection and overlapping closed-mesh occlusion fixtures passed; the Rust workspace suite passed 55 tests.",
+    "Four separate release benchmark processes produced 512, 1024, 2048 and 4096 pixel synthetic checkerboard atlas reports. Times were 8.39, 51.99, 143.25 and 372.97 ms; Windows process peak working sets were 7659520, 10330112, 22671360 and 49930240 bytes respectively.",
+    "Repository source references yielded a front mask and projection composites but no original Step 01 RGBA color photograph. Actual-photo validation status is SourceImageUnavailable."
+  ],
+  "inferred": [
+    "Perspective inverse-depth comparison rejects the synthetic occluded rear surface; wider topology and camera calibration quality remain unproved."
+  ],
+  "limitations": [
+    "The benchmark changes tetrahedron count with atlas size and does not measure actual V1 mesh or original photo throughput. Process working set is not total committed memory or UV allocation attribution.",
+    "Single perspective view only. Multi-view selection, seam optimization, comprehensive clipping and subpixel edge validation, padding and full process-memory preflight remain pending. No model training occurred."
+  ],
+  "artifacts": [
+    {"path":"engine/src/object_uv.rs","role":"source"},
+    {"path":"engine/examples/uv_visibility_benchmark.rs","role":"test"},
+    {"path":"STEP_08_OBJECT_UV_TEXTURE.md","role":"report"},
+    {"path":"outputs/step-08/synthetic-visibility-512.json","role":"output"},
+    {"path":"outputs/step-08/synthetic-visibility-1024.json","role":"output"},
+    {"path":"outputs/step-08/synthetic-visibility-2048.json","role":"output"},
+    {"path":"outputs/step-08/synthetic-visibility-4096.json","role":"output"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_visibility_benchmark --quiet -- 512","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_visibility_benchmark --quiet -- 1024","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_visibility_benchmark --quiet -- 2048","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_visibility_benchmark --quiet -- 4096","result":"pass"}
+  ],
+  "model_training": false
+}

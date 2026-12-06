@@ -1,0 +1,58 @@
+{
+  "record_id": "step-07-h-topology-correction-diagnostic",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "correction",
+  "observed": [
+    "The original experimental cube extractor failed 89 of 254 nontrivial padded corner fixtures and 2258 of 4095 nonempty adjacent two-cell fixtures; the production tetra extractor failed zero in both sweeps.",
+    "Configuration 6 emitted identical coplanar face [1,7,8] at face indices 5 and 15, producing duplicate and non-manifold topology.",
+    "An experimental closed-component winding pass reduced original-decider validator failures to 13 corner and 393 adjacent fixtures without changing connectivity.",
+    "Experimental best-fan triangulation plus winding correction yielded zero validator failures in 254 nontrivial corner, 4095 nonempty adjacent, and 254 sign-preserving weighted scalar corner fixtures, with either the original or bilinear face decider.",
+    "Despite zero validator failures, best-fan component counts differed from the tetra reference in 30 corner fixtures; bilinear best-fan differed in configuration 129.",
+    "The Rust workspace test suite passed 46 tests after the experimental changes. Production V1 was not selected or modified."
+  ],
+  "inferred": [
+    "Fan pivot choice removes the demonstrated coplanar duplicate on the tested binary fixtures, but zero validator failures do not prove correct interior connectivity or production suitability."
+  ],
+  "limitations": [
+    "Component-count comparison to tetra is a conservative reference and not an independent proof of unique continuous-field topology.",
+    "The new variants have not been validated on broader scalar variations, rotation and complement symmetry, synthetic closed volumes, or the actual Step 06 volume.",
+    "The 512 ambiguous shared-face fixtures are included in the adjacent sweep but shared-face contour identity has not been independently audited for the new variants.",
+    "No front IoU, memory, timing or triangle count result is claimed for the new variants. Production V1 remains active; Step 08 remains on hold.",
+    "Core Mind stores local evidence; no model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "STEP_07_OBJECT_GEOMETRY.md",
+      "role": "report",
+      "sha256": "829967d8e632feec4c084d1525fa18fb38a8ea34316f048036b7f9dcb50b2450"
+    },
+    {
+      "path": "engine/src/object_cube_experiment.rs",
+      "role": "source",
+      "sha256": "c367751fa891a75cdd7b2d951d4e42cbc23c8101cbf3dfb1691550079f556205"
+    },
+    {
+      "path": "engine/examples/cube_topology_diagnostic.rs",
+      "role": "test",
+      "sha256": "d4301452ca2673c9f35276b67f27a9c77c46b89084c19695b46dc94e4d5b4004"
+    },
+    {
+      "path": "outputs/step-07/cube-topology-diagnostic.json",
+      "role": "output",
+      "sha256": "03ca48c8fd4776421647af9e9e7ff2959794eed763671fbc7946a64e21b42edd"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_topology_diagnostic --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T08:40:04.032Z"
+}

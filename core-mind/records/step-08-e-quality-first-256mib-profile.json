@@ -1,0 +1,68 @@
+{
+  "record_id": "step-08-e-quality-first-256mib-profile",
+  "step_id": "08",
+  "module": "object_core_profile",
+  "kind": "verification",
+  "observed": [
+    "The Universal Core default engine budget is now 256 MiB. Optional Original and Balanced profiles use 128 and 192 MiB. No profile silently changes mesh or texture resolution.",
+    "Profile-aware UV entry points perform checked estimates and return structured budget diagnostics; cooperative cancellation returns an error without a partial UV asset.",
+    "A validated 754180-face V1 synthetic texture run under the 256 MiB profile used an explicit 4-pixel baseline tile. Preflight estimated 194310030 bytes; UV stage took 1723.81 ms and integrity plus PNG end-to-end took 2142.41 ms.",
+    "The native Windows process reported 142860288-byte peak working set and 153346048-byte peak pagefile usage. Browser WASM linear memory and GPU memory were not measured in this run.",
+    "The Rust workspace passed 66 tests and the shared core compiled for wasm32-unknown-unknown. Production geometry V1 and UV baseline remained active."
+  ],
+  "inferred": [
+    "Explicit higher memory allows the tested V1 UV path to run without a silent resolution downgrade; this does not establish real-photo quality."
+  ],
+  "limitations": [
+    "The input texture and camera were synthetic. Process memory counters and preflight estimates measure different quantities; 256 MiB is not a verified browser-process cap.",
+    "GPU memory, browser WASM linear memory, full rendering memory, and real-photo validation remain unmeasured. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "engine/src/object_core_profile.rs",
+      "role": "source",
+      "sha256": "badb564924c81d3098fd7159e12d883c4294947964de0af4e465c9a7242578e0"
+    },
+    {
+      "path": "engine/src/object_uv.rs",
+      "role": "source",
+      "sha256": "4f419a50672f0456e1a472167eb1915c6a6f1fdf71325c0b3faf0784c37b5da3"
+    },
+    {
+      "path": "engine/examples/uv_v1_benchmark.rs",
+      "role": "test",
+      "sha256": "79eb55b4a0e93aba0d8d2aebb693578af357d14af0eb0759dbfeab0f4eb839e7"
+    },
+    {
+      "path": "UNIVERSAL_CORE_ARCHITECTURE.md",
+      "role": "report",
+      "sha256": "f9005e31c763ec76fbe32023fc15ddb681b846adf8a655a4dbc37e52b9ff92f0"
+    },
+    {
+      "path": "STEP_08_OBJECT_UV_TEXTURE.md",
+      "role": "report",
+      "sha256": "455ddcd34877bab1e00d7618354e1f21d965ebb45e20b3e922ef5e3852b0c907"
+    },
+    {
+      "path": "outputs/step-08/production_v1_synthetic_texture_profiled-report.json",
+      "role": "output",
+      "sha256": "5a4e6c0dadc5b33ec1705894e00197c033f96044abf582456c9c9e277cdf7dd6"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu check --target wasm32-unknown-unknown -p object-engine-core --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example uv_v1_benchmark --quiet -- synthetic",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T12:13:07.823Z"
+}

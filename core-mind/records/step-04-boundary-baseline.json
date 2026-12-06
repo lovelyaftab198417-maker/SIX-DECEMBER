@@ -1,0 +1,48 @@
+{
+  "record_id": "step-04-boundary-baseline",
+  "step_id": "04",
+  "module": "object_boundary",
+  "kind": "verification",
+  "observed": [
+    "The local boundary engine preserves contour hierarchy and exports JSON and SVG.",
+    "A local Chrome sample produced aligned mask, boundaries, and preview."
+  ],
+  "inferred": [],
+  "limitations": [
+    "The chat reference images were not tested as local files.",
+    "RSS deltas are not peak RAM."
+  ],
+  "artifacts": [
+    {
+      "path": "engine/src/object_boundary.rs",
+      "role": "source",
+      "sha256": "862415b25076f71d1844c90929fb09d0cc7311bfc32d88731c1336c2f06418ab"
+    },
+    {
+      "path": "web/public/object-boundary.config.json",
+      "role": "config",
+      "sha256": "0c30f6d9cb2c68bfb14529e87a0a7138e78c7f01d3ff9f8cb6f2ef0abc420337"
+    },
+    {
+      "path": "STEP_04_OBJECT_BOUNDARY.md",
+      "role": "report",
+      "sha256": "c4fd5800676a91f5ffbb266c7b44b1fc0cc2c7d57f2d4b580c20e5b7d60a58c8"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo test --workspace --offline",
+      "result": "pass"
+    },
+    {
+      "command": "npm test",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/validate-mask-browser.mjs",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-25T15:48:05.738Z"
+}

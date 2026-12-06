@@ -1,0 +1,63 @@
+{
+  "record_id": "step-07-h4-owned-field-checked-memory",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "verification",
+  "observed": [
+    "The guarded experimental cube API now takes ownership of its scalar field and releases it before orientation and validation.",
+    "On the saved 256x384x96 volume, the checked path produced 131600 vertices, 263196 faces, one watertight valid component and 95293440 bytes measured native process peak RSS.",
+    "The checked-path positions and faces were byte-for-byte equal by SHA-256 to the earlier bilinear best-fan candidate buffers.",
+    "The owned-field checked mixed-zero sweep retained 462 valid meshes and 46 explicit ZeroLevelTopologyUnresolved diagnostics. Rust workspace tests passed 48 of 48."
+  ],
+  "inferred": [
+    "Taking field ownership preserves the allocation-lifetime memory benefit when callers use the guarded entry point."
+  ],
+  "limitations": [
+    "The 46 mixed-zero configurations remain unresolved mathematical topology cases; the guarded API prevents an invalid mesh from escaping but does not reconstruct them.",
+    "The standalone checked benchmark performs internal and external validation and has no candidate-specific preflight or WASM/browser memory measurement.",
+    "Production V1 remains active; Step 08 remains on hold. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "STEP_07_OBJECT_GEOMETRY.md",
+      "role": "report",
+      "sha256": "711490f769b50e912dfc0d150049e437bfd0ff89430779cbaa735e840ad23ce0"
+    },
+    {
+      "path": "engine/src/object_cube_experiment.rs",
+      "role": "source",
+      "sha256": "7d84387581976f3b6d3b7be0f7b7b84319f91c23e105f06b3bdf7841a8d05e32"
+    },
+    {
+      "path": "engine/examples/cube_bilinear_checked_benchmark.rs",
+      "role": "test",
+      "sha256": "52f99983e85d32e8d0ced8bbf74db997607f510a5b0a4db2fd7499d154965223"
+    },
+    {
+      "path": "outputs/step-07/cube-bilinear-best-checked-experimental-report.json",
+      "role": "output",
+      "sha256": "21fe7159e8cafe57984f2374fe3115dab6243c54fb7f64d48312c9021305bbd6"
+    },
+    {
+      "path": "outputs/step-07/cube-mixed-zero-checked-diagnostic.json",
+      "role": "output",
+      "sha256": "1702291d2ce6796369a86a1a3b39647011ac40af46e635d4d13390b3fd78710e"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_bilinear_checked_benchmark --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet -- mixed_zero_checked",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T09:25:28.592Z"
+}

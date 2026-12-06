@@ -1,0 +1,39 @@
+{
+  "record_id": "step-03-segmentation-baseline",
+  "step_id": "03",
+  "module": "object_segmentation",
+  "kind": "verification",
+  "observed": [
+    "Basic and Advanced object-agnostic segment maps and metadata are implemented and browser-tested."
+  ],
+  "inferred": [
+    "Color regions and connected components are not semantic object parts."
+  ],
+  "limitations": [
+    "No ONNX model is installed; Intelligent mode is only an adapter contract."
+  ],
+  "artifacts": [
+    {
+      "path": "engine/src/object_segmentation.rs",
+      "role": "source",
+      "sha256": "23b763739a0ff2f5576d3e94300b6e42aa8f7ada3d9712bf9e133725a07607b9"
+    },
+    {
+      "path": "STEP_03_STATUS.md",
+      "role": "report",
+      "sha256": "6eda1a429a69ec22756452662add2fda31d3cee787f1934277fa47fd171d517a"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo test --workspace --offline",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/validate-mask-browser.mjs",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-25T15:48:05.700Z"
+}

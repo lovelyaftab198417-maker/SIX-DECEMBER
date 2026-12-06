@@ -1,0 +1,34 @@
+{
+  "record_id": "step-05-depth-reference",
+  "step_id": "05",
+  "module": "object_depth",
+  "kind": "reference",
+  "observed": [
+    "User specified distance to the nearest object boundary D(x,y), normalization by D_max, and Z(x,y)=S times D_n(x,y) raised to gamma.",
+    "User provided examples of a silhouette distance transform, stylized layered relief, RGB images paired with depth maps, multi-view reconstruction, and a foreground object paired with a grayscale depth-like preview.",
+    "Requested reference parameters are mode distance_transform, depth_scale 0.5, gamma 0.8, width 1024, height 1536, and float32 precision."
+  ],
+  "inferred": [
+    "A distance transform of a binary silhouette is a relative depth proxy, not measured scene depth or hidden-surface geometry.",
+    "RGB-to-depth examples and multi-view reconstruction may require separate evidence or processing modules."
+  ],
+  "limitations": [
+    "Chat reference image pixels are not present as files in this project and have not been measured or compared.",
+    "Step 05 processing, Rust/WASM integration, accuracy tests, and model training have not been implemented."
+  ],
+  "artifacts": [
+    {
+      "path": "core-mind/references/step-05-distance-transform.json",
+      "role": "config",
+      "sha256": "602c9412aae294bfdc17fa3a5af615b7a90c06a4bd2ef7d9941195e9f63986d0"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "Step 05 depth-proxy implementation and visual validation",
+      "result": "not_run"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-25T16:00:18.485Z"
+}

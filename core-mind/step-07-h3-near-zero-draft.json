@@ -1,0 +1,40 @@
+{
+  "record_id": "step-07-h3-near-zero-predicate-correction",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "correction",
+  "observed": [
+    "Padded corner pattern 1 with +0.0001 and -0.0001 interior values emitted seven faces and three boundary edges because a fixed absolute area threshold omitted a small closing triangle.",
+    "Paired extraction and scale-aware Float64 triangle validation reduced the 1416-fixture extended scalar sweep from 498 invalid meshes to zero. A component-local Float64 signed-volume predicate resolved the remaining 16 tiny-component orientation failures.",
+    "The bilinear best-fan candidate retained zero validator failures in the existing binary corner and adjacent-cell sweeps after the changes.",
+    "All 508 separately tested exact-zero and signed-zero corner fixtures remained invalid under the current value >= 0 sign policy; canonical zero-level endpoint handling remains unresolved.",
+    "On the saved 96-layer volume, the candidate retained 131600 vertices, 263196 triangles, one watertight component and byte-identical position and face buffers. Native peak RSS was 94818304 bytes; extraction plus orientation took 1015.6416 ms and validation 457.7479 ms in the rerun.",
+    "The Rust workspace suite passed 47 tests including a new near-zero closed-component regression."
+  ],
+  "inferred": [
+    "The near-zero nonzero-scalar failures combined two fixed absolute geometric tolerances with Float32 world-origin cancellation in signed-volume arithmetic. The exact-zero degeneracy is a distinct unresolved input class."
+  ],
+  "limitations": [
+    "A finite 1416-fixture sweep does not prove all continuous scalar topology, self-intersection freedom, or exact saddle behavior.",
+    "Exact zero and signed zero currently fail and block production selection. No arbitrary scalar clamping or hardcoded case exception was introduced.",
+    "The common validator numerical predicate changed, but production V1 extraction, triangle buffers, thickness formula and 96-layer resolution were not changed. Step 08 remains on hold.",
+    "Core Mind is a local evidence ledger; no model training occurred."
+  ],
+  "artifacts": [
+    {"path":"STEP_07_OBJECT_GEOMETRY.md","role":"report"},
+    {"path":"engine/src/object_cube_experiment.rs","role":"source"},
+    {"path":"engine/src/object_geometry.rs","role":"source"},
+    {"path":"engine/examples/cube_extended_diagnostic.rs","role":"test"},
+    {"path":"outputs/step-07/cube-extended-diagnostic.json","role":"output"},
+    {"path":"outputs/step-07/cube-exact-zero-diagnostic.json","role":"output"},
+    {"path":"outputs/step-07/cube-bilinear-best-lifetime-experimental-report.json","role":"output"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet -- zero","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example cube_topology_diagnostic --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example cube_bilinear_lifetime_benchmark --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"}
+  ],
+  "model_training": false
+}

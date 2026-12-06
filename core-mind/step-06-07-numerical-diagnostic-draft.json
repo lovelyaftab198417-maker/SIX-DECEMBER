@@ -1,0 +1,32 @@
+{
+  "record_id": "step-06-07-numerical-error-isolation",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "correction",
+  "observed": [
+    "The verified 256x384 front panel from the user-supplied object-volume-projections (2).png exactly matches the current Step 06 front mask. outputs/camera_z.png is an unrelated 96x96 fixture and was excluded from final diagnostics.",
+    "A, B, C and D front silhouette IoU are each 1.0 for the baseline and 96-layer experimental mesh when the same pixel-center rasterizer is used; the earlier approximately 96.8 percent score arose from integer-rounded OpenCV triangle coverage.",
+    "The continuous path adds exactly 7638 voxels because its half-thickness coefficient is 48 instead of the baseline 47.5. The remaining signed mesh volume difference is caused by different implicit zero-crossing placement.",
+    "The 96-layer experimental mesh is watertight but produces 757972 triangles, more than the 754180 baseline. The production V1 path remains selected."
+  ],
+  "inferred": [
+    "All back and side surfaces remain inferred from a single front silhouette and relative thickness proxy. Perfect front silhouette IoU does not measure physical 3D accuracy."
+  ],
+  "limitations": [
+    "A topology-safe Marching Cubes implementation has not passed the regression matrix and was not selected.",
+    "Visible horizontal bands remain; independent calibrated side/back views or measured depth would be needed to validate hidden geometry.",
+    "This local evidence record is not model training."
+  ],
+  "artifacts": [
+    {"path":"STEP_06_07_NUMERICAL_DIAGNOSTICS.md","role":"report"},
+    {"path":"scripts/numerical-diagnostics.py","role":"test"},
+    {"path":"outputs/step-07-refined/diagnostics/numerical-diagnostics.json","role":"output"},
+    {"path":"outputs/step-06-refined/source-front-panel.png","role":"output"}
+  ],
+  "evidence": [
+    {"command":".venv/Scripts/python.exe scripts/numerical-diagnostics.py","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release -p object-engine-core --example implicit_benchmark -- 96","result":"pass"}
+  ],
+  "model_training": false
+}

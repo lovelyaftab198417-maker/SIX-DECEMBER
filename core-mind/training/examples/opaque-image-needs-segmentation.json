@@ -1,0 +1,17 @@
+{
+  "example_id": "opaque-image-needs-segmentation",
+  "source_record_id": "step-02-mask-baseline",
+  "module": "object_mask",
+  "data_kind": "decision_example",
+  "input_summary": "An RGBA image is fully opaque and contains no alpha-based object/background separation.",
+  "expected_decision": "Return segmentation-required status rather than treating the entire image as the observed object mask.",
+  "artifacts": [
+    {"path": "engine/src/object_mask.rs", "role": "evidence", "sha256": "fa1c0d37bd5a235e76e6022e37c577e73a630325375bcd311e84883d829e254f"}
+  ],
+  "review": {
+    "verdict": "needs_review",
+    "reviewer": "",
+    "reason": "Generated from Step 02 evidence; human review is pending.",
+    "approved_for_training": false
+  }
+}

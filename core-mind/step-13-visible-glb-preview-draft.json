@@ -1,0 +1,27 @@
+{
+  "record_id":"step-13-visible-glb-preview",
+  "step_id":"13",
+  "module":"object_asset_validation",
+  "kind":"verification",
+  "observed":[
+    "The visible opaque GLB is byte-identical to the validated geometry-only V1 asset and reopens with 754180 triangles.",
+    "A 1024x1536 software preview derived only from that GLB has transparent background alpha 0 and visible object alpha 255.",
+    "The user-provided chat photograph was not imported or added to the GLB."
+  ],
+  "inferred":[],
+  "limitations":[
+    "Horizontal surface bands and rough shading remain visible; geometry quality is not accepted as corrected.",
+    "The preview is a software orthographic render and does not validate standard GLB viewer appearance or real-photo texture. No model training occurred."
+  ],
+  "artifacts":[
+    {"path":"scripts/render_visible_object_glb.py","role":"source"},
+    {"path":"outputs/step-13/object-visible-fixed.glb","role":"output"},
+    {"path":"outputs/step-13/object-visible-transparent-preview.png","role":"output"},
+    {"path":"outputs/step-13/object-visible-preview-report.json","role":"report"}
+  ],
+  "evidence":[
+    {"command":".venv/Scripts/python.exe scripts/render_visible_object_glb.py","result":"pass"},
+    {"command":".venv/Scripts/python.exe -c 'validate GLB SHA, trimesh faces and PNG alpha'","result":"pass"}
+  ],
+  "model_training":false
+}

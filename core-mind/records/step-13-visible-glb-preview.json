@@ -1,0 +1,50 @@
+{
+  "record_id": "step-13-visible-glb-preview",
+  "step_id": "13",
+  "module": "object_asset_validation",
+  "kind": "verification",
+  "observed": [
+    "The visible opaque GLB is byte-identical to the validated geometry-only V1 asset and reopens with 754180 triangles.",
+    "A 1024x1536 software preview derived only from that GLB has transparent background alpha 0 and visible object alpha 255.",
+    "The user-provided chat photograph was not imported or added to the GLB."
+  ],
+  "inferred": [],
+  "limitations": [
+    "Horizontal surface bands and rough shading remain visible; geometry quality is not accepted as corrected.",
+    "The preview is a software orthographic render and does not validate standard GLB viewer appearance or real-photo texture. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "scripts/render_visible_object_glb.py",
+      "role": "source",
+      "sha256": "99df01318638b96380aa099ff1f2bf0d7acaef980459979b3b7a291e979e370a"
+    },
+    {
+      "path": "outputs/step-13/object-visible-fixed.glb",
+      "role": "output",
+      "sha256": "a3e66b9101724231b974815adef6648d5e33c12d459b439968a8d95fca12a7a3"
+    },
+    {
+      "path": "outputs/step-13/object-visible-transparent-preview.png",
+      "role": "output",
+      "sha256": "87f7183a9ae4b6932d7779d19dfff39d82f3ed81684a7c62e49abfd72811ded6"
+    },
+    {
+      "path": "outputs/step-13/object-visible-preview-report.json",
+      "role": "report",
+      "sha256": "1a7a71b503ae2e0ff2d44f43425d668fac41f040004d969ece50f77c153671c8"
+    }
+  ],
+  "evidence": [
+    {
+      "command": ".venv/Scripts/python.exe scripts/render_visible_object_glb.py",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -c 'validate GLB SHA, trimesh faces and PNG alpha'",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T21:15:13.018Z"
+}

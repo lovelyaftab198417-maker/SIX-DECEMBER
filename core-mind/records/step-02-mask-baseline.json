@@ -1,0 +1,37 @@
+{
+  "record_id": "step-02-mask-baseline",
+  "step_id": "02",
+  "module": "object_mask",
+  "kind": "verification",
+  "observed": [
+    "Binary and soft mask processing is implemented in Rust and exposed to the browser through WebAssembly."
+  ],
+  "inferred": [],
+  "limitations": [
+    "Fully opaque images require independent background segmentation."
+  ],
+  "artifacts": [
+    {
+      "path": "engine/src/object_mask.rs",
+      "role": "source",
+      "sha256": "fa1c0d37bd5a235e76e6022e37c577e73a630325375bcd311e84883d829e254f"
+    },
+    {
+      "path": "STEP_02_OBJECT_MASK.md",
+      "role": "report",
+      "sha256": "4d122d35d833110a3a54675fbab7647aecaf745c1cfdb937db0819e9d6a3ae43"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo test --workspace --offline",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/validate-mask-browser.mjs",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-25T15:48:05.697Z"
+}

@@ -1,0 +1,45 @@
+{
+  "record_id": "step-07-e-extraction-memory-and-preview-audit",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "verification",
+  "observed": [
+    "The production V1 tetrahedra extractor remains selected. Its new surface-aware preflight accepts the unchanged 256x384x96 sample at 128 MiB: estimate 116278276 bytes, native peak RSS 113094656 bytes, 377092 vertices, 754180 triangles, valid topology and corrected front IoU 1.0. A 64 MiB run rejected before field allocation.",
+    "The isolated face-consistent cube contour experiment generated 131600 vertices and 263196 triangles on the same field, with corrected front IoU 1.0 and valid topology for this sample. Its standalone native peak RSS was 53383168 bytes.",
+    "An exhaustive 254-pattern binary cube-corner test found 89 invalid patterns in the experimental extractor. It is not topology-safe for production and was not selected.",
+    "Actual Chrome generated the V1 mesh at 128 MiB and rendered full wireframe, overlay, adaptive and drag-selected region controls. The browser geometry worker used 113508352 bytes of WASM linear memory.",
+    "The corrected pixel-center result is 100 percent front IoU. Older 96-97 percent values used rounded OpenCV rasterization and are historical measurement artifacts."
+  ],
+  "inferred": [
+    "The current experimental cube mesh has fewer triangles but still shows horizontal bands because the input remains the same 96-layer inferred volume.",
+    "A single front silhouette does not verify physical back, side or hidden object geometry."
+  ],
+  "limitations": [
+    "Production triangle reduction and horizontal band correction are unresolved. The cube candidate needs full interior ambiguity resolution and regression validation.",
+    "Native geometry preflight is a guarded forecast, not a hard operating-system RSS cap. Browser process working sets are discrete snapshots, not a continuous peak trace.",
+    "Core Mind records store verified local evidence; no model training was performed. Step 08 remains on hold."
+  ],
+  "artifacts": [
+    {"path":"STEP_07_OBJECT_GEOMETRY.md","role":"report"},
+    {"path":"engine/src/object_geometry.rs","role":"source"},
+    {"path":"engine/src/object_cube_experiment.rs","role":"source"},
+    {"path":"web/src/app/object-geometry-viewer.ts","role":"source"},
+    {"path":"outputs/step-07/object-geometry-rust-original-128mib-report.json","role":"output"},
+    {"path":"outputs/step-07/cube-experimental-report.json","role":"output"},
+    {"path":"outputs/step-07/cube-experimental-comparison.json","role":"output"},
+    {"path":"outputs/step-07/browser-geometry-07e-report.json","role":"output"},
+    {"path":"outputs/step-07/browser-geometry-07e-wireframe.png","role":"output"},
+    {"path":"outputs/step-07/browser-geometry-07e-region.png","role":"output"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release -p object-engine-core --example geometry_benchmark -- original 128","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release -p object-engine-core --example cube_benchmark","result":"pass"},
+    {"command":"node scripts/validate-geometry-wasm.mjs","result":"pass"},
+    {"command":"node scripts/benchmark-geometry-wasm.mjs original 128","result":"pass"},
+    {"command":"node scripts/validate-geometry-browser-standalone.mjs","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/test_object_geometry_reference.py","result":"pass"},
+    {"command":"npm test && npm run build (web)","result":"pass"}
+  ],
+  "model_training": false
+}

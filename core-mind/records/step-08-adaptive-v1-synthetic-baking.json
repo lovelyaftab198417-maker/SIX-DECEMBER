@@ -1,0 +1,41 @@
+{
+  "record_id": "step-08-adaptive-v1-synthetic-baking",
+  "step_id": "08",
+  "module": "object_uv_charts_object_uv",
+  "kind": "verification",
+  "observed": [
+    "On the saved 754180-face production V1 mesh, explicit 512 texels/world-unit splitting produced 87316 connected experimental charts from 87041 proposed charts and recalculated 294858 applied seam edges. Mesh geometry and face order were not modified.",
+    "The adaptive atlas was 4096 by 3306 with 54165504 raw RGBA bytes, 97.793 percent packed rectangle utilization, 401710 checked triangle pairs with no detected positive-area overlap, and maximum shape stretch 1.27717.",
+    "Synthetic checkerboard and gradient bakes each produced 677709 directly projected texels, 376950 occluded candidates, 1142409 same-island padding texels and 11721258 transparent atlas texels. Per-texel provenance separately marks direct projection, padding and unobserved areas.",
+    "Independent PNG decoding matched saved raw RGBA bytes exactly for both fixtures. Rectangle overlap pixels, opaque outside-chart pixels, padding placement violations and provenance mismatches were all zero after a 51479-pixel padding defect was corrected.",
+    "UV endpoint continuity had zero mismatches across 836412 shared applied-chart edges. Among 18936 directly sampled seam pairs, the gradient had zero RGB differences above 8 and checkerboard had 20.",
+    "Final checkerboard native release run: seam planning 1134.49 ms, adaptive coordinates plus bake/PNG/audit 1933.24 ms, peak working set 177512448 bytes, peak process commit 224694272 bytes. Gradient run: 1199.57 ms, 1960.99 ms, 159412224-byte working set and 224751616-byte commit. Bake preflight estimate was 241666100 bytes under the 256 MiB budget.",
+    "Rust workspace passed 70 tests and object-engine-core compiled for wasm32-unknown-unknown. Production geometry V1 and per-face UV baseline remain selected."
+  ],
+  "inferred": [
+    "The checkerboard seam differences may arise at high-contrast source boundaries; their exact cause remains unproven."
+  ],
+  "limitations": [
+    "The original Step 01 RGBA photo is unavailable. Synthetic projection does not prove real-photo coverage or physical surface color.",
+    "Single-view coverage leaves many atlas texels transparent. Browser WASM memory, GPU memory, full rendered texture filtering and multiview seam continuity were not measured.",
+    "The saved textured mesh previews use face-centroid colors and are not full textured rendering validation. The adaptive multi-face path remains experimental. No model training occurred."
+  ],
+  "artifacts": [
+    {"path":"engine/src/object_uv.rs","role":"source","sha256":"56a60292a1cc7207e58e0aa350cbf648ae3d6528d283722e667f0b0cc19e7a1d"},
+    {"path":"engine/src/object_uv_charts.rs","role":"source","sha256":"6a03e405300075ba02e17534de82b8c0351759ade470c4bb1bfb70f6574b9186"},
+    {"path":"engine/examples/uv_seam_benchmark.rs","role":"test","sha256":"21d2f0a7a2c2b5267570e5b66654bae4a821b2cf5c0a59e068cc18fb8428a5a7"},
+    {"path":"scripts/validate_adaptive_atlas.py","role":"test","sha256":"bc460cc4eeb2c577037757e473d623d184be4ec4e8075aaabcfea9a5103c8b3d"},
+    {"path":"STEP_08_OBJECT_UV_TEXTURE.md","role":"report","sha256":"345d5bde29624e7e1702f0c8bd562570906a4496e768c0fc88799b9a8d4f9208"},
+    {"path":"outputs/step-08/v1-chart-adaptive-checkerboard-validation.json","role":"output","sha256":"4b3e7eedf3d66a24d2def7d9081a1fa524450cdfffa3c61a19e8e12fae5cd313"},
+    {"path":"outputs/step-08/v1-chart-adaptive-gradient-validation.json","role":"output","sha256":"10c67262716290e80c57ef10c067c392b4a3d1e861919ffa1e182e92008942d4"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu check -p object-engine-core --target wasm32-unknown-unknown --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_seam_benchmark -- balanced bake","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_seam_benchmark -- balanced gradient","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/validate_adaptive_atlas.py","result":"pass"}
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T13:58:00Z"
+}

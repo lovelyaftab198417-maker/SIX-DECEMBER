@@ -1,0 +1,28 @@
+{
+  "record_id":"step-08-f1-dependency-candidate",
+  "step_id":"08",
+  "module":"object_uv",
+  "kind":"verification",
+  "observed":[
+    "Experimental shared-edge correction reverse-mapped affected atlas texels to all directly sampled cross-chart seam edges, including previously matching edges and four-texel bilinear footprint indices.",
+    "Independent V1 all-edge audits measured original checkerboard 20 to 1, offset checkerboard 22 to 3, diagonal transitions 29 to 3, and gradient 0 to 0, with zero newly mismatched nearest-sampled seam edges in all four fixtures.",
+    "Exact source-coordinate coverage found face 71579 at inverse depth 0.390243898, while the neighboring 2x buffer center sampled face 71576 at inverse depth 0.391281410. One exact fallback accepted visibility without changing the 0.001 buffer tolerance; its group was rejected by the seam dependency gate.",
+    "All four independent audits found zero changed unobserved texels, zero alpha changes, zero provenance changes and zero writes outside chart rectangles.",
+    "Reversing input edge order produced byte-identical checkerboard candidate RGBA output. The unchanged UV map passed 9717337 interior subpixel samples with zero detected overlaps.",
+    "Native original-checkerboard candidate processing took 361.36 ms in a process with 224673792-byte peak commit. Rust workspace tests passed 71 of 71 and WASM core compiled. Production Geometry V1 and UV baseline remain active."
+  ],
+  "inferred":["Remaining seam constraints require a broader local color consistency solution; the current candidate cannot be accepted."],
+  "limitations":["The nearest direct seam gate does not prove bilinear seam continuity.","One original and three each shifted and diagonal discontinuities remain. The candidate is not selected for production or GLB export. No model training occurred."],
+  "artifacts":[
+    {"path":"STEP_08_OBJECT_UV_TEXTURE.md","role":"report","sha256":"e5dfffdbcf0f8b0416f7747484a7224b2d57c396cc285d3741ac4ae88eb81f7f"},
+    {"path":"engine/src/object_uv.rs","role":"source","sha256":"5ab7c29afa523605d395f9a40e7ea75a851f5806c7bf3af1aeef6cf3098cdac6"},
+    {"path":"engine/examples/uv_seam_benchmark.rs","role":"test","sha256":"6f174e7a919f9b53b6c2e6fbdbf97cea4b62712864a33ffce3e2ee54b4ede922"}
+  ],
+  "evidence":[
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu check -p object-engine-core --target wasm32-unknown-unknown --quiet","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/audit_seam_candidate.py checkerboard","result":"pass"}
+  ],
+  "model_training":false,
+  "recorded_at":"2026-11-26T16:00:00Z"
+}

@@ -1,0 +1,38 @@
+{
+  "record_id": "step-06-volume-implementation",
+  "step_id": "06",
+  "module": "object_volume",
+  "kind": "implementation",
+  "observed": [
+    "Rust core implements single-view thickness proxy and calibrated orthographic/perspective visual hull in chunks with YXZ occupancy, reprojection IoU, evidence map, compressed RLE and memory estimate.",
+    "Direct WASM module executes both modes in Node; Angular worker loads the compiled WASM binary and exposes local controls, previews and downloads.",
+    "Python reference supports both modes and produced a new 256x384x96 sample with 753314 occupied voxels, front IoU 1.0 and measured peak process RSS 60899328 bytes."
+  ],
+  "inferred": [
+    "All occupied voxels are inferred from silhouettes and optional relative depth proxy, not physically observed surfaces.",
+    "The supplied older NPZ and newly generated sample have different occupied counts and cannot be treated as equivalent runs."
+  ],
+  "limitations": [
+    "TSDF and intelligent reconstruction are adapter contracts only; no metric fusion or model inference was run.",
+    "Angular build and tests passed, but actual browser file-upload and canvas interaction were not manually tested.",
+    "The supplied side/top previews are rendered projections, not independent camera observations."
+  ],
+  "artifacts": [
+    {"path":"engine/src/object_volume.rs","role":"source","sha256":"8f4c6dbcd5f3e0ac0fbb443b5abd52c6de7d6e3747d70c5b39b48d9a59f22417"},
+    {"path":"volume-wasm/src/lib.rs","role":"source","sha256":"87c15b620da7ce34feb380a36db05484baf2775ae81231acc051a3e5f11d95dd"},
+    {"path":"web/public/object-volume-wasm/object_volume_wasm.wasm","role":"output","sha256":"e41c066432f27f81ad62b12491deb99a77af6cefe2acf82f90ca697549397213"},
+    {"path":"scripts/object_volume_reference.py","role":"source","sha256":"de0cfad08c2a9f89506a018febff38dafafdc4b33ab8546cbdee1561bf2ccd70"},
+    {"path":"STEP_06_OBJECT_VOLUME.md","role":"report","sha256":"2c2e08295c7f5578cc368465277599dff167a5763032e32c525d765aea91dbb3"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test -p object-engine-core --offline","result":"pass"},
+    {"command":"MSYS2 ucrt64/bin PATH + cargo +stable-x86_64-pc-windows-gnu test --workspace --offline","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu build -p object-volume-wasm --target wasm32-unknown-unknown --release --offline","result":"pass"},
+    {"command":"node scripts/validate-volume-wasm.mjs","result":"pass"},
+    {"command":".venv/Scripts/python.exe -m unittest discover -s scripts -p test_object_volume_reference.py -v","result":"pass"},
+    {"command":"web/npm test and web/npm run build","result":"pass"},
+    {"command":"Manual browser upload and preview check","result":"not_run"}
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-25T17:52:47.000Z"
+}

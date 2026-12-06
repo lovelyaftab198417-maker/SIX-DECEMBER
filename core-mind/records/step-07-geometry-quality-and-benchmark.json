@@ -1,0 +1,67 @@
+{
+  "record_id": "step-07-geometry-quality-and-benchmark",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "verification",
+  "observed": [
+    "On the current Step 06 sample, Python High Quality produced 131600 vertices and 263196 triangles, with valid watertight topology and 97.4412 percent front silhouette IoU under the shared OpenCV rasterizer.",
+    "Rust release Original produced 377092 vertices and 754180 triangles in 1.338 seconds with 113037312 bytes peak native process RSS and valid watertight topology.",
+    "The same OpenCV rasterizer measured Rust Original front silhouette IoU 96.8261 percent and Rust High Quality 96.7487 percent. The Rust internal pixel-center projection score is a different metric.",
+    "The optimized Rust loop skips uniform cells and retains edge-cache entries only across neighboring Z slabs; all 40 workspace Rust core tests passed."
+  ],
+  "inferred": [
+    "All geometry generated from the single-view Step 06 occupancy is inferred; no hidden surface is physically measured."
+  ],
+  "limitations": [
+    "Triangle count and comparable silhouette IoU targets remain unmet; Rust Marching Tetrahedra is retained until a topology-safe alternative passes tests.",
+    "The measured native RSS is below 128 MiB, but conservative memory preflight still rejects a 128 MiB budget on this sample.",
+    "Node WASM ran; manual real-browser interaction and GPU shading were not verified. Horizontal voxel layers remain visible and full-mesh wireframe preview needs improvement.",
+    "This ledger record is local evidence, not model training."
+  ],
+  "artifacts": [
+    {
+      "path": "STEP_07_OBJECT_GEOMETRY.md",
+      "role": "report",
+      "sha256": "753c9c432537f8c298d25127d24d6e6ff8c2e60bc7ee93179a257366415fd2b8"
+    },
+    {
+      "path": "engine/src/object_geometry.rs",
+      "role": "source",
+      "sha256": "46f1e18797ef150f1aeb46107e3950f1d84b4548a2afbff48a9737448ddafcf1"
+    },
+    {
+      "path": "engine/src/mesh.rs",
+      "role": "source",
+      "sha256": "eb77f255682eeba78761b6a27134926dbaae962ab968b2a1b0e8817583b17475"
+    },
+    {
+      "path": "outputs/step-07/comparable-silhouette-iou.json",
+      "role": "output",
+      "sha256": "12b3a0d8ddafda20c13e70e68f1e2a75e467d55f75afc852e11657978c93d3e0"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/test_object_geometry_reference.py",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/validate-geometry-wasm.mjs",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/benchmark-geometry-wasm.mjs original",
+      "result": "pass"
+    },
+    {
+      "command": "Manual real-browser geometry interaction",
+      "result": "not_run"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-25T21:10:35.811Z"
+}

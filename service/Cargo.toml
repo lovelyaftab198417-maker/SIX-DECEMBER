@@ -1,0 +1,15 @@
+[package]
+name = "object-engine-service"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+object-engine-core = { path = "../engine" }
+axum = { version = "0.8.9", features = ["multipart"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+png = "0.18.1"
+opentelemetry = { version = "0.33.1", default-features = false, features = ["trace"] }
+opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["http-proto", "reqwest-blocking-client", "trace"] }
+opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace"] }

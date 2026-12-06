@@ -1,0 +1,25 @@
+{
+  "record_id":"step-13-local-service-flow",
+  "step_id":"13",
+  "module":"object_asset_validation",
+  "kind":"verification",
+  "observed":[
+    "The current Rust service accepted two local synthetic transparent orthographic PNG views and returned a GLB with 7912 inferred faces and two embedded image references.",
+    "The response was saved and its GLB header, face count and primitive provenance were checked."
+  ],
+  "inferred":[],
+  "limitations":[
+    "The service route is separate from the Step 02-12 Angular workbench chain.",
+    "The opaque user photograph, standard viewer appearance and original-photo texture coverage remain untested. No model training occurred."
+  ],
+  "artifacts":[
+    {"path":"scripts/validate_object_service_flow.py","role":"test"},
+    {"path":"outputs/step-13/synthetic-service-flow.json","role":"output"},
+    {"path":"outputs/step-13/synthetic-service-object.glb","role":"output"}
+  ],
+  "evidence":[
+    {"command":"cargo +stable-x86_64-pc-windows-gnu build -p object-engine-service --quiet","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/validate_object_service_flow.py","result":"pass"}
+  ],
+  "model_training":false
+}

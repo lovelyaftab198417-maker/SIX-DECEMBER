@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "tracks": [
+    {
+      "id": "green-suit-person",
+      "kind": "real-image",
+      "source": "C:/Users/aftab/OneDrive/Desktop/Confident Man in Green Suit-1.png",
+      "source_sha256": "5ba9ba957ec1ba3f006306e71debf05650d6f18aea4e842b1bfc0b653a390af5",
+      "views": ["front"],
+      "glb": "outputs/step-13/step01-real-green-suit-20261202.glb",
+      "blend": "outputs/reference-lab/green-suit-person/review.blend",
+      "blender_report": "outputs/reference-lab/green-suit-person/measurement.json",
+      "known_length_metres": null,
+      "source_url": null,
+      "visual_review": "pending"
+    },
+    {
+      "id": "everyday-hollow-object",
+      "kind": "real-image",
+      "source": null,
+      "source_sha256": null,
+      "views": [],
+      "glb": null,
+      "blend": null,
+      "blender_report": null,
+      "known_length_metres": null,
+      "source_url": null,
+      "visual_review": "pending"
+    },
+    {
+      "id": "distinct-mechanical-object",
+      "kind": "real-image",
+      "source": null,
+      "source_sha256": null,
+      "views": [],
+      "glb": null,
+      "blend": null,
+      "blender_report": null,
+      "known_length_metres": null,
+      "source_url": null,
+      "visual_review": "pending"
+    },
+    {
+      "id": "manufacturer-motor",
+      "kind": "manufacturer-reference",
+      "source": null,
+      "source_sha256": null,
+      "views": [],
+      "glb": null,
+      "blend": null,
+      "blender_report": null,
+      "known_length_metres": null,
+      "source_url": "https://www.abb.com/global/en/products/3gbl202412-bdc",
+      "visual_review": "pending"
+    },
+    {
+      "id": "manufacturer-machinery",
+      "kind": "manufacturer-reference",
+      "source": null,
+      "source_sha256": null,
+      "views": [],
+      "glb": null,
+      "blend": null,
+      "blender_report": null,
+      "known_length_metres": null,
+      "source_url": "https://www.skf.com/africa/en/digital-tools/select-and-evaluate/cad-information",
+      "visual_review": "pending"
+    },
+    {
+      "id": "medical-model",
+      "kind": "medical-reference",
+      "source": null,
+      "source_sha256": null,
+      "views": [],
+      "glb": null,
+      "blend": null,
+      "blender_report": null,
+      "known_length_metres": null,
+      "source_url": "https://3d.nih.gov/about",
+      "visual_review": "pending"
+    }
+  ]
+}

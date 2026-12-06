@@ -1,0 +1,35 @@
+{
+  "record_id": "step-08-e-v1-chart-overlap-audit",
+  "step_id": "08",
+  "module": "object_uv_charts",
+  "kind": "verification",
+  "observed": [
+    "Positive-area triangle clipping detects identical, contained and tiny triangle overlap and allows zero-area shared edges or vertices in tested fixtures.",
+    "The saved 754180-face V1 mesh produced an experimental 87041-chart UV candidate with 292515 applied seam edges and a 2368 by 2360 transparent RGBA atlas.",
+    "The bounded chart-local sweep checked 401710 pairs and found zero positive-area overlaps. Maximum shape stretch was 1.2246101. Native release seam planning took 2214.99 ms, chart generation took 2682.85 ms, and process peak working set was 152559616 bytes.",
+    "Rust workspace tests passed 67 of 67; workspace and core WASM compile checks passed; Angular tests passed 2 of 2 and production build passed."
+  ],
+  "inferred": [
+    "Removing zero-width bounding-box contacts from the candidate budget allowed this V1 candidate to pass the 2000000-pair guard."
+  ],
+  "limitations": [
+    "This is an experimental chart-coordinate result. Independent atlas-wide numerical and raster overlap audits, adaptive packing, chart splitting, texture baking, padding and continuity validation remain open.",
+    "The synthetic run has no original RGBA source image and does not validate observed surface color. Production V1 geometry and per-face UV atlas remain active.",
+    "Step 07 exact-zero topology and seed-7 extraction defects remain unresolved. No model training occurred."
+  ],
+  "artifacts": [
+    {"path":"engine/src/object_uv_charts.rs","role":"source","sha256":"fc2c8e7f6af1a45664fe63d35908c4ce0998777d1b630763ad830eafff77258c"},
+    {"path":"STEP_08_OBJECT_UV_TEXTURE.md","role":"report","sha256":"95be7d4d8f90a0062e0cece6d038aa26cfb32e7b679ee40431e15a7c6bd14967"},
+    {"path":"outputs/step-08/v1-chart-candidate-balanced.json","role":"output","sha256":"8178331ddf71f2fc284304fd20baa2e77f0c124abdaff0c98a0da344a7c659b7"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu check --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu check -p object-engine-core --target wasm32-unknown-unknown --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_seam_benchmark -- balanced chart","result":"pass"},
+    {"command":"ng test --watch=false","result":"pass"},
+    {"command":"npm run build","result":"pass"}
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T12:30:00Z"
+}

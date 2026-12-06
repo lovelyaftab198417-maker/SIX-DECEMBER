@@ -1,0 +1,69 @@
+{
+  "record_id": "step-08-d-experimental-chart-and-compact-adjacency",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "verification",
+  "observed": [
+    "An isolated planar multi-face UV chart candidate maps a synthetic cube's 12 triangles into six applied charts with shared-vertex UV continuity. It rejects invalid geometry, flipped or degenerate chart faces, distortion above a configured limit, and overlapping projected triangles.",
+    "The candidate did not pass the saved V1 mesh: its largest proposed chart has 8492 faces, full pairwise overlap audit would require 155243190 comparisons across charts, and even the bounding-box sweep reached the retained 2000000-candidate budget.",
+    "Compact sorted adjacency reproduced the V1 seam counts and reduced measured seam-planning process peak working set to 111890432 bytes in the Balanced run.",
+    "The V1 mesh had zero shared edges with dihedral angle above 2 and at most 8 degrees, explaining identical Balanced and High Quality local-threshold plans.",
+    "The Rust workspace suite passed 61 tests. Production UV and geometry V1 outputs were not replaced."
+  ],
+  "inferred": [
+    "A scalable overlap audit or safe chart splitting is needed before large V1 charts can be applied."
+  ],
+  "limitations": [
+    "The chart candidate has no texture baking, accepted V1 atlas, edge dilation, real-photo validation or whole-pipeline memory result.",
+    "Windows process working set is not peak committed memory. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "engine/src/object_uv_charts.rs",
+      "role": "source",
+      "sha256": "36086a87c59ddb93cb6c182bd07b3588caf1b2eebdd9718c25fdfedce795c461"
+    },
+    {
+      "path": "engine/src/object_uv_seams.rs",
+      "role": "source",
+      "sha256": "393a1d9c6aa91792524ef4016038cede09831289cae691fac66ca79df79895fa"
+    },
+    {
+      "path": "STEP_08_OBJECT_UV_TEXTURE.md",
+      "role": "report",
+      "sha256": "d9fde7244614cd619e2b487a19e8a73e6feda3f73b3be356ea10b07eeceabc2e"
+    },
+    {
+      "path": "outputs/step-08/v1-seam-plan-compact-original.json",
+      "role": "output",
+      "sha256": "f98461060de40553fcf1440c9bfea4a1a7684540e07918343739ead94b88e993"
+    },
+    {
+      "path": "outputs/step-08/v1-seam-plan-compact-balanced.json",
+      "role": "output",
+      "sha256": "7dcfb0395337f7e5280fb17e8ad3cc3d8c1d0050cc72f4376086ef372a8e6c0f"
+    },
+    {
+      "path": "outputs/step-08/v1-seam-plan-compact-high_quality.json",
+      "role": "output",
+      "sha256": "8676c293069ce5674442b10245c0aa7ff27359d03e0497fe67912b6c8248e034"
+    },
+    {
+      "path": "outputs/step-08/v1-chart-candidate-balanced.json",
+      "role": "output",
+      "sha256": "5087579ceac553af75a6604add25706be9e3c1555f4c4ec2c97d3d3bdb6bd701"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example uv_seam_benchmark --quiet -- balanced chart",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T11:26:19.901Z"
+}

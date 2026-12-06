@@ -1,0 +1,11 @@
+/target/
+/.venv*/
+/PowerShell/
+.env
+.env.*
+!.env.example
+**/__pycache__/
+*.py[cod]
+/web/node_modules/
+/web/dist/
+/outputs/

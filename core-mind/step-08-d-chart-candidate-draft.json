@@ -1,0 +1,34 @@
+{
+  "record_id": "step-08-d-experimental-chart-and-compact-adjacency",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "verification",
+  "observed": [
+    "An isolated planar multi-face UV chart candidate maps a synthetic cube's 12 triangles into six applied charts with shared-vertex UV continuity. It rejects invalid geometry, flipped or degenerate chart faces, distortion above a configured limit, and overlapping projected triangles.",
+    "The candidate did not pass the saved V1 mesh: its largest proposed chart has 8492 faces, full pairwise overlap audit would require 155243190 comparisons across charts, and even the bounding-box sweep reached the retained 2000000-candidate budget.",
+    "Compact sorted adjacency reproduced the V1 seam counts and reduced measured seam-planning process peak working set to 111890432 bytes in the Balanced run.",
+    "The V1 mesh had zero shared edges with dihedral angle above 2 and at most 8 degrees, explaining identical Balanced and High Quality local-threshold plans.",
+    "The Rust workspace suite passed 61 tests. Production UV and geometry V1 outputs were not replaced."
+  ],
+  "inferred": [
+    "A scalable overlap audit or safe chart splitting is needed before large V1 charts can be applied."
+  ],
+  "limitations": [
+    "The chart candidate has no texture baking, accepted V1 atlas, edge dilation, real-photo validation or whole-pipeline memory result.",
+    "Windows process working set is not peak committed memory. No model training occurred."
+  ],
+  "artifacts": [
+    {"path":"engine/src/object_uv_charts.rs","role":"source"},
+    {"path":"engine/src/object_uv_seams.rs","role":"source"},
+    {"path":"STEP_08_OBJECT_UV_TEXTURE.md","role":"report"},
+    {"path":"outputs/step-08/v1-seam-plan-compact-original.json","role":"output"},
+    {"path":"outputs/step-08/v1-seam-plan-compact-balanced.json","role":"output"},
+    {"path":"outputs/step-08/v1-seam-plan-compact-high_quality.json","role":"output"},
+    {"path":"outputs/step-08/v1-chart-candidate-balanced.json","role":"output"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_seam_benchmark --quiet -- balanced chart","result":"pass"}
+  ],
+  "model_training": false
+}

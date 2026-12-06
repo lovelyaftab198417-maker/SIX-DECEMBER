@@ -1,0 +1,80 @@
+{
+  "record_id": "step-08-b-perspective-subpixel-synthetic",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "verification",
+  "observed": [
+    "The Rust UV engine now offers a single calibrated perspective camera bake with near-plane clipping, inverse-depth rasterization, 2x2 subpixel visibility and alpha-aware source sampling. The orthographic path uses a 2x2 depth grid.",
+    "Synthetic camera projection and overlapping closed-mesh occlusion fixtures passed; the Rust workspace suite passed 55 tests.",
+    "Four separate release benchmark processes produced 512, 1024, 2048 and 4096 pixel synthetic checkerboard atlas reports. Times were 8.39, 51.99, 143.25 and 372.97 ms; Windows process peak working sets were 7659520, 10330112, 22671360 and 49930240 bytes respectively.",
+    "Repository source references yielded a front mask and projection composites but no original Step 01 RGBA color photograph. Actual-photo validation status is SourceImageUnavailable."
+  ],
+  "inferred": [
+    "Perspective inverse-depth comparison rejects the synthetic occluded rear surface; wider topology and camera calibration quality remain unproved."
+  ],
+  "limitations": [
+    "The benchmark changes tetrahedron count with atlas size and does not measure actual V1 mesh or original photo throughput. Process working set is not total committed memory or UV allocation attribution.",
+    "Single perspective view only. Multi-view selection, seam optimization, comprehensive clipping and subpixel edge validation, padding and full process-memory preflight remain pending. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "engine/src/object_uv.rs",
+      "role": "source",
+      "sha256": "4869909deb33963ff0224503bffd15ba821c1e96762d59bbfba9b62f5592129d"
+    },
+    {
+      "path": "engine/examples/uv_visibility_benchmark.rs",
+      "role": "test",
+      "sha256": "8e915632e05055cb4012dab4ecd36d10dfc8fc735e9f7a9200d9cb7fa6207396"
+    },
+    {
+      "path": "STEP_08_OBJECT_UV_TEXTURE.md",
+      "role": "report",
+      "sha256": "2f36cd72eccd7c73fc9210d34ab32ee451a46b82be4934d4b6c81e3bf8acc7f8"
+    },
+    {
+      "path": "outputs/step-08/synthetic-visibility-512.json",
+      "role": "output",
+      "sha256": "ba0701303af87827a6c03575a3d499744a5a4b6eb2a6fb08bbe12640f60eae4a"
+    },
+    {
+      "path": "outputs/step-08/synthetic-visibility-1024.json",
+      "role": "output",
+      "sha256": "2e6668af06c939e3b35bf0843ca6637f93c4c04f750d06ca57a7f429abb89280"
+    },
+    {
+      "path": "outputs/step-08/synthetic-visibility-2048.json",
+      "role": "output",
+      "sha256": "75a87e39a06621be21368c9da49d93043b41fce5ee50a9f8865e00cba0c2432e"
+    },
+    {
+      "path": "outputs/step-08/synthetic-visibility-4096.json",
+      "role": "output",
+      "sha256": "64b28f8c0a205505c70b131bdebef141e6082b82e6a7e62ce6c7a7370f41d84e"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example uv_visibility_benchmark --quiet -- 512",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example uv_visibility_benchmark --quiet -- 1024",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example uv_visibility_benchmark --quiet -- 2048",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example uv_visibility_benchmark --quiet -- 4096",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T10:42:56.937Z"
+}

@@ -1,0 +1,153 @@
+<main class="shell">
+  <app-object-mask-workbench />
+  <app-object-segmentation-workbench />
+  <app-object-boundary-workbench />
+  <app-object-depth-workbench />
+  <app-object-volume-workbench />
+  <app-object-geometry-workbench />
+  <header class="header">
+    <div>
+      <p class="eyebrow">LOCAL · ANGULAR + RUST</p>
+      <h1>Object Reconstruction Engine</h1>
+      <p class="intro">Build an estimated 3D object from calibrated transparent image views. The core applies no category-specific shape rules.</p>
+    </div>
+    <div class="service">
+      <span>{{ serviceStatus() }}</span>
+      <button type="button" class="secondary" (click)="checkService()">Check local engine</button>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="views-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">01 · INPUT</p>
+        <h2 id="views-title">Object views</h2>
+      </div>
+      <strong>{{ selectedCount() }} selected</strong>
+    </div>
+    <p>Choose JPG or PNG images; Step 1 converts them to PNG before processing. Use aligned orthographic views. Single view infers hidden thickness; multi view uses two or more camera axes.</p>
+    <div class="web-image-input">
+      <label for="webpage-image-url">Image URL from a webpage</label>
+      <input id="webpage-image-url" type="url" [(ngModel)]="webpageImageUrl" placeholder="https://example.com/object.jpg" />
+      <button type="button" class="secondary" [disabled]="webpageImageBusy() || !webpageImageUrl.trim()" (click)="importWebpageImage()">{{ webpageImageBusy() ? 'Converting…' : 'Import as PNG' }}</button>
+      <p role="status">{{ webpageImageStatus() }}</p>
+    </div>
+    <div class="person-cutout">
+      <h3>Prepare a person PNG</h3>
+      <p>Optional person-only background removal; existing transparency is preserved. Opaque person images use a model downloaded on first use; your image stays in the browser. Output is resized to fit Fast mode. For Quality mode, use an already transparent original PNG directly in Object views.</p>
+      <label>Person PNG <input type="file" accept="image/png,.png" (change)="onCutoutSource($event)" [disabled]="cutoutBusy()" /></label>
+      <button type="button" class="secondary" (click)="prepareCutout()" [disabled]="cutoutBusy() || !cutoutSource()">Remove person background</button>
+      <p role="status">{{ cutoutStatus() }}</p>
+      @if (cutoutUrl()) {
+        <img [src]="cutoutUrl()" alt="Prepared person cutout preview" />
+        <button type="button" class="secondary" (click)="useCutout()">Use cutout for +Z</button>
+      }
+    </div>
+    <label>Processing path <select [(ngModel)]="processingMode"><option value="fast">Fast · silhouette GLB</option><option value="quality">Quality · staged volume and texture</option><option value="enhanced">Enhanced · adaptive surface quality with feature preservation</option></select></label>
+    <label>Reconstruction mode <select [(ngModel)]="inputMode"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
+    <div class="view-grid">
+      @for (view of cameraViews; track view.id) {
+        <label class="view-card">
+          <span class="camera">{{ view.label }}</span>
+          <span class="file-name">{{ files()[view.id]?.name || 'Choose PNG' }}</span>
+          <input type="file" accept="image/png,.png,image/jpeg,.jpg,.jpeg" (change)="onFile(view.id, $event)" [attr.aria-label]="view.label + ' object image (PNG or JPG)'" />
+          @if (processingMode === 'quality' || processingMode === 'enhanced') {
+            <span class="file-name">{{ maskFiles()[view.id]?.name || 'Optional aligned object mask for opaque source' }}</span>
+            <input type="file" accept="image/png,.png" (change)="onMaskFile(view.id, $event)" [attr.aria-label]="view.label + ' aligned object mask PNG'" />
+          }
+        </label>
+      }
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="settings-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">02 · GEOMETRY</p>
+        <h2 id="settings-title">Object space</h2>
+      </div>
+    </div>
+    <div class="settings-grid">
+      <label>Width X <input type="number" min="0.01" max="1000" step="0.1" [(ngModel)]="width" /></label>
+      <label>Height Y <input type="number" min="0.01" max="1000" step="0.1" [(ngModel)]="height" /></label>
+      <label>Depth Z <input type="number" min="0.01" max="1000" step="0.1" [(ngModel)]="depth" /></label>
+      <label>Detail <input type="number" min="16" [max]="(processingMode === 'quality' || processingMode === 'enhanced') ? 512 : 72" step="1" [(ngModel)]="detail" /></label>
+      <label>Base material <input type="color" [(ngModel)]="color" /></label>
+      <label>Roughness <input type="number" min="0" max="1" step="0.01" [(ngModel)]="roughness" /></label>
+      <label>Metallic <input type="number" min="0" max="1" step="0.01" [(ngModel)]="metallic" /></label>
+      <label>Opacity <input type="number" min="0" max="1" step="0.01" [(ngModel)]="opacity" /></label>
+    </div>
+    <div class="reference-measurement">
+      <h3>Known reference length (optional)</h3>
+      <p class="note">For an aligned orthographic image, mark both ends of a known length. The GLB will use metres. Without a reference, dimensions remain normalized.</p>
+      <label>Reference image
+        <select [(ngModel)]="referenceViewId" (ngModelChange)="refreshReferencePreview()">
+          <option value="">No metric reference</option>
+          @for (view of cameraViews; track view.id) {
+            @if (files()[view.id]) { <option [value]="view.id">{{ view.label }} · {{ files()[view.id]?.name }}</option> }
+          }
+        </select>
+      </label>
+      @if (referencePreviewUrl()) {
+        <button type="button" class="reference-image-button" (click)="markReferencePoint($event)" aria-label="Mark start and end points on reference image">
+          <img [src]="referencePreviewUrl()" (load)="onReferenceImageLoad($event)" alt="Selected source image for marking known length" />
+        </button>
+        <p class="note">Click once for the start and again for the end. Pixel coordinates can also be edited below.</p>
+        <div class="settings-grid">
+          <label>Start X (px) <input type="number" min="0" step="0.1" [(ngModel)]="referenceStartX" /></label>
+          <label>Start Y (px) <input type="number" min="0" step="0.1" [(ngModel)]="referenceStartY" /></label>
+          <label>End X (px) <input type="number" min="0" step="0.1" [(ngModel)]="referenceEndX" /></label>
+          <label>End Y (px) <input type="number" min="0" step="0.1" [(ngModel)]="referenceEndY" /></label>
+          <label>Known length (m) <input type="number" min="0.000001" step="any" [(ngModel)]="referenceLengthMetres" /></label>
+          <label>Uncertainty (m, optional) <input type="number" min="0" step="any" [(ngModel)]="referenceUncertaintyMetres" /></label>
+        </div>
+        @if (referenceImageSize()) { <p class="note">Source image: {{ referenceImageSize()![0] }} × {{ referenceImageSize()![1] }} px</p> }
+      }
+    </div>
+    <p class="note">Image-only silhouettes constrain the outline. Hidden surfaces and depth remain inferred. Measured 3D observations can be supplied through the Rust API.</p>
+  </section>
+
+  <section class="panel action-panel" aria-labelledby="export-title">
+    <div>
+      <p class="eyebrow">03 · EXPORT</p>
+      <h2 id="export-title">Generate object GLB</h2>
+      @if (processingMode === 'fast') {
+        <p class="note">Fast Mode uses the existing silhouette path. Hidden depth is inferred from object bounds.</p>
+      } @else if (processingMode === 'quality') {
+        <p class="note">Quality Mode runs mask, segmentation, boundary, relative depth, volume, production V1 geometry, UV texture and validated GLB stages. Hidden shape remains inferred; opaque images require an aligned mask.</p>
+      } @else {
+        <p class="note">Enhanced Mode adds adaptive feature preservation to Quality Mode, reducing surface banding while preserving sharp features. Slower but higher visual quality.</p>
+      }
+      <p role="status">{{ status() }}</p>
+      @if (resultUrl()) {
+        <p class="result-summary">{{ resultSummary() }}</p>
+        <a class="download" [href]="resultUrl()" download="object-reconstruction.glb">Download object GLB</a>
+      }
+    </div>
+    <button type="button" class="primary" [disabled]="busy()" (click)="reconstruct()">{{ busy() ? 'Processing…' : 'Reconstruct object' }}</button>
+    @if (busy() && processingMode === 'quality') {
+      <button type="button" class="secondary" (click)="cancelReconstruction()">Cancel Quality request</button>
+    }
+  </section>
+  <section class="panel" aria-labelledby="lab-image-title">
+    <p class="eyebrow">LAB · IMAGE AI</p>
+    <h2 id="lab-image-title">Create an object reference</h2>
+    <p class="note">This makes a new image for exploration. It is synthetic and does not measure the hidden surfaces of an uploaded object.</p>
+    <div class="lab-image-controls">
+      <label for="lab-image-prompt">Object description</label>
+      <input id="lab-image-prompt" type="text" maxlength="1000" [(ngModel)]="imagePrompt" placeholder="A ceramic mug on a plain background" />
+      <button type="button" class="secondary" [disabled]="imageBusy() || imagePrompt.trim().length < 3" (click)="generateReferenceImage()">{{ imageBusy() ? 'Generating…' : 'Generate image' }}</button>
+    </div>
+    <p role="status">{{ imageStatus() }}</p>
+    @if (generatedImageUrl()) {
+      <img class="lab-generated-image" [src]="generatedImageUrl()" alt="Generated object reference" />
+      <a class="download" [href]="generatedImageUrl()" download="object-reference.png">Download reference PNG</a>
+    }
+  </section>
+  <button type="button" class="secondary inspector-toggle" (click)="inspectorOpen.set(!inspectorOpen())">{{inspectorOpen() ? 'Close GLB viewer' : 'Open GLB viewer'}}</button>
+  @if (inspectorOpen()) {
+    @defer (on immediate) {
+      <app-object-glb-inspector [generatedGlb]="resultBlob()" (closeRequested)="inspectorOpen.set(false)" />
+    }
+  }
+</main>

@@ -1,0 +1,57 @@
+{
+  "record_id": "step-13-i-front-back-face-ownership",
+  "step_id": "13",
+  "module": "object_uv",
+  "kind": "implementation_verification",
+  "status": "implemented_pending_real_multiview_visual_review",
+  "observed": [
+    "The Quality UV pipeline previously could select one face-level source view and could leave its opposite face without the matching calibrated source.",
+    "The Quality UV bake now evaluates every texture candidate per UV texel and uses the first source view that is opaque, visible and valid for that texel.",
+    "The six calibrated views remain independent: front, back, left, right, top and bottom textures can own different visible surfaces.",
+    "Angular Quality Mode now requires positive_Z and negative_Z files in multi-view mode.",
+    "A cube projection regression test confirms all six faces receive their matching six views.",
+    "A tetrahedral front/back test confirms both source IDs can participate.",
+    "Angular now checks +Z and -Z before generic view-count validation for Quality and Enhanced multi-view mode.",
+    "Rust workspace passed 101 core tests and 7 service tests.",
+    "Angular build and 5 Angular tests passed."
+  ],
+  "inferred": [
+    "The new fallback should prevent a front-only or back-only source from silently filling unrelated body faces.",
+    "Visual correctness still depends on calibrated projections, silhouettes and real source-image alignment."
+  ],
+  "limitations": [
+    "No real six-view photograph or calibrated face set was used in this verification.",
+    "No final browser visual acceptance is claimed.",
+    "Per-texel fallback can expose genuine occlusion or depth gaps instead of inventing a source color."
+  ],
+  "artifacts": [
+    {
+      "path": "engine/src/object_uv.rs",
+      "role": "source"
+    },
+    {
+      "path": "web/src/app/app.ts",
+      "role": "source"
+    },
+    {
+      "path": "service/src/main.rs",
+      "role": "service_test_fix"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo test --workspace --no-fail-fast",
+      "result": "101 core tests and 7 service tests passed"
+    },
+    {
+      "command": "ng build",
+      "result": "Angular production build passed"
+    },
+    {
+      "command": "ng test --watch=false",
+      "result": "5 Angular tests passed"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-02T16:57:00.000Z"
+}

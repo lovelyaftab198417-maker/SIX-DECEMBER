@@ -1,0 +1,17 @@
+{
+  "example_id": "distance-proxy-not-metric",
+  "source_record_id": "step-05-depth-implementation",
+  "module": "object_depth",
+  "data_kind": "decision_example",
+  "input_summary": "A binary object silhouette is processed with a Euclidean distance transform and no calibrated depth observations.",
+  "expected_decision": "Label the result as a silhouette-derived relative thickness or relief proxy. Do not report physical depth or hidden-surface measurements.",
+  "artifacts": [
+    {"path": "scripts/test_depth_cross_reference.py", "role": "evidence", "sha256": "f1e876443d90cfce3156a3c7d9e433a1fdc6f68391ad6b4415fa192b6c033e39"}
+  ],
+  "review": {
+    "verdict": "needs_review",
+    "reviewer": "",
+    "reason": "Generated from Step 05 evidence; human review is pending.",
+    "approved_for_training": false
+  }
+}

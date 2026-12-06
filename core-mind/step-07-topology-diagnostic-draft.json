@@ -1,0 +1,36 @@
+{
+  "record_id": "step-07-resumed-cube-topology-diagnostic",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "correction",
+  "observed": [
+    "The prepared diagnostic example compiled after correcting only its println syntax and a BTreeSet type annotation. No production extraction algorithm changed.",
+    "All 256 isolated binary cube-corner configurations were processed: 0 is empty, 255 is valid, and 89 of the 254 nontrivial configurations failed cube validation. Tetrahedra failed none on the same fixtures.",
+    "All 89 cube failures have inconsistent winding; 13 additionally have duplicate faces and non-manifold edges and vertices. Non-outward orientation is derived from winding in the validator, not an independent category.",
+    "Five complete rotation orbits have mixed validity, 27 unique complement pairs mismatch, and seven sign-preserving scalar variations change validity.",
+    "Among 4096 adjacent two-cell X-axis patterns, cube validation failed 2258 and tetrahedra failed zero. Of 512 ambiguous shared-face patterns, cube failed 450 and tetrahedra failed zero.",
+    "The unchanged V1 real workload accepted the 128 MiB preflight and rejected 64 MiB with MemoryLimit; at 128 MiB it retained 754180 triangles, valid topology and corrected front IoU 1.0."
+  ],
+  "inferred": [
+    "The experimental cube contour implementation requires further ambiguity and orientation work before production consideration; the diagnostic alone does not isolate one unique root cause."
+  ],
+  "limitations": [
+    "The adjacent sweep covers two neighboring cells along X, not all possible multi-cell arrangements.",
+    "The scalar variation is sign-preserving but not exhaustive over continuous values.",
+    "Production V1 remains active. Horizontal bands, topology-safe triangle reduction and browser total-memory optimization remain unresolved. Step 08 remains on hold.",
+    "Core Mind is a local evidence ledger; no model training occurred."
+  ],
+  "artifacts": [
+    {"path":"STEP_07_OBJECT_GEOMETRY.md","role":"report"},
+    {"path":"engine/examples/cube_topology_diagnostic.rs","role":"test"},
+    {"path":"outputs/step-07/cube-topology-diagnostic.json","role":"output"},
+    {"path":"outputs/step-07/object-geometry-rust-original-128mib-report.json","role":"output"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release -p object-engine-core --example cube_topology_diagnostic","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release -p object-engine-core --example geometry_benchmark -- original 128","result":"pass"},
+    {"command":"64 MiB expected-rejection check: cargo +stable-x86_64-pc-windows-gnu run --release -p object-engine-core --example geometry_benchmark -- original 64 returned MemoryLimit before allocation","result":"pass"}
+  ],
+  "model_training": false
+}

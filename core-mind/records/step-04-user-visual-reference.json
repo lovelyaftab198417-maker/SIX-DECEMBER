@@ -1,0 +1,22 @@
+{
+  "record_id": "step-04-user-visual-reference",
+  "step_id": "04",
+  "module": "object_boundary",
+  "kind": "reference",
+  "observed": [
+    "User shared a white binary object silhouette on black and a gray-fill preview with green exterior and blue internal lines."
+  ],
+  "inferred": [],
+  "limitations": [
+    "The two chat images have no project file path or hash; no pixel-level comparison has been run."
+  ],
+  "artifacts": [],
+  "evidence": [
+    {
+      "command": "Pixel-level comparison with local reference images",
+      "result": "not_run"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-25T15:48:05.771Z"
+}

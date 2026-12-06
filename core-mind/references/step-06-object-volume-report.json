@@ -1,0 +1,12 @@
+{
+  "shape_yxz": [384, 256, 96],
+  "occupied": 745880,
+  "total": 9437184,
+  "raw_bytes": 9437184,
+  "compressed_bytes": 54820,
+  "front_iou": 1.0,
+  "method": "single_view_symmetric_proxy",
+  "observed_views": ["front"],
+  "inferred_views": ["back", "left", "right", "top", "bottom"],
+  "voxel_size_units": "arbitrary"
+}

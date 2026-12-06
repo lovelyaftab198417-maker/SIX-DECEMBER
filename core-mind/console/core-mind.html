@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Core Mind · Model generation</title>
+  <link rel="stylesheet" href="core-mind.css">
+  <script src="core-mind.js" defer></script>
+</head>
+<body>
+  <header><div class="shell top"><div class="brand"><span class="brand-mark" aria-hidden="true">CM</span> Core Mind</div><a id="dashboard" href="https://object-reconstruction-engine-console.naturaloatmeal17.chatgpt.site/">Project console</a></div></header>
+  <main class="shell">
+    <section class="intro">
+      <h1>Generate a 3D model</h1>
+      <p>Give Core Mind one image or prompt. Download the model, mesh and render when the job completes.</p>
+    </section>
+    <div class="layout">
+      <section class="panel">
+        <div class="connection"><p id="connection" role="status">Checking local engine…</p><button type="button" id="retry">Check connection</button></div>
+        <form id="generate">
+          <fieldset>
+            <legend>Choose input</legend>
+            <label class="choice"><input type="radio" name="input" value="image" checked> Image</label>
+            <label class="choice"><input type="radio" name="input" value="prompt"> Prompt</label>
+          </fieldset>
+          <div id="image-field">
+            <label for="image">Reference image</label>
+            <input id="image" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" required>
+            <p class="hint">PNG, JPEG or WebP up to 16 MB. Use a transparent cutout or a plain background.</p>
+          </div>
+          <div id="prompt-field" hidden>
+            <label for="prompt">Describe the model</label>
+            <textarea id="prompt" minlength="3" maxlength="720" rows="4" placeholder="A compact blue camping lantern with a metal handle"></textarea>
+            <p class="hint">Prompt mode uses the image generation service configured on your engine PC.</p>
+          </div>
+          <button id="submit" type="submit" class="primary" disabled>Generate model</button>
+          <p id="job-status" role="status">Waiting for input.</p>
+        </form>
+        <details>
+          <summary>Connect the local engine</summary>
+          <p>On your engine PC, run <code>.\start-core-mind.ps1</code> from the project folder. Then select <strong>Check connection</strong>. If the browser asks, allow this private Site to connect to local devices.</p>
+          <p>For a same-PC connection, open <a href="http://127.0.0.1:8792/">the local console</a>.</p>
+        </details>
+      </section>
+      <section class="panel output" aria-labelledby="outputs">
+        <h2 id="outputs">Model output</h2>
+        <div class="preview" id="preview">
+          <p id="empty">Your rendered model will appear here.</p>
+          <img id="render" alt="Rendered three-quarter view of the reconstructed model" hidden>
+        </div>
+        <div id="downloads" hidden>
+          <button type="button" data-file="model.glb">Download GLB</button>
+          <button type="button" data-file="mesh.obj">Download OBJ</button>
+          <button type="button" data-file="render.png">Download PNG</button>
+        </div>
+        <p id="output-status" class="hint" role="status">The engine estimates depth and unseen surfaces from one view.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

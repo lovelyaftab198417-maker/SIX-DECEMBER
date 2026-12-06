@@ -1,0 +1,9 @@
+{
+  "outer_diameter_px": 200,
+  "root_diameter_px": 170,
+  "bore_diameter_px": 40,
+  "known_outer_diameter_mm": 40,
+  "estimated_thickness_mm": 8,
+  "teeth": 20,
+  "input_kind": "illustrative_numbers_only_no_gear_photo_supplied"
+}

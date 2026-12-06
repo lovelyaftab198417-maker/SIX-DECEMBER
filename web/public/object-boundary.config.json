@@ -1,0 +1,8 @@
+{
+  "epsilon_px": 1,
+  "show_outer": true,
+  "show_holes": true,
+  "show_segments": true,
+  "show_points": true,
+  "curve_smoothing": false
+}

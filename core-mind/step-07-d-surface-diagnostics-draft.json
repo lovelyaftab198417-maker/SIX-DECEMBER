@@ -1,0 +1,37 @@
+{
+  "record_id": "step-07-d-surface-artifact-diagnostics",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "verification",
+  "observed": [
+    "The production V1 256x384x96 volume and 754180-triangle Rust mesh were inspected without changing the production algorithm.",
+    "Z voxel spacing is 0.0208333 world units, 4 times Y spacing and 2.667 times X spacing. Every nonzero adjacent frontmost-voxel depth jump is at least one Z voxel.",
+    "Fixed-camera flat, smooth and normal visualizations all retain visible layer traces; smooth normals alone do not remove geometric banding.",
+    "Across 1131270 manifold edge pairs, adjacent face-normal angle mean is 17.93 degrees and p95 is 90 degrees.",
+    "Analytic sphere and cylinder voxel references demonstrate that equal-depth row runs alone are not an artifact detector."
+  ],
+  "inferred": [
+    "Discrete thickness sampling and anisotropic Z spacing are the primary contributors to visible bands; normal interpolation alters their appearance. The exact share of each visual contribution is not measured.",
+    "Single-view front silhouette agreement does not validate hidden 3D geometry."
+  ],
+  "limitations": [
+    "Step 07-E extraction comparison, Step 07-F refinement, and Step 07-G production optimization remain pending.",
+    "The sphere and cylinder are analytic voxel references, not extracted Rust meshes or measured physical surfaces.",
+    "This local Core Mind record is verified evidence storage, not model training."
+  ],
+  "artifacts": [
+    {"path":"STEP_07_D_SURFACE_DIAGNOSTICS.md","role":"report"},
+    {"path":"scripts/step07_d_diagnostics.py","role":"test"},
+    {"path":"outputs/step-07-d/measurements.json","role":"output"},
+    {"path":"outputs/step-07-d/synthetic-reference.json","role":"output"},
+    {"path":"outputs/step-07-d/solid-flat.png","role":"output"},
+    {"path":"outputs/step-07-d/solid-smooth.png","role":"output"},
+    {"path":"outputs/step-07-d/normal-map.png","role":"output"}
+  ],
+  "evidence": [
+    {"command":".venv/Scripts/python.exe scripts/step07_d_diagnostics.py","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/step07_d_diagnostics.py --synthetic","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"}
+  ],
+  "model_training": false
+}

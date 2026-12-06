@@ -1,0 +1,82 @@
+{
+  "record_id": "step-07-h6-multicell-zero-local-links",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "verification",
+  "observed": [
+    "The 800-fixture randomized multi-cell zero sweep was reproduced: 710 guarded valid meshes and 90 ZeroLevelTopologyUnresolved diagnostics, consisting of 32 edge-incidence and 58 non-manifold vertex-link cases.",
+    "Every unresolved record now includes exact 6x6x6 Float32 scalar values, global zero-node IDs and the injected zero shape.",
+    "Minimal seed-2 shared-zero-corner fixture has a raw mesh vertex with two separate link cycles and no abnormal mesh edge incidence. An independent piecewise-trilinear sign sample around the corner found one positive and two negative sphere patches in 8192 samples.",
+    "Minimal seed-2 zero-edge fixture has one mesh edge with four incident triangles. Independent scalar sampling around the edge midpoint found four sign transitions in a 720-sample circle.",
+    "The Rust workspace suite passed 48 tests and the independent Python local-link analyzer passed syntax checking and execution."
+  ],
+  "inferred": [
+    "The two sampled local scalar links support a multi-sheet contact interpretation for their zero corner and zero edge respectively, but this is not a certified mathematical proof for those fixtures or all 90 cases."
+  ],
+  "limitations": [
+    "The remaining unresolved fields have not all received independent local-link classification. Rotation, traversal-order, shared-face and chunk-boundary invariance remain unverified.",
+    "The candidate returns explicit diagnostics rather than invalid meshes for the observed cases. No general zero-level manifold construction has been accepted.",
+    "Production V1 remains active, the bilinear cube path remains experimental, and Step 08 remains on hold. Core Mind does not represent model training."
+  ],
+  "artifacts": [
+    {
+      "path": "STEP_07_OBJECT_GEOMETRY.md",
+      "role": "report",
+      "sha256": "567d828841480571f741ec8af6ed309533ea3bf8103aab55042ac9b565242f6b"
+    },
+    {
+      "path": "engine/examples/cube_extended_diagnostic.rs",
+      "role": "test",
+      "sha256": "46e55946337f9ba54a72e39aeab60d86c4c06382af9e095bcaa66d81c1573d0a"
+    },
+    {
+      "path": "scripts/analyze_multicell_zero.py",
+      "role": "test",
+      "sha256": "cdce6cb669615a21086bef4ae66878e61055d5fdd49d5bcec17613a07040baa0"
+    },
+    {
+      "path": "outputs/step-07/cube-multicell-zero-diagnostic.json",
+      "role": "output",
+      "sha256": "f60fa9482f01f33203de4784f1c36bfb80b5f62271a961655fe0a40965f35d07"
+    },
+    {
+      "path": "outputs/step-07/cube-multicell-trace-2-0.json",
+      "role": "output",
+      "sha256": "ef754a7206f4dbb0fa0acd525804fc303f75a73e27758ff9316fd7d13584c864"
+    },
+    {
+      "path": "outputs/step-07/cube-multicell-trace-2-1.json",
+      "role": "output",
+      "sha256": "d4d8d9ec99448aa3ccca90aa7a4265e72208215cfc3a74d7c8ec63a8159e1b33"
+    },
+    {
+      "path": "outputs/step-07/cube-multicell-zero-local-analysis.json",
+      "role": "output",
+      "sha256": "1a9109b3d1bbd48d5d2cd004c51561cfa5dd04109b7bae962fab8e1c0691e61d"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet -- multicell_zero",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet -- multicell_trace 2 0",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet -- multicell_trace 2 1",
+      "result": "pass"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe scripts/analyze_multicell_zero.py",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T09:48:18.764Z"
+}

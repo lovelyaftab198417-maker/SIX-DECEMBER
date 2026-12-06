@@ -1,0 +1,45 @@
+{
+  "record_id": "step-08-targeted-filtering-validation",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "verification",
+  "observed": [
+    "The accepted nearest-source baker reproduced 20 checkerboard seam differences among 18936 directly sampled pairs. The 754180-face mesh, 87316-chart atlas, 4096 by 3306 resolution and 512 texels/world-unit request were unchanged.",
+    "A/B/C software rendering used identical saved geometry, atlas, source and camera at distances 3, 6 and 10. At distance 3, standard base LINEAR and global-mip paths were pixel-identical because both used level zero.",
+    "At 20 identical checkerboard shared-edge world points, A and C retained 20 differences above 8 at level zero. Chart-aware filtering does not correct the baked seam.",
+    "At the same 20 gradient edges, A and C had zero differences above 8 at levels zero through two. Global mip B had 15 at level one and 19 at level two. Two sampled level-two global-mip footprints contained opaque texels from a foreign chart.",
+    "A 2x spatial self-reference at checkerboard distance 10 found RGB-delta-above-8 pixel counts of 1190, 1539 and 607 for A/B/C. The metric includes raster coverage and transparency; it is not ground-truth visual quality.",
+    "The Python checkerboard software diagnostic reached 459911168 bytes peak committed memory and 229064704 bytes peak working set. This is not a Rust engine memory measurement.",
+    "The saved object-smoke.glb uses explicit glTF LINEAR minification and magnification filters without mipmaps and contains two 96 by 96 PNGs. It does not include the adaptive atlas.",
+    "Rust workspace regression tests passed 71 of 71 and the core WASM compile check passed. Production Geometry V1 and the UV baseline remain active."
+  ],
+  "inferred": [
+    "Global mipmap filtering can cause new seam color differences even for a continuous gradient; chart ownership and transparency both need controlled sampling."
+  ],
+  "limitations": [
+    "The A/B/C images are Python software renders, not standard GLB viewer or GPU filter measurements.",
+    "The custom Rust chart-aware sampler is not carried by the current GLB exporter. The 20 checkerboard seams remain unresolved.",
+    "The Python software renderer exceeds the 256 MiB engine target in process commit; its memory cannot be attributed to the Rust engine. No model training occurred."
+  ],
+  "artifacts": [
+    {"path":"STEP_08_OBJECT_UV_TEXTURE.md","role":"report","sha256":"345d5bde29624e7e1702f0c8bd562570906a4496e768c0fc88799b9a8d4f9208"},
+    {"path":"scripts/compare_texture_filters.py","role":"test","sha256":"fd87b1c466c7b9157087cc2c1c9de9793b56e2fb7a5e3b7e093d7b38d1e2675d"},
+    {"path":"scripts/validate_filter_ownership.py","role":"test","sha256":"0168be92e292a3ad5a0c40ddebaf8944b56d60e2e4350545f1a69dd344dcaaeb"},
+    {"path":"scripts/validate_glb_linear_sampler.py","role":"test","sha256":"c11f445739db314d5322f78aa516185ace89a57643557b573eec03acad3e68ed"},
+    {"path":"outputs/step-08/v1-checkerboard-filter-comparison.json","role":"output","sha256":"45a6fca7b6fe365f23c38ccc8b812d9247189af900da7596c7310e0556d3eb77"},
+    {"path":"outputs/step-08/v1-checkerboard-filter-distant-alias.json","role":"output","sha256":"989dc3a861ca252f158b254d0e330b209f3459b4a4ad4b1861f3c7e7398396d1"},
+    {"path":"outputs/step-08/v1-gradient-filter-seam-ownership.json","role":"output","sha256":"64e7240a8900ce3538764b1d0c4765dce04d44168ab612e1f1cf9f219373c5ff"},
+    {"path":"outputs/step-08/glb-linear-sampler-diagnostic.json","role":"output","sha256":"b129b40ade620786a7e88e8317bbe2becbf4959aaef923181152e16ecb1236ad"}
+  ],
+  "evidence": [
+    {"command":".venv/Scripts/python.exe scripts/compare_texture_filters.py checkerboard","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/compare_texture_filters.py gradient","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/validate_filter_ownership.py checkerboard","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/validate_filter_ownership.py gradient","result":"pass"},
+    {"command":".venv/Scripts/python.exe scripts/validate_glb_linear_sampler.py","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu check -p object-engine-core --target wasm32-unknown-unknown --quiet","result":"pass"}
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T15:00:00Z"
+}

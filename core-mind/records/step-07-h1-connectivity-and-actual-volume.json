@@ -1,0 +1,81 @@
+{
+  "record_id": "step-07-h1-connectivity-and-actual-volume",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "verification",
+  "observed": [
+    "Case 129 has +1 at opposite cube corners (0,0,0) and (1,1,1), and -1 at all other corners. Its bilinear best-fan mesh has two closed components; the tetra reference has one.",
+    "The trilinear scalar field is negative at the cube center and nonpositive across the x=0.5 separating plane. The tetra reference bridges the opposite positive corners along its internal diagonal.",
+    "The isolated bilinear best-fan candidate on the saved 256x384x96 Step 06 volume produced 131600 vertices and 263196 triangles, one watertight component and zero mesh-validator errors.",
+    "Native release extraction plus orientation took 636.9409 ms, validation 299.0504 ms, and measured process peak RSS was 134459392 bytes, 241664 bytes above 128 MiB.",
+    "The corrected pixel-center front projection had intersection=union=29906 and IoU=1.0. Signed-volume change versus V1 was -0.0002942326; 490984 fewer triangles were emitted.",
+    "Same-camera flat and smooth previews still show horizontal bands and stair steps. Production V1 remained selected."
+  ],
+  "inferred": [
+    "For the equal-magnitude case 129 corner values, the cube candidate's separated positive components agree with the trilinear scalar-field topology; the tetra component bridge is a decomposition effect."
+  ],
+  "limitations": [
+    "The mathematical conclusion is specific to case 129 and its stated scalar values. Broader scalar, symmetry and multi-cell topology tests remain pending.",
+    "Nearest-vertex deviation is not exact Hausdorff surface distance. The standalone benchmark omits production memory preflight and cannot be compared directly to V1 whole-pipeline timing.",
+    "No self-intersection audit was run. Horizontal bands, memory optimization and browser memory remain unresolved. Step 08 remains on hold.",
+    "Core Mind is a local evidence ledger; no model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "STEP_07_OBJECT_GEOMETRY.md",
+      "role": "report",
+      "sha256": "ec00fffaa867e7d13d7f06c86d2f1e828fe58432f990c47caac19748eb8b743e"
+    },
+    {
+      "path": "engine/examples/cube_topology_diagnostic.rs",
+      "role": "test",
+      "sha256": "bb734b6b3f9f7e0d6dec2098a8f4a6ee38d33823d0f729fdadf9162171b10693"
+    },
+    {
+      "path": "engine/examples/cube_bilinear_best_benchmark.rs",
+      "role": "test",
+      "sha256": "e4da6ee901eaba221d34612148cd299417009e6d85dd87d422c82c81e2c02edb"
+    },
+    {
+      "path": "outputs/step-07/cube-case-129-trace.json",
+      "role": "output",
+      "sha256": "2cdd213e2900240db3e163db4610639a12ab2fbe063c0b8442983035e7668c11"
+    },
+    {
+      "path": "outputs/step-07/cube-bilinear-best-experimental-report.json",
+      "role": "output",
+      "sha256": "06c78f2344a4e5f43025be30709db52c949ee22f6184a6e6db7413a45a72bfe1"
+    },
+    {
+      "path": "outputs/step-07/cube-bilinear-best-experimental-comparison.json",
+      "role": "output",
+      "sha256": "a5a5b606f614131b22557e41330c71fb6592e4b3cc017ea28fed581bfedaf729"
+    },
+    {
+      "path": "outputs/step-07/cube-bilinear-best-experimental-solid-flat.png",
+      "role": "output",
+      "sha256": "6feab88a738d31a454bdbc307148ffc89128a594717d1d15c4c388e98852d3ad"
+    },
+    {
+      "path": "outputs/step-07/cube-bilinear-best-experimental-solid-smooth.png",
+      "role": "output",
+      "sha256": "9a4151ae772161f12d94c2463a54c698c80b36c11bf19b36dc62d31df5dd9ff7"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_topology_diagnostic --quiet -- trace 129",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_bilinear_best_benchmark --quiet",
+      "result": "pass"
+    },
+    {
+      "command": ".venv\\Scripts\\python.exe scripts/compare-cube-bilinear-best-experiment.py",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T08:47:42.748Z"
+}

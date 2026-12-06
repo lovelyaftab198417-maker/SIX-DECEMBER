@@ -1,0 +1,92 @@
+{
+  "record_id": "step-07-h4-canonical-exact-zero-diagnostic",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "correction",
+  "observed": [
+    "Experimental edge intersections at exact-zero endpoints now share a global grid-node vertex ID; +0 and -0 are treated consistently. A Rust unit test verifies reuse across three incident edges.",
+    "All 508 zero-only fixtures contain no strictly positive scalar sample and now return an explicit SingularZeroLevel diagnostic rather than an invalid mesh.",
+    "In 508 mixed positive-and-zero fixtures, 462 produced valid meshes. Sixteen had boundary/non-manifold extraction errors and thirty had a non-manifold vertex on validation.",
+    "A guarded experimental candidate entry point returned ZeroLevelTopologyUnresolved for all 46 mixed-zero failures and did not return their invalid meshes.",
+    "The 1416 nonzero extended fixtures and the bilinear best-fan binary corner and adjacent-cell sweeps retained zero validator failures.",
+    "The saved 96-layer sample retained 131600 vertices, 263196 faces, one watertight component and byte-identical position and face buffers. Native process peak RSS was 94810112 bytes in the rerun. Rust workspace tests passed 48 of 48."
+  ],
+  "inferred": [
+    "Canonical node identity fixes duplicate representations of the same exact-zero corner, but it does not resolve every zero-level surface connectivity case."
+  ],
+  "limitations": [
+    "The remaining 46 mixed-zero configurations are classified as unresolved topology, not proven inherent mathematical singularities.",
+    "Zero-valued edges and faces, all-zero cells, exact saddle ties, broader multi-cell zero configurations and self-intersections remain unverified.",
+    "The standalone native memory measurement is not a WASM or browser memory benchmark. Production V1 remains active and Step 08 remains on hold.",
+    "Core Mind is a local evidence ledger; no model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "STEP_07_OBJECT_GEOMETRY.md",
+      "role": "report",
+      "sha256": "75185831d0b6a3ed6bfaac1e86a1b2db3c49a2ebac06d2bef2ac51f2f1a7322e"
+    },
+    {
+      "path": "engine/src/object_cube_experiment.rs",
+      "role": "source",
+      "sha256": "1956b65df6097f8189e23f87a2444e1bc2d75d47b48e3aa3beef806879373d8d"
+    },
+    {
+      "path": "engine/examples/cube_extended_diagnostic.rs",
+      "role": "test",
+      "sha256": "e633b3c278ec831af8598250ac826126a099c278b128c5688f88f41284848b70"
+    },
+    {
+      "path": "outputs/step-07/cube-exact-zero-diagnostic.json",
+      "role": "output",
+      "sha256": "edb11c5a80b9f0d62d4af6281eb4c03085c80ead0e259ca728325a9e4a0e8194"
+    },
+    {
+      "path": "outputs/step-07/cube-mixed-zero-diagnostic.json",
+      "role": "output",
+      "sha256": "0a90955bf2e61e771589e44546ad61f7283f09a9fb50f037b3ffb67f3244484f"
+    },
+    {
+      "path": "outputs/step-07/cube-mixed-zero-checked-diagnostic.json",
+      "role": "output",
+      "sha256": "1702291d2ce6796369a86a1a3b39647011ac40af46e635d4d13390b3fd78710e"
+    },
+    {
+      "path": "outputs/step-07/cube-bilinear-best-lifetime-experimental-report.json",
+      "role": "output",
+      "sha256": "c01d7a71d66774f96b8507fdd077197f0d760e4bda92729c4c23503d574dfd87"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet -- zero",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet -- mixed_zero",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet -- mixed_zero_checked",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_topology_diagnostic --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_bilinear_lifetime_benchmark --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T09:23:09.929Z"
+}

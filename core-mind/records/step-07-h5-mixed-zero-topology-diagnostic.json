@@ -1,0 +1,96 @@
+{
+  "record_id": "step-07-h5-mixed-zero-topology-diagnostic",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "correction",
+  "observed": [
+    "The experimental inside predicate changed from scalar >= 0 to strictly scalar > 0; +0 and -0 now lie outside the strictly positive region without perturbing scalar values.",
+    "All 508 mixed positive-and-zero single-cell corner fixtures produced valid guarded meshes, compared with 462 before this sign-policy change.",
+    "All 508 zero-only fixtures still returned explicit SingularZeroLevel diagnostics because they contained no strictly positive scalar sample.",
+    "The 1416 nonzero scalar and randomized multi-cell fixtures and the binary corner/adjacent-cell candidate sweeps retained zero mesh-validator failures.",
+    "An 800-fixture randomized multi-cell zero-corner, zero-edge, zero-face and zero-cell sweep produced 710 valid meshes and 90 guarded ZeroLevelTopologyUnresolved results: 32 edge-incidence failures and 58 non-manifold vertex-link failures.",
+    "The saved 96-layer actual-volume candidate retained 131600 vertices, 263196 triangles, a watertight component and byte-identical mesh buffers. Measured native peak RSS was 94859264 bytes. Rust workspace tests passed 48 of 48."
+  ],
+  "inferred": [
+    "Classifying exact zero as outside the strictly positive region removes the demonstrated single-cell mixed-zero topology failures under the tested fixture definitions."
+  ],
+  "limitations": [
+    "The 90 multi-cell zero-level cases are explicitly unresolved; the validator alone cannot prove they are inherent mathematical singularities or extraction errors.",
+    "Shared-face contour identity, zero-pattern symmetry, self-intersections, horizontal band correction and browser/WASM memory remain unverified.",
+    "Production V1 remains active. The bilinear cube path remains experimental and Step 08 remains on hold. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "STEP_07_OBJECT_GEOMETRY.md",
+      "role": "report",
+      "sha256": "b6e13c7d376cdd7bb254f3f573d09a7bc6fbb027437e49029bda1396f58ec79c"
+    },
+    {
+      "path": "engine/src/object_cube_experiment.rs",
+      "role": "source",
+      "sha256": "aa9e230680ac3f33f89f078ba10819efb66c274fbc8b5e319deb635a699772cc"
+    },
+    {
+      "path": "engine/examples/cube_extended_diagnostic.rs",
+      "role": "test",
+      "sha256": "9e17305e14332ca0c2c1f52ad6ce6a7c4b5aaeb622dbc6005a41cf9ab671bdda"
+    },
+    {
+      "path": "outputs/step-07/cube-mixed-zero-diagnostic.json",
+      "role": "output",
+      "sha256": "21c56778a7b5c42ddc1e1dfce4b6fdf5b7310d29ea94aef7d7c4355ac37931af"
+    },
+    {
+      "path": "outputs/step-07/cube-mixed-zero-checked-diagnostic.json",
+      "role": "output",
+      "sha256": "21c56778a7b5c42ddc1e1dfce4b6fdf5b7310d29ea94aef7d7c4355ac37931af"
+    },
+    {
+      "path": "outputs/step-07/cube-multicell-zero-diagnostic.json",
+      "role": "output",
+      "sha256": "194b1c3f65c845a0a79f09cebea851d6269d9c455de4e569458b42a0c9a84d6d"
+    },
+    {
+      "path": "outputs/step-07/cube-exact-zero-diagnostic.json",
+      "role": "output",
+      "sha256": "5ebf1f35789593eda690dbcf202fcc8b6034d30874c8480c350ffa40f21dae0b"
+    },
+    {
+      "path": "outputs/step-07/cube-bilinear-best-checked-experimental-report.json",
+      "role": "output",
+      "sha256": "f01e137ff1c6f5ab32721b45e6d8799512bb91d58096a072088b9dbc3321a32b"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet -- mixed_zero",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet -- mixed_zero_checked",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet -- multicell_zero",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_extended_diagnostic --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_topology_diagnostic --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example cube_bilinear_checked_benchmark --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T09:38:49.944Z"
+}

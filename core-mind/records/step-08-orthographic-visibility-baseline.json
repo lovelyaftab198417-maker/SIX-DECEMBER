@@ -1,0 +1,38 @@
+{
+  "record_id": "step-08-orthographic-visibility-baseline",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "verification",
+  "observed": [
+    "The independent Rust UV baker now rasterizes front-facing mesh triangles to per-view orthographic depth buffers and rejects occluded source samples per atlas texel.",
+    "A two-layer closed-mesh test confirms that the back object is unobserved when its projected surface is behind the front object.",
+    "The Rust workspace suite passed 53 tests. A repository PNG and JPEG inventory found no original Step 01 RGBA source photograph."
+  ],
+  "inferred": [
+    "Occlusion testing should prevent simple front-to-back color leakage for correctly calibrated orthographic views."
+  ],
+  "limitations": [
+    "No actual source photograph atlas or coverage benchmark is available; earlier 1.18 second and 133.8 MB measurements precede this visibility change.",
+    "Perspective calibration, subpixel coverage, camera alignment, UV seam optimization and full process-memory preflight remain unverified. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "engine/src/object_uv.rs",
+      "role": "source",
+      "sha256": "aa002938a048842ff1e338c7830c632ddaeded43651ddc0732c8673f98b43052"
+    },
+    {
+      "path": "STEP_08_OBJECT_UV_TEXTURE.md",
+      "role": "report",
+      "sha256": "3a081971723c343f2dc3e890b825d10ab54c757ba7f9af71c6521d3510d84faf"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T10:31:51.953Z"
+}

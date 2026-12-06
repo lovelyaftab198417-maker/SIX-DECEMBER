@@ -1,0 +1,3 @@
+[workspace]
+members = ["engine", "service", "mask-wasm", "segment-wasm", "boundary-wasm", "depth-wasm", "volume-wasm", "geometry-wasm"]
+resolver = "3"

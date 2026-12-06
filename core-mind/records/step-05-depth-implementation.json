@@ -1,0 +1,75 @@
+{
+  "record_id": "step-05-depth-implementation",
+  "step_id": "05",
+  "module": "object_depth",
+  "kind": "verification",
+  "observed": [
+    "Local Rust Euclidean distance transform, Python reference, WebAssembly bindings and Angular depth workbench passed their recorded checks.",
+    "A 16x16 hollow fixture matched precise OpenCV normalized depth within 0.000001.",
+    "A 1024x1536 sample depth proxy was exported with separate validity data."
+  ],
+  "inferred": [
+    "Silhouette distance is a relative thickness or relief proxy and is not measured physical depth."
+  ],
+  "limitations": [
+    "No ONNX model is installed; the intelligent adapter is a contract only.",
+    "Multi-view fusion and final meshes are outside Step 05.",
+    "Memory budget is an allocation estimate, not a hard total process RAM cap.",
+    "Chat reference images were not available as local test files."
+  ],
+  "artifacts": [
+    {
+      "path": "engine/src/object_depth.rs",
+      "role": "source",
+      "sha256": "4ea9d5ba86c496272ca7b9001718b6c43afd69ef8d3374130e78e29c8075e677"
+    },
+    {
+      "path": "depth-wasm/src/lib.rs",
+      "role": "source",
+      "sha256": "1d5c9b0554192c20a248099084081bd44100225d7298ae239c75ef1b2b0aa10b"
+    },
+    {
+      "path": "scripts/object_depth_reference.py",
+      "role": "source",
+      "sha256": "8eb8200272c29536d736ed5909a016f1da7565c8559286215454fe94a812f9d1"
+    },
+    {
+      "path": "web/public/object-depth.config.json",
+      "role": "config",
+      "sha256": "602c9412aae294bfdc17fa3a5af615b7a90c06a4bd2ef7d9941195e9f63986d0"
+    },
+    {
+      "path": "STEP_05_OBJECT_DEPTH.md",
+      "role": "report",
+      "sha256": "7e6f6ef1eebcaa47af54b093eebf372ba7ae9d87f72468d8bff4997882bb74d2"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo test --workspace --offline",
+      "result": "pass"
+    },
+    {
+      "command": "python -m unittest discover -s scripts -p test_*depth*.py -v",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/validate-depth-wasm.mjs",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/validate-mask-browser.mjs",
+      "result": "pass"
+    },
+    {
+      "command": "npm test",
+      "result": "pass"
+    },
+    {
+      "command": "npm run build",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-25T16:39:39.592Z"
+}

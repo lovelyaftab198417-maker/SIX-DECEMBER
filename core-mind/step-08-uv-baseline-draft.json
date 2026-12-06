@@ -1,0 +1,36 @@
+{
+  "record_id": "step-08-independent-uv-atlas-baseline",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "implementation",
+  "observed": [
+    "A Rust Step 08 module now accepts validated ObjectMesh inputs independent of extraction algorithm and rejects invalid geometry before atlas allocation.",
+    "The baseline stores three UV corners per source face, face-index mapping, independent geometry and texture provenance, a topology-sensitive geometry fingerprint, deterministic one-face islands and lossless atlas PNG output.",
+    "Synthetic local RGBA projection, unobserved transparent texels, topology invalidation, atlas budget rejection, PNG encoding and invalid mesh rejection passed Rust tests.",
+    "The saved V1 mesh of 754180 faces generated a 3476x3472 atlas with 48274688 RGBA bytes; measured UV stage 1176.7279 ms and native process peak 133767168 bytes.",
+    "The validated experimental V2 sample of 263196 faces generated a 2056x2052 atlas with 16875648 RGBA bytes; measured UV stage 317.6855 ms and native process peak 50274304 bytes.",
+    "Both large-sample runs had no source RGBA views, so projected face count was zero and all texture texels were unobserved. The Rust workspace suite passed 52 tests, including invalid projection input rejection."
+  ],
+  "inferred": [
+    "One-face-per-island packing avoids cell overlap deterministically but causes many seams and is only a baseline for later quality work."
+  ],
+  "limitations": [
+    "No real source photo texture was baked in the large-sample benchmarks. Synthetic projection does not validate occlusion or camera correspondence.",
+    "The atlas byte budget does not cover the full process peak; V1 measured only 450560 bytes below 128 MiB in this run. Complete memory preflight, seam optimization, glTF integration, WASM and Angular Step 08 integration remain pending.",
+    "Step 07 experimental topology errors remain active; V1 is production geometry. No model training occurred."
+  ],
+  "artifacts": [
+    {"path":"STEP_08_OBJECT_UV_TEXTURE.md","role":"report"},
+    {"path":"STEP_07_OBJECT_GEOMETRY.md","role":"report"},
+    {"path":"engine/src/object_uv.rs","role":"source"},
+    {"path":"engine/examples/uv_v1_benchmark.rs","role":"test"},
+    {"path":"outputs/step-08/production_v1_sample-report.json","role":"output"},
+    {"path":"outputs/step-08/experimental_v2_sample-report.json","role":"output"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_v1_benchmark --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_v1_benchmark --quiet -- candidate","result":"pass"}
+  ],
+  "model_training": false
+}

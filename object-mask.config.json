@@ -1,0 +1,7 @@
+{
+  "mode": "advanced",
+  "color_clusters": 6,
+  "edge_aware": true,
+  "preserve_holes": true,
+  "remove_noise": false
+}

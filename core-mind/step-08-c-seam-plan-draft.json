@@ -1,0 +1,41 @@
+{
+  "record_id": "step-08-c-seam-plan-and-uv-integrity",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "verification",
+  "observed": [
+    "A separate Rust module now builds deterministic indexed-edge adjacency, classifies sharp and non-manifold edges, tracks connected components, and proposes Original, Balanced and High Quality seam charts without altering production UV output.",
+    "The saved validated V1 mesh of 754180 faces yielded 1131270 Original seam edges and 292515 proposed Balanced seam edges. Balanced and High Quality produced identical 87041-chart plans on this mesh.",
+    "An independent UV integrity gate rejects nonfinite UV coordinates, duplicate atlas tile ownership, invalid face mapping and other baseline integrity faults; corruption fixtures passed.",
+    "Controlled synthetic checkerboard runs held the mesh at 1024 faces across 512, 1024, 2048 and 4096 pixel atlases. The Rust workspace suite passed 59 tests.",
+    "A validated V1 synthetic checkerboard bake measured 1789.35 ms UV stage, 143200256 B Windows process peak working set, and zero duplicate tiles or degenerate UV faces."
+  ],
+  "inferred": [
+    "The proposed coplanar seam reductions could lower chart count after a valid parameterizer and atlas packer are implemented; no visual texture improvement is established yet."
+  ],
+  "limitations": [
+    "Seam charts are proposals only and have not been parameterized or baked. Balanced and High Quality mode results were identical on the actual V1 mesh.",
+    "The texture and camera are synthetic. The original Step 01 RGBA source remains unavailable. Windows working set does not attribute all allocations. No model training occurred."
+  ],
+  "artifacts": [
+    {"path":"engine/src/object_uv_seams.rs","role":"source"},
+    {"path":"engine/src/object_uv.rs","role":"source"},
+    {"path":"engine/examples/uv_seam_benchmark.rs","role":"test"},
+    {"path":"engine/examples/uv_visibility_benchmark.rs","role":"test"},
+    {"path":"STEP_08_OBJECT_UV_TEXTURE.md","role":"report"},
+    {"path":"outputs/step-08/v1-seam-plan-original.json","role":"output"},
+    {"path":"outputs/step-08/v1-seam-plan-balanced.json","role":"output"},
+    {"path":"outputs/step-08/v1-seam-plan-high_quality.json","role":"output"},
+    {"path":"outputs/step-08/production_v1_synthetic_texture-report.json","role":"output"},
+    {"path":"outputs/step-08/synthetic-visibility-fixed-512.json","role":"output"},
+    {"path":"outputs/step-08/synthetic-visibility-fixed-1024.json","role":"output"},
+    {"path":"outputs/step-08/synthetic-visibility-fixed-2048.json","role":"output"},
+    {"path":"outputs/step-08/synthetic-visibility-fixed-4096.json","role":"output"}
+  ],
+  "evidence": [
+    {"command":"cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_seam_benchmark --quiet -- balanced","result":"pass"},
+    {"command":"cargo +stable-x86_64-pc-windows-gnu run --release --example uv_v1_benchmark --quiet -- synthetic","result":"pass"}
+  ],
+  "model_training": false
+}

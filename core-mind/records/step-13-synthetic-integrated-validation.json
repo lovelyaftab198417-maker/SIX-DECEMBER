@@ -1,0 +1,63 @@
+{
+  "record_id": "step-13-synthetic-integrated-validation",
+  "step_id": "13",
+  "module": "object_asset_validation",
+  "kind": "verification",
+  "observed": [
+    "Three saved full-size V1 GLB fixtures passed independent native asset checks for source-face positions, accessor mapping, finite UVs, materials and structural data.",
+    "The synthetic checkerboard GLB contains 754180 triangles and 729363 nontransparent atlas texels. This is synthetic texture evidence only.",
+    "Rust workspace 81/81 tests, core WASM check, Angular 2/2 tests and Angular production build passed."
+  ],
+  "inferred": [],
+  "limitations": [
+    "The original Step 01 source image is unavailable locally. The later chat image has not been segmented or matched to the saved V1 mesh.",
+    "Standard viewer visual quality, rig deformation, full browser user flow, official glTF conformance and end-to-end stage memory attribution remain unverified.",
+    "This is partial integrated validation. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "STEP_13_COMPLETE_ASSET_VALIDATION.md",
+      "role": "report",
+      "sha256": "e1c1be2e91d669162eed514a89d5c6a44692f49479c2f5e94b0e9a891e6cde40"
+    },
+    {
+      "path": "scripts/validate_final_object_assets.py",
+      "role": "test",
+      "sha256": "917a742347053705a8a8ad1869b9b62357ea7cafec6a4553d057b7ef8291ef0b"
+    },
+    {
+      "path": "outputs/step-13/final-object-asset-validation.json",
+      "role": "output",
+      "sha256": "470e398ac9cff4780afc120620a6750d405fbc09e650bbeaf87441469de65f03"
+    },
+    {
+      "path": "outputs/step-12/v1-streamed-synthetic-texture-report.json",
+      "role": "report",
+      "sha256": "928948c7e0421f2902bd2a78bcc62f3d73bceb0a165b677d50f84dc74e4e77ff"
+    }
+  ],
+  "evidence": [
+    {
+      "command": ".venv/Scripts/python.exe scripts/validate_final_object_assets.py",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu check -p object-engine-core --target wasm32-unknown-unknown --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "npm test",
+      "result": "pass"
+    },
+    {
+      "command": "npm run build",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T16:51:46.275Z"
+}

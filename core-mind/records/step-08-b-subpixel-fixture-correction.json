@@ -1,0 +1,37 @@
+{
+  "record_id": "step-08-b-subpixel-fixture-correction",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "correction",
+  "observed": [
+    "A direct subpixel and near-plane fixture initially failed because its synthetic orthographic camera Y range inverted the expected image coordinate.",
+    "After correcting the fixture camera convention, the subpixel triangle covered the expected sample while the integer pixel center remained uncovered; near-plane clipping returned four points with depths at least the near distance.",
+    "The Rust workspace suite passed 56 tests after this fixture correction."
+  ],
+  "inferred": [
+    "The tested 2x2 sample can retain a small triangle missed by integer-center rasterization."
+  ],
+  "limitations": [
+    "One fixture does not certify all thin structures, triangle edge rules, perspective camera alignments or real-image texture coverage. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "engine/src/object_uv.rs",
+      "role": "source",
+      "sha256": "3910e2f9d2ac9cc7aebe87c3e89f5aa12c4ba27799c04e4521897959d9a8187b"
+    },
+    {
+      "path": "STEP_08_OBJECT_UV_TEXTURE.md",
+      "role": "report",
+      "sha256": "b44051c5d0e7febe0b4a124a6f15c96348c605b5bfa9584dd58f180408154609"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T10:44:53.679Z"
+}

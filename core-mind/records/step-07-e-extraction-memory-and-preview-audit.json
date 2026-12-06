@@ -1,0 +1,110 @@
+{
+  "record_id": "step-07-e-extraction-memory-and-preview-audit",
+  "step_id": "07",
+  "module": "object_geometry",
+  "kind": "verification",
+  "observed": [
+    "The production V1 tetrahedra extractor remains selected. Its new surface-aware preflight accepts the unchanged 256x384x96 sample at 128 MiB: estimate 116278276 bytes, native peak RSS 113094656 bytes, 377092 vertices, 754180 triangles, valid topology and corrected front IoU 1.0. A 64 MiB run rejected before field allocation.",
+    "The isolated face-consistent cube contour experiment generated 131600 vertices and 263196 triangles on the same field, with corrected front IoU 1.0 and valid topology for this sample. Its standalone native peak RSS was 53383168 bytes.",
+    "An exhaustive 254-pattern binary cube-corner test found 89 invalid patterns in the experimental extractor. It is not topology-safe for production and was not selected.",
+    "Actual Chrome generated the V1 mesh at 128 MiB and rendered full wireframe, overlay, adaptive and drag-selected region controls. The browser geometry worker used 113508352 bytes of WASM linear memory.",
+    "The corrected pixel-center result is 100 percent front IoU. Older 96-97 percent values used rounded OpenCV rasterization and are historical measurement artifacts."
+  ],
+  "inferred": [
+    "The current experimental cube mesh has fewer triangles but still shows horizontal bands because the input remains the same 96-layer inferred volume.",
+    "A single front silhouette does not verify physical back, side or hidden object geometry."
+  ],
+  "limitations": [
+    "Production triangle reduction and horizontal band correction are unresolved. The cube candidate needs full interior ambiguity resolution and regression validation.",
+    "Native geometry preflight is a guarded forecast, not a hard operating-system RSS cap. Browser process working sets are discrete snapshots, not a continuous peak trace.",
+    "Core Mind records store verified local evidence; no model training was performed. Step 08 remains on hold."
+  ],
+  "artifacts": [
+    {
+      "path": "STEP_07_OBJECT_GEOMETRY.md",
+      "role": "report",
+      "sha256": "b5d6ee62b20aec40b66ccdffef59ad74aa300b9612c88758815568eca9363aed"
+    },
+    {
+      "path": "engine/src/object_geometry.rs",
+      "role": "source",
+      "sha256": "18d8c0b5c6d53934561f4d92e44ab7dd41c55b0123ae67174d7c1085c22d0d4e"
+    },
+    {
+      "path": "engine/src/object_cube_experiment.rs",
+      "role": "source",
+      "sha256": "e46ff44fb97d5e0dc78e3b4f8a2cb73916ff84118a670499f1da4218259c6bfd"
+    },
+    {
+      "path": "web/src/app/object-geometry-viewer.ts",
+      "role": "source",
+      "sha256": "c7c3cd39646c2884d65a9b5423bef8ada2653395845a1000e13d3980fd6d72ce"
+    },
+    {
+      "path": "outputs/step-07/object-geometry-rust-original-128mib-report.json",
+      "role": "output",
+      "sha256": "ddbdca4fd6b0c7596d3876545e32623f8cb9a155f4971c2723ba4eeb9b021fec"
+    },
+    {
+      "path": "outputs/step-07/cube-experimental-report.json",
+      "role": "output",
+      "sha256": "ebd00aee6d18f5a1d3595a1ff4b03e9db33c7e523ab0bee8ebfb8e81d29dd4e9"
+    },
+    {
+      "path": "outputs/step-07/cube-experimental-comparison.json",
+      "role": "output",
+      "sha256": "d0706032eeea38d7e1f054518d0325cc8de0ebc70509e24d3499af50e6455cfd"
+    },
+    {
+      "path": "outputs/step-07/browser-geometry-07e-report.json",
+      "role": "output",
+      "sha256": "a0129c27ee07a478b454b28acb17b92538487030853404a42e68971ef8d186bf"
+    },
+    {
+      "path": "outputs/step-07/browser-geometry-07e-wireframe.png",
+      "role": "output",
+      "sha256": "38b6c3bd20d69af2514010203c7e097502f3a176fbe908b860a460e61866234a"
+    },
+    {
+      "path": "outputs/step-07/browser-geometry-07e-region.png",
+      "role": "output",
+      "sha256": "625d8f8aecab81a64df8d94c9515ded530619c861218346802f2f4302ca39075"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release -p object-engine-core --example geometry_benchmark -- original 128",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release -p object-engine-core --example cube_benchmark",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/validate-geometry-wasm.mjs",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/benchmark-geometry-wasm.mjs original 128",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/validate-geometry-browser-standalone.mjs",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/test_object_geometry_reference.py",
+      "result": "pass"
+    },
+    {
+      "command": "npm test && npm run build (web)",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T08:08:37.819Z"
+}

@@ -1,0 +1,103 @@
+{
+  "record_id": "step-08-c-seam-plan-and-uv-integrity",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "verification",
+  "observed": [
+    "A separate Rust module now builds deterministic indexed-edge adjacency, classifies sharp and non-manifold edges, tracks connected components, and proposes Original, Balanced and High Quality seam charts without altering production UV output.",
+    "The saved validated V1 mesh of 754180 faces yielded 1131270 Original seam edges and 292515 proposed Balanced seam edges. Balanced and High Quality produced identical 87041-chart plans on this mesh.",
+    "An independent UV integrity gate rejects nonfinite UV coordinates, duplicate atlas tile ownership, invalid face mapping and other baseline integrity faults; corruption fixtures passed.",
+    "Controlled synthetic checkerboard runs held the mesh at 1024 faces across 512, 1024, 2048 and 4096 pixel atlases. The Rust workspace suite passed 59 tests.",
+    "A validated V1 synthetic checkerboard bake measured 1789.35 ms UV stage, 143200256 B Windows process peak working set, and zero duplicate tiles or degenerate UV faces."
+  ],
+  "inferred": [
+    "The proposed coplanar seam reductions could lower chart count after a valid parameterizer and atlas packer are implemented; no visual texture improvement is established yet."
+  ],
+  "limitations": [
+    "Seam charts are proposals only and have not been parameterized or baked. Balanced and High Quality mode results were identical on the actual V1 mesh.",
+    "The texture and camera are synthetic. The original Step 01 RGBA source remains unavailable. Windows working set does not attribute all allocations. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "engine/src/object_uv_seams.rs",
+      "role": "source",
+      "sha256": "2acb67e610d4e89fd58d6c36bcfe8f60d1c940808b5d11039dc4904b75ee0311"
+    },
+    {
+      "path": "engine/src/object_uv.rs",
+      "role": "source",
+      "sha256": "3910e2f9d2ac9cc7aebe87c3e89f5aa12c4ba27799c04e4521897959d9a8187b"
+    },
+    {
+      "path": "engine/examples/uv_seam_benchmark.rs",
+      "role": "test",
+      "sha256": "64021f7b0b53bfb826a272cfd8fc53ce50795fc4c00d1fd44be259684b2a4c8a"
+    },
+    {
+      "path": "engine/examples/uv_visibility_benchmark.rs",
+      "role": "test",
+      "sha256": "7cb44922e6a9c752b253ed81c09805933c0c8e7e2aabfec544a5adc20114136e"
+    },
+    {
+      "path": "STEP_08_OBJECT_UV_TEXTURE.md",
+      "role": "report",
+      "sha256": "b51c5697feac998e38f1a1a53ef7545bec019c1b8a417d74e74e5bc2fd796746"
+    },
+    {
+      "path": "outputs/step-08/v1-seam-plan-original.json",
+      "role": "output",
+      "sha256": "c03dff77635c1ecc73668089853c3a33d8719ccb34b90d82b0a9c3ff43e5bb56"
+    },
+    {
+      "path": "outputs/step-08/v1-seam-plan-balanced.json",
+      "role": "output",
+      "sha256": "33493b49417010f16d504ff8798aca6894dad7b89810719c99585b6b0e85ebfe"
+    },
+    {
+      "path": "outputs/step-08/v1-seam-plan-high_quality.json",
+      "role": "output",
+      "sha256": "e07d7a49b03ff52287fbe39de021b5e566ab6500ccf409a325e4b7d0a9cee7ad"
+    },
+    {
+      "path": "outputs/step-08/production_v1_synthetic_texture-report.json",
+      "role": "output",
+      "sha256": "800e14326a425bf7163dd7a5252cbbab359980b5576cfa6112e0c311c6785499"
+    },
+    {
+      "path": "outputs/step-08/synthetic-visibility-fixed-512.json",
+      "role": "output",
+      "sha256": "ec448aea4085c229b4058a09f745092fd184db74698c551728c6630d77fc3be5"
+    },
+    {
+      "path": "outputs/step-08/synthetic-visibility-fixed-1024.json",
+      "role": "output",
+      "sha256": "559acd1c9ab49a89267b2442538b027b0b7e4d14ab8d014aa6eb116538dd99dd"
+    },
+    {
+      "path": "outputs/step-08/synthetic-visibility-fixed-2048.json",
+      "role": "output",
+      "sha256": "ef78aaa7e6e4a24933e51c42c83e16180b7689daa098c3b56553e1d2f016b99d"
+    },
+    {
+      "path": "outputs/step-08/synthetic-visibility-fixed-4096.json",
+      "role": "output",
+      "sha256": "25c2fff35d58275d2260b3ef859334956cc406eec383c72f5a0067f05b1a4f61"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu test --workspace --quiet",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example uv_seam_benchmark --quiet -- balanced",
+      "result": "pass"
+    },
+    {
+      "command": "cargo +stable-x86_64-pc-windows-gnu run --release --example uv_v1_benchmark --quiet -- synthetic",
+      "result": "pass"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-11-26T11:01:54.531Z"
+}
