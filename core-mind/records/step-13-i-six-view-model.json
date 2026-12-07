@@ -2,7 +2,7 @@
   "record_id": "step-13-i-six-view-model",
   "step_id": "13",
   "module": "object_quality",
-  "kind": "model_generation",
+  "kind": "implementation",
   "status": "browser_rejected",
   "observed": [
     "Generated an Enhanced six-view GLB from the saved 640x640 front, back, right, left, top and bottom PNGs.",
@@ -25,17 +25,19 @@
   "artifacts": [
     {
       "path": "outputs/step-13/man-suit-six-view-enhanced.glb",
-      "role": "generated_model"
+      "role": "output"
     },
     {
       "path": "outputs/step-13/man-suit-six-view-enhanced-report.json",
-      "role": "generation_report"
+      "role": "report"
     },
     {
       "path": "scripts/generate_six_view_quality.py",
-      "role": "generator"
+      "role": "source"
     }
   ],
   "model_training": false,
-  "recorded_at": "2026-12-02T17:26:56.000Z"
+  "recorded_at": "2026-12-02T17:26:56.000Z",
+  "legacy_kind": "model_generation",
+  "evidence": []
 }

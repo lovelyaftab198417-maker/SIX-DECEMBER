@@ -4,7 +4,8 @@ $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
 $cargo = (Get-Command cargo -ErrorAction Stop).Source
-$python = (Get-Command python -ErrorAction Stop).Source
+$localPython = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
+$python = if (Test-Path -LiteralPath $localPython) { $localPython } else { (Get-Command python -ErrorAction Stop).Source }
 & $python -c 'import PIL'
 if ($LASTEXITCODE -ne 0) {
     throw 'Activate the project Python environment with Pillow installed, then run the launcher again.'
@@ -36,7 +37,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Rust engine build failed. See the Cargo output above.' }
         $env:OBJECT_ENGINE_BIND = '127.0.0.1:8789'
         $binary = Join-Path $PSScriptRoot 'target\release\object-engine-service.exe'
-        $engine = Start-Process -FilePath $binary -NoNewWindow -PassThru
+        $engine = Start-Process -FilePath $binary -WindowStyle Hidden -PassThru
         for ($attempt = 0; $attempt -lt 12 -and -not (Test-RustEngine); $attempt++) {
             if ($engine.HasExited) { throw 'The Rust engine exited before it became ready.' }
             Start-Sleep -Milliseconds 500
@@ -49,7 +50,7 @@ try {
         if ($LASTEXITCODE -eq 0) {
             $env:LAB_WORKER_TOKEN = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
             $env:CORE_MIND_AI_URL = 'http://127.0.0.1:8791'
-            $ai = Start-Process -FilePath $python -ArgumentList '-m', 'uvicorn', 'ai_service:app', '--app-dir', 'lab', '--host', '127.0.0.1', '--port', '8791' -NoNewWindow -PassThru
+            $ai = Start-Process -FilePath $python -ArgumentList '-m', 'uvicorn', 'ai_service:app', '--app-dir', 'lab', '--host', '127.0.0.1', '--port', '8791' -WindowStyle Hidden -PassThru
         } else {
             Write-Host 'Image mode is ready. Install the Python dependencies in lab\requirements.txt to enable prompt mode.'
         }

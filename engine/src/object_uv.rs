@@ -761,6 +761,26 @@ fn generate_object_uv_with_cancel(
 ) -> Result<ObjectUvResult, String> {
     generate_object_uv_impl(mesh, views, config, cancel, false)
 }
+fn pad_quality_face_tile(atlas: &mut [u8], origin: [u32; 2], width: u32, tile_size: u32) {
+                for y in 0..tile_size {
+                    for x in 0..tile_size {
+                        if x >= 1 && y >= 1 && x + y <= tile_size {
+                            continue;
+                        }
+                        let mut sx = x.clamp(1, tile_size - 1);
+                        let mut sy = y.clamp(1, tile_size - 1);
+                        if sx + sy > tile_size {
+                            sx = (((x as f32 - y as f32 + tile_size as f32) * 0.5)
+                                .round() as u32).clamp(1, tile_size - 1);
+                            sy = tile_size - sx;
+                        }
+                        let source = (((origin[1] + sy) * width + origin[0] + sx) * 4) as usize;
+                        let target = (((origin[1] + y) * width + origin[0] + x) * 4) as usize;
+                        let color: [u8; 4] = atlas[source..source + 4].try_into().unwrap();
+                        atlas[target..target + 4].copy_from_slice(&color);
+                    }
+                }
+}
 fn generate_object_uv_impl(
     mesh: &ObjectMesh,
     views: &[ObjectTextureView<'_>],
@@ -999,6 +1019,12 @@ fn generate_object_uv_impl(
         }
         if baked {
             projected += 1;
+            // Linear filtering near a triangle edge also reads pixels just outside
+            // that triangle. Pad only the exterior of this face's own tile; never
+            // fill missing observations inside the UV triangle or cross charts.
+            if aligned_texels {
+                pad_quality_face_tile(&mut atlas, origin, width, config.tile_size);
+            }
         }
         islands.push(ObjectUvIsland {
             face_id: face_id as u32,
@@ -2126,6 +2152,34 @@ mod tests {
                 .iter()
                 .any(|island| island.source_view_id.as_deref() == Some("back"))
         );
+
+    }
+    #[test]
+    fn quality_padding_preserves_unknown_interior_and_neighbor_chart() {
+        let mut atlas = vec![0u8; 12 * 6 * 4];
+        let color = [180, 40, 20, 255];
+        for y in 1..6usize {
+            for x in 1..6usize {
+                if x + y <= 6 && (x, y) != (2, 2) {
+                    atlas[(y * 12 + x) * 4..(y * 12 + x) * 4 + 4].copy_from_slice(&color);
+                }
+            }
+            for x in 6..12usize {
+                atlas[(y * 12 + x) * 4..(y * 12 + x) * 4 + 4].copy_from_slice(&[20, 80, 180, 255]);
+            }
+        }
+        let before = atlas.clone();
+        pad_quality_face_tile(&mut atlas, [0, 0], 12, 6);
+        assert_eq!(&atlas[12 * 4..12 * 4 + 4], &color);
+        assert_eq!(&atlas[(4 * 12 + 4) * 4..(4 * 12 + 4) * 4 + 4], &color);
+        for y in 0..6usize {
+            for x in 0..12usize {
+                if x >= 6 || (x >= 1 && y >= 1 && x + y <= 6) {
+                    let offset = (y * 12 + x) * 4;
+                    assert_eq!(&atlas[offset..offset+4], &before[offset..offset+4]);
+                }
+            }
+        }
     }
     #[test]
     fn quality_planar_visibility_keeps_occluded_rear_surface_hidden() {

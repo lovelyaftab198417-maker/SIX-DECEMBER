@@ -24,6 +24,10 @@ type InspectorStats = {vertices:number;triangles:number;meshes:number;materials:
         <button type="button" (click)="resetCamera()" [disabled]="!model">Reset camera</button>
         <button type="button" (click)="setWireframe(false)" [disabled]="!model">Solid</button>
         <button type="button" (click)="setWireframe(true)" [disabled]="!model">Wireframe</button>
+        <label>Surface view <select [value]="surfaceView" (change)="setSurfaceView($event)" [disabled]="!model">
+          <option value="textured">Texture + lighting</option><option value="unlit">Texture only</option>
+          <option value="solid">Surface + lighting</option><option value="normals">Normals</option>
+        </select></label>
         <button type="button" (click)="resetPose()" [disabled]="!model || !hasRig()">Reset pose</button>
       </div>
       <p role="status">{{status()}}</p>
@@ -45,7 +49,7 @@ type InspectorStats = {vertices:number;triangles:number;meshes:number;materials:
     </section>`,
   styles:[`.glb-inspector{border:1px solid #355b6b;border-radius:18px;background:#0e2432;padding:26px;margin-top:18px}
     .heading,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.controls{justify-content:flex-start;margin:20px 0}
-    .glb-inspector button,.glb-inspector input{background:#143445;color:#e6f5f8;border:1px solid #5b8492;border-radius:8px;padding:8px}
+    .glb-inspector button,.glb-inspector input,.glb-inspector select{background:#143445;color:#e6f5f8;border:1px solid #5b8492;border-radius:8px;padding:8px}
     .glb-inspector button:disabled{opacity:.5}.glb-inspector canvas{display:block;width:100%;height:min(70vh,620px);min-height:320px;background:#091822;border-radius:12px;touch-action:none}
     .glb-inspector p{color:#b9d0d8}.stats{color:#8cebdd!important}.hint{font-size:.85rem}
     .joint-controls{background:#143445;border:1px solid #5b8492;border-radius:12px;padding:16px;margin:16px 0}
@@ -69,6 +73,38 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
   private readonly loader=new GLTFLoader();
   private rig:any=null;
   private skeleton:any=null;
+  protected surfaceView='textured';
+  private readonly sourceMaterials=new Map<any,any>();
+  private readonly previewMaterials=new Set<any>();
+
+  protected setSurfaceView(event:Event):void{
+    const mode=(event.target as HTMLSelectElement).value;
+    if(!['textured','unlit','solid','normals'].includes(mode))return;
+    this.restoreMaterials();this.surfaceView=mode;
+    if(mode!=='textured')this.model?.traverse((object:any)=>{
+      if(!object.isMesh)return;
+      const original=object.material;this.sourceMaterials.set(object,original);
+      const convert=(source:any)=>{
+        if(!source)return source;
+        const options={side:source.side,wireframe:source.wireframe,opacity:source.opacity,
+          transparent:source.transparent,alphaTest:source.alphaTest,depthWrite:source.depthWrite};
+        const material=mode==='normals'?new THREE.MeshNormalMaterial(options):mode==='unlit'?
+          new THREE.MeshBasicMaterial({...options,map:source.map,alphaMap:source.alphaMap,
+            color:source.color?.clone(),vertexColors:source.vertexColors}):
+          new THREE.MeshStandardMaterial({...options,color:0xb7c4d1,roughness:.82,metalness:0});
+        this.previewMaterials.add(material);return material;
+      };
+      object.material=Array.isArray(original)?original.map(convert):convert(original);
+    });
+    this.requestRender();
+  }
+
+  private restoreMaterials():void{
+    for(const [object,material] of this.sourceMaterials)object.material=material;
+    this.sourceMaterials.clear();
+    for(const material of this.previewMaterials)material.dispose();
+    this.previewMaterials.clear();
+  }
 
   ngAfterViewInit():void{
     const canvas=this.canvas.nativeElement;
@@ -119,6 +155,7 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
       }
       const gltf=await this.loader.parseAsync(bytes,'');
       if(this.disposed||ticket!==this.generation){this.disposeObject(gltf.scene);return;}
+      this.restoreMaterials();this.surfaceView='textured';
       if(this.model){this.scene.remove(this.model);this.disposeObject(this.model);this.model=null;}
       this.rig=null;this.skeleton=null;this.jointControls.set([]);
       this.model=gltf.scene;this.scene.add(this.model);this.activeBlob=blob;this.activeFileKey=fileKey;
@@ -167,6 +204,9 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
 
   protected setWireframe(enabled:boolean):void{
     if(!this.model)return;
+    for(const original of this.sourceMaterials.values())for(const material of (Array.isArray(original)?original:[original])){
+      if(material&&'wireframe' in material)material.wireframe=enabled;
+    }
     this.model.traverse((object:any)=>{if(!object.isMesh)return;
       for(const material of (Array.isArray(object.material)?object.material:[object.material])){
         if(material&&'wireframe' in material)material.wireframe=enabled;
@@ -239,6 +279,7 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
     this.disposed=true;this.generation++;
     if(this.frame)cancelAnimationFrame(this.frame);
     this.resizeObserver?.disconnect();this.controls?.dispose();
+    this.restoreMaterials();
     if(this.model){this.scene.remove(this.model);this.disposeObject(this.model);this.model=null;}
     this.rig=null;this.skeleton=null;
     this.renderer?.renderLists?.dispose();this.renderer?.dispose();this.renderer?.forceContextLoss();

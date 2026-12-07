@@ -139,7 +139,9 @@ pub fn export_object_glb_indexed(
             .iter()
             .map(|&i| optimized.normals[i])
             .collect();
-        let texcoords: Vec<_> = source_indices.iter().map(|&i| optimized.uvs[i]).collect();
+        let texcoords: Vec<_> = source_indices.iter().map(|&i| {
+            if uv.is_some() { crate::glb::atlas_uv_to_gltf(optimized.uvs[i]) } else { optimized.uvs[i] }
+        }).collect();
         let mut attributes = serde_json::Map::new();
         for (name, bytes, kind) in [
             ("POSITION", floats3(&positions), "VEC3"),
@@ -810,7 +812,7 @@ pub fn write_object_glb_streaming_with_options(
                                 }
                             }
                             2 => {
-                                for value in uv.face_corner_uvs[face_id][corner] {
+                                for value in crate::glb::atlas_uv_to_gltf(uv.face_corner_uvs[face_id][corner]) {
                                     writer
                                         .write_all(&value.to_le_bytes())
                                         .map_err(|e| e.to_string())?;

@@ -2,7 +2,7 @@
   "record_id": "step-13-i-front-back-face-ownership",
   "step_id": "13",
   "module": "object_uv",
-  "kind": "implementation_verification",
+  "kind": "verification",
   "status": "implemented_pending_real_multiview_visual_review",
   "observed": [
     "The Quality UV pipeline previously could select one face-level source view and could leave its opposite face without the matching calibrated source.",
@@ -35,23 +35,27 @@
     },
     {
       "path": "service/src/main.rs",
-      "role": "service_test_fix"
+      "role": "source"
     }
   ],
   "evidence": [
     {
       "command": "cargo test --workspace --no-fail-fast",
-      "result": "101 core tests and 7 service tests passed"
+      "result": "pass",
+      "details": "101 core tests and 7 service tests passed"
     },
     {
       "command": "ng build",
-      "result": "Angular production build passed"
+      "result": "pass",
+      "details": "Angular production build passed"
     },
     {
       "command": "ng test --watch=false",
-      "result": "5 Angular tests passed"
+      "result": "pass",
+      "details": "5 Angular tests passed"
     }
   ],
   "model_training": false,
-  "recorded_at": "2026-12-02T16:57:00.000Z"
+  "recorded_at": "2026-12-02T16:57:00.000Z",
+  "legacy_kind": "implementation_verification"
 }

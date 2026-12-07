@@ -37,6 +37,10 @@ await command('cargo', ['test', '--workspace', '--locked']);
 await command('npm', ['--prefix', 'web', 'run', 'test', '--', '--watch=false']);
 await command('npm', ['--prefix', 'web', 'run', 'build']);
 await command('node', ['scripts/core-mind-ledger.mjs', 'validate']);
+await command('node', ['scripts/test-core-mind-ledger.mjs']);
+await command(python, ['scripts/test_core_mind_bridge.py']);
+await command(python, ['scripts/test_core_mind_materials.py']);
+await command('node', ['scripts/test-core-mind-console.mjs']);
 
 console.log('\n> Starting isolated Rust service on 127.0.0.1:8791');
 try {

@@ -5,6 +5,11 @@ use crate::object_uv_seams::validate_object_uv_result;
 use crate::{ObjectMesh, ObjectRequest};
 use serde_json::{Value, json};
 
+/// Internal atlas UVs use a bottom-left origin; embedded PNG/glTF uses top-left.
+pub(crate) fn atlas_uv_to_gltf(uv: [f32; 2]) -> [f32; 2] {
+    [uv[0], 1.0 - uv[1]]
+}
+
 fn pad4(bytes: &mut Vec<u8>, value: u8) {
     while bytes.len() % 4 != 0 {
         bytes.push(value);
@@ -239,7 +244,7 @@ pub fn export_object_glb_with_skin(
                 positions.extend_from_slice(&position);
                 normals.extend_from_slice(&normal);
                 let coordinate = if let Some(atlas) = uv {
-                    atlas.face_corner_uvs[*face_index][corner]
+                    atlas_uv_to_gltf(atlas.face_corner_uvs[*face_index][corner])
                 } else {
                     view.map(|view| projected_uv(position, view))
                         .unwrap_or([0.0, 0.0])

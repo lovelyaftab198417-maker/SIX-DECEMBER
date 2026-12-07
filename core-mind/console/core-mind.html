@@ -2,61 +2,139 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <title>Core Mind · Model generation</title>
-  <link rel="stylesheet" href="core-mind.css">
-  <script src="core-mind.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Core Mind · 3D Reconstruction</title>
+  <link rel="stylesheet" href="/core-mind.css">
+  <script src="/core-mind.js" defer></script>
 </head>
 <body>
-  <header><div class="shell top"><div class="brand"><span class="brand-mark" aria-hidden="true">CM</span> Core Mind</div><a id="dashboard" href="https://object-reconstruction-engine-console.naturaloatmeal17.chatgpt.site/">Project console</a></div></header>
-  <main class="shell">
-    <section class="intro">
-      <h1>Generate a 3D model</h1>
-      <p>Give Core Mind one image or prompt. Download the model, mesh and render when the job completes.</p>
-    </section>
-    <div class="layout">
-      <section class="panel">
-        <div class="connection"><p id="connection" role="status">Checking local engine…</p><button type="button" id="retry">Check connection</button></div>
-        <form id="generate">
-          <fieldset>
-            <legend>Choose input</legend>
-            <label class="choice"><input type="radio" name="input" value="image" checked> Image</label>
-            <label class="choice"><input type="radio" name="input" value="prompt"> Prompt</label>
-          </fieldset>
-          <div id="image-field">
-            <label for="image">Reference image</label>
-            <input id="image" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" required>
-            <p class="hint">PNG, JPEG or WebP up to 16 MB. Use a transparent cutout or a plain background.</p>
-          </div>
-          <div id="prompt-field" hidden>
-            <label for="prompt">Describe the model</label>
-            <textarea id="prompt" minlength="3" maxlength="720" rows="4" placeholder="A compact blue camping lantern with a metal handle"></textarea>
-            <p class="hint">Prompt mode uses the image generation service configured on your engine PC.</p>
-          </div>
-          <button id="submit" type="submit" class="primary" disabled>Generate model</button>
-          <p id="job-status" role="status">Waiting for input.</p>
-        </form>
-        <details>
-          <summary>Connect the local engine</summary>
-          <p>On your engine PC, run <code>.\start-core-mind.ps1</code> from the project folder. Then select <strong>Check connection</strong>. If the browser asks, allow this private Site to connect to local devices.</p>
-          <p>For a same-PC connection, open <a href="http://127.0.0.1:8792/">the local console</a>.</p>
-        </details>
-      </section>
-      <section class="panel output" aria-labelledby="outputs">
-        <h2 id="outputs">Model output</h2>
-        <div class="preview" id="preview">
-          <p id="empty">Your rendered model will appear here.</p>
-          <img id="render" alt="Rendered three-quarter view of the reconstructed model" hidden>
-        </div>
-        <div id="downloads" hidden>
-          <button type="button" data-file="model.glb">Download GLB</button>
-          <button type="button" data-file="mesh.obj">Download OBJ</button>
-          <button type="button" data-file="render.png">Download PNG</button>
-        </div>
-        <p id="output-status" class="hint" role="status">The engine estimates depth and unseen surfaces from one view.</p>
-      </section>
+  <main>
+    <header class="topbar">
+      <span class="wordmark">Core Mind</span>
+      <div>
+        <p id="health" role="status">Checking the local studio…</p>
+        <button id="refresh-health" type="button">Refresh status</button>
+      </div>
+    </header>
+
+    <div class="intro">
+      <div class="intro-copy">
+        <h1>Turn references into 3D</h1>
+        <p>Create a model from object views, refine its materials, and render it in Core Mind.</p>
+        <a class="action" href="#create">Create a model</a>
+      </div>
+      <figure class="demo">
+        <video controls playsinline preload="none" poster="/demo.png" aria-label="3D object turntable demonstration">
+          <source src="/demo.mp4" type="video/mp4">
+          <a href="/demo.mp4">Download the object demo clip</a>
+        </video>
+      </figure>
     </div>
+
+    <section id="create" class="workspace" aria-labelledby="create-title">
+      <header class="section-heading">
+        <h2 id="create-title">Create a model</h2>
+        <p>Add aligned front and back views. Side, top and bottom views give more coverage.</p>
+      </header>
+      <label class="render-size">Render size
+        <select id="render-size">
+          <option value="640">640 × 640</option>
+          <option value="1024" selected>1024 × 1024</option>
+          <option value="1280">1280 × 1280</option>
+          <option value="1536">1536 × 1536</option>
+        </select>
+      </label>
+      <form id="reconstruct">
+        <div id="views" class="grid"></div>
+        <details>
+          <summary>Reconstruction settings</summary>
+          <p>Use straight-on views at the same scale and centered on the same object. Assign each side by camera position. On the +X view, the object's front appears toward the left of the image. On the −X view, it appears toward the right. Upload a cutout or use a plain background. Each image can be up to 4 MiB.</p>
+          <div class="settings">
+            <label>Width (X)<input id="width" type="number" min="0.001" max="1000" step="any" value="2" required></label>
+            <label>Height (Y)<input id="height" type="number" min="0.001" max="1000" step="any" value="2" required></label>
+            <label>Depth (Z)<input id="depth" type="number" min="0.001" max="1000" step="any" value="2" required></label>
+            <label>Detail
+              <select id="detail"><option>32</option><option selected>48</option><option>64</option><option>96</option></select>
+            </label>
+            <label>Surface
+              <select id="mode"><option value="quality">Original</option><option value="enhanced">Smoothed</option></select>
+            </label>
+          </div>
+          <div class="toggles">
+            <label class="check"><input id="polish-object" type="checkbox" checked> Matte finish</label>
+            <label class="check"><input id="rig-object" type="checkbox" aria-describedby="root-rig-help"> Add root rig</label>
+            <label class="check"><input id="require-six" type="checkbox"> Require all six views</label>
+            <label class="check"><input id="swap-side-cameras" type="checkbox"> Swap left and right camera assignments</label>
+            <label class="check"><input id="align-opposite" type="checkbox"> Align opposite silhouettes</label>
+          </div>
+          <p id="root-rig-help" class="form-note">Move and rotate the whole model as one piece.</p>
+          <p class="form-note">Silhouette alignment applies small translations to photos with a matching scale. The alignment report shows the changes.</p>
+        </details>
+        <button id="generate" type="submit" disabled>Generate model</button>
+      </form>
+
+      <details>
+        <summary>Use a single reference</summary>
+        <p>Upload a front view. Core Mind estimates the shape and appearance of hidden surfaces.</p>
+        <form id="single-form">
+          <label>Object image<input id="single-image" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+          <div class="toggles">
+            <label class="check"><input id="polish-single" type="checkbox" checked> Matte finish</label>
+            <label class="check"><input id="rig-single" type="checkbox" aria-describedby="single-rig-help"> Add root rig</label>
+          </div>
+          <p id="single-rig-help" class="form-note">Move and rotate the whole model as one piece.</p>
+          <button id="generate-single" type="submit" disabled>Generate from image</button>
+        </form>
+      </details>
+
+      <details>
+        <summary>Start from a text prompt</summary>
+        <p id="prompt-status">Checking the image provider…</p>
+        <form id="prompt-form">
+          <label>Object description
+            <textarea id="prompt-text" rows="3" minlength="3" maxlength="720" required placeholder="For example, a ceramic vase with a narrow neck"></textarea>
+          </label>
+          <div class="toggles">
+            <label class="check"><input id="polish-prompt" type="checkbox" checked> Matte finish</label>
+            <label class="check"><input id="rig-prompt" type="checkbox" aria-describedby="prompt-rig-help"> Add root rig</label>
+          </div>
+          <p id="prompt-rig-help" class="form-note">Move and rotate the whole model as one piece.</p>
+          <button id="generate-prompt" type="submit" disabled>Generate from prompt</button>
+        </form>
+      </details>
+    </section>
+
+    <section id="result" class="workspace" aria-labelledby="result-title">
+      <header class="section-heading">
+        <h2 id="result-title">Result</h2>
+        <p id="status" role="status" aria-live="polite">Add references to get started.</p>
+      </header>
+      <progress id="progress" hidden aria-label="Reconstruction progress"></progress>
+      <div id="downloads" class="settings"></div>
+      <div class="result-media">
+        <figure>
+          <figcaption>Rendered model</figcaption>
+          <img id="render" alt="Render of the generated 3D model" hidden>
+        </figure>
+        <figure id="reference-preview-panel">
+          <figcaption>Front reference</figcaption>
+          <img id="reference-preview" alt="Prepared front reference" hidden>
+        </figure>
+      </div>
+      <details>
+        <summary>Refine materials</summary>
+        <p>Use PNG maps aligned to the Base Color atlas or a uniform 1×1 map. Normals use OpenGL +Y. Roughness uses grayscale.</p>
+        <form id="materials">
+          <div class="settings">
+            <label>Normal map<input id="normal-map" type="file" accept="image/png"></label>
+            <label>Roughness map<input id="roughness-map" type="file" accept="image/png"></label>
+            <label>Normal strength<input id="normal-strength" type="number" min="0" max="2" step="0.05" value="1" required></label>
+          </div>
+          <button id="apply-materials" type="submit" disabled>Apply maps and render</button>
+        </form>
+      </details>
+      <p class="output-note">Download results before closing Core Mind. Surfaces hidden in the references are estimated.</p>
+    </section>
   </main>
 </body>
 </html>

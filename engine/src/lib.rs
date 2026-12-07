@@ -393,6 +393,23 @@ mod tests {
             doc["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"],
             0
         );
+        // Check the bytes consumed by real glTF viewers, not just accessor counts.
+        for exported in [bytes, export_object_glb_with_uv(&request, &mesh, Some(&uv)).unwrap(),
+            export_object_glb_indexed(&request, &mesh, Some(&uv), None, None).unwrap()] {
+            let json_len = u32::from_le_bytes(exported[12..16].try_into().unwrap()) as usize;
+            let document: serde_json::Value = serde_json::from_slice(&exported[20..20+json_len]).unwrap();
+            let primitive = &document["meshes"][0]["primitives"][0];
+            let accessor = &document["accessors"][primitive["attributes"]["TEXCOORD_0"].as_u64().unwrap() as usize];
+            let view = &document["bufferViews"][accessor["bufferView"].as_u64().unwrap() as usize];
+            let offset = 28 + json_len + view["byteOffset"].as_u64().unwrap_or(0) as usize
+                + accessor["byteOffset"].as_u64().unwrap_or(0) as usize;
+            let u = f32::from_le_bytes(exported[offset..offset+4].try_into().unwrap());
+            let v = f32::from_le_bytes(exported[offset+4..offset+8].try_into().unwrap());
+            let [width, height] = uv.report.atlas_size;
+            assert!((u * width as f32 - 1.5).abs() < 0.001);
+            assert!((v * height as f32 - 1.5).abs() < 0.001,
+                "glTF must address the first chart at the top of its PNG");
+        }
         std::fs::remove_file(&path).unwrap();
         std::fs::remove_dir(&folder).unwrap();
     }
