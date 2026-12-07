@@ -25,7 +25,7 @@
       </div>
       <strong>{{ selectedCount() }} selected</strong>
     </div>
-    <p>Choose JPG or PNG images; Step 1 converts them to PNG before processing. Use aligned orthographic views. Single view infers hidden thickness; multi view uses two or more camera axes.</p>
+    <p>Step 1 preserves original identity and boundary. Use front, back, left and right references; prompt-generated views are synthetic references.</p>
     <div class="web-image-input">
       <label for="webpage-image-url">Image URL from a webpage</label>
       <input id="webpage-image-url" type="url" [(ngModel)]="webpageImageUrl" placeholder="https://example.com/object.jpg" />
@@ -40,10 +40,11 @@
       <p role="status">{{ cutoutStatus() }}</p>
       @if (cutoutUrl()) {
         <img [src]="cutoutUrl()" alt="Prepared person cutout preview" />
-        <button type="button" class="secondary" (click)="useCutout()">Use cutout for +Z</button>
+        <button type="button" class="secondary" (click)="useCutout()">Use cutout for Front</button>
       }
     </div>
     <label>Processing path <select [(ngModel)]="processingMode"><option value="fast">Fast · silhouette GLB</option><option value="quality">Quality · staged volume and texture</option><option value="enhanced">Enhanced · adaptive surface quality with feature preservation</option></select></label>
+    <label>RAM profile <select [(ngModel)]="ramProfile"><option value="auto">Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option></select></label>
     <label>Reconstruction mode <select [(ngModel)]="inputMode"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
     <div class="view-grid">
       @for (view of cameraViews; track view.id) {

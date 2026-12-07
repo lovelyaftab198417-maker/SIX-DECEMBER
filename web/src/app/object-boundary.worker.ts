@@ -21,8 +21,13 @@ self.onmessage=async(event:MessageEvent<{rgba:Uint8Array;width:number;height:num
     const boundaryUrl='/object-boundary-wasm/object_boundary_wasm.js';const b=await import(/* @vite-ignore */ boundaryUrl) as BoundaryModule;
     await b.default('/object-boundary-wasm/object_boundary_wasm_bg.wasm');
     mask=new m.BrowserObjectMask(rgba,width,height,128,noiseArea,false,false,false,false);
-    if(mask.status()==='segmentation_required')throw Error('Fully opaque image requires a background segmentation adapter.');
-    const binary=mask.binary(),soft=mask.soft();
+    let binary:Uint8Array,soft:Uint8Array;
+    if(mask.status()==='segmentation_required'){
+      const {inferForeground}=await import('./onnx-foreground');
+      soft=await inferForeground(rgba,width,height);
+      binary=Uint8Array.from(soft,value=>value>=128?255:0);
+      self.postMessage({type:'progress',percent:0,message:'ONNX foreground mask ready'});
+    }else{binary=mask.binary();soft=mask.soft();}
     segment=new s.BrowserSegmentation(rgba,binary,soft,width,height,true,4,6,8,true,1,0n,160_000_000,()=>true);
     const start=performance.now();
     const segmentMap=segment.segment_map_u32();

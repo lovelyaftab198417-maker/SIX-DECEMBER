@@ -411,7 +411,12 @@ pub fn extract_boundaries(
     {
         return Err("Invalid boundary config".into());
     }
-    if n.checked_mul(24).ok_or("Allocation overflow")? > config.max_bytes {
+    // Account for the working buffers used by contour extraction, segment
+    // crops, edge adjacency and raster validation. The old 24 B/pixel estimate
+    // covered only a small part of the peak footprint and could admit inputs
+    // that exceeded the configured budget during tracing.
+    let estimated_working_bytes = n.checked_mul(64).ok_or("Allocation overflow")?;
+    if estimated_working_bytes > config.max_bytes {
         return Err("Boundary memory estimate exceeds limit".into());
     }
     let mut ids = BTreeSet::new();

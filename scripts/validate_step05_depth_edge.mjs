@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const sourcePath=process.argv[2];if(!sourcePath)throw Error('Usage: node scripts/validate_step05_depth_edge.mjs <image.png>');
 await access(sourcePath);const port=4225,base=`http://127.0.0.1:${port}`,profile=await mkdtemp(path.join(tmpdir(),'object-step05-edge-'));
-const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1','--directory','web/dist/object-engine-web/browser'],{stdio:'ignore',windowsHide:true});
+const server=spawn('.venv\\Scripts\\python.exe',['-m','http.server',String(port),'--bind','127.0.0.1','--directory','web/dist/object-engine-web/browser'],{stdio:'ignore',windowsHide:true});
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));let edge,ws;
 try{
   let ready=false;for(let i=0;i<100;i++){try{ready=(await fetch(base)).ok;if(ready)break;}catch{}await pause(100);}assert(ready,'Angular build unavailable');
@@ -22,7 +22,7 @@ try{
   const doc=await send('DOM.getDocument');const input=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'app-object-depth-workbench input[type=file]'});assert(input.nodeId);
   await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[sourcePath]});
   for(let i=0;i<100;i++){if((await evaluate(`${panel}.querySelector('[role=status]').textContent`)).includes('image ready'))break;await pause(100);}
-  await evaluate(`${panel}.querySelector('button').click()`);
+  await evaluate(`(()=>{const p=${panel},s=p.querySelector('select');s.value='intelligent';s.dispatchEvent(new Event('change',{bubbles:true}));p.querySelector('button').click();})()`);
   let status='';for(let i=0;i<600;i++){status=await evaluate(`${panel}.querySelector('[role=status]').textContent`);if(status.includes('complete')||status.includes('failed')||status.includes('Error'))break;await pause(250);}
   assert.match(status,/Depth processing complete/);
   const result=await evaluate(`(()=>{const p=${panel},c=p.querySelector('canvas');return {status:p.querySelector('[role=status]').textContent,summary:p.querySelector('[role=status]').nextElementSibling.textContent,size:[c.width,c.height],image:c.toDataURL('image/png')};})()`);

@@ -81,7 +81,15 @@ pub fn reconstruct_object(
     if opaque_request.material.base_color[3] < 1.0 {
         opaque_request.material.base_color[3] = 1.0;
     }
-    let glb = export_object_glb(&opaque_request, &mesh)?;
+    // The legacy exporter intentionally expands every face corner so that
+    // per-face UV/material seams remain lossless. When no source PNG/UV data
+    // is present, there are no such seams to preserve, so use the indexed
+    // exporter and retain the source mesh adjacency in the GLB.
+    let glb = if opaque_request.views.iter().all(|view| view.png.is_none()) {
+        export_object_glb_indexed(&opaque_request, &mesh, None, None, None)?
+    } else {
+        export_object_glb(&opaque_request, &mesh)?
+    };
     Ok(ObjectResult {
         glb,
         vertices: mesh.vertices.len(),
@@ -161,6 +169,29 @@ mod tests {
         assert_eq!(result.observed_faces, 0);
         assert_eq!(result.inferred_faces, result.faces);
         assert_eq!(&result.glb[0..4], b"glTF");
+    }
+
+    #[test]
+    fn no_texture_reconstruction_uses_indexed_glb_output() {
+        let result = reconstruct_object(&fixture(), None).unwrap();
+        validate_object_glb_structure(&result.glb).unwrap();
+        let json_len = u32::from_le_bytes(result.glb[12..16].try_into().unwrap()) as usize;
+        let document: serde_json::Value =
+            serde_json::from_slice(&result.glb[20..20 + json_len]).unwrap();
+        let primitives = document["meshes"][0]["primitives"].as_array().unwrap();
+        assert!(!primitives.is_empty());
+        for primitive in primitives {
+            let index_count = document["accessors"][primitive["indices"].as_u64().unwrap() as usize]
+                ["count"]
+                .as_u64()
+                .unwrap();
+            let position_count = document["accessors"]
+                [primitive["attributes"]["POSITION"].as_u64().unwrap() as usize]["count"]
+                .as_u64()
+                .unwrap();
+            assert_eq!(index_count % 3, 0);
+            assert!(position_count < index_count);
+        }
     }
 
     fn identity_matrix() -> [f32; 16] {

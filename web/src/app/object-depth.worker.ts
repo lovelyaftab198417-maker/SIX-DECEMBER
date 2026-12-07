@@ -19,7 +19,7 @@ type DepthModule={default(input:string):Promise<unknown>;BrowserDepth:{new(rgba:
     validity:Uint8Array|undefined,sourceWidth:number,sourceHeight:number,width:number,height:number,scale:number,
     smoothing:boolean,maxBytes:number):Depth}};
 type Run={type:'run';rgba:Uint8Array;sourceWidth:number;sourceHeight:number;width:number;height:number;scale:number;gamma:number;
-  normalization:number;fixedMaximum:number;smoothing:boolean;segmentMode:'basic'|'advanced';mode:'mathematical'|'height_map';
+  normalization:number;fixedMaximum:number;smoothing:boolean;segmentMode:'basic'|'advanced';mode:'mathematical'|'height_map'|'intelligent';
   heightBytes?:Uint8Array;heightType?:'png'|'f32';boundaryJson?:string;maxBytes:number;noiseArea:number};
 type Edit={type:'correct';x:number;y:number;value:number}|{type:'segment';id:number;offset:number;radius:number};
 type Export={type:'export';format:'png8'|'png16'|'f32'|'validity'|'json'};
@@ -34,12 +34,22 @@ async function run(message:Run){let mask:Mask|undefined;
     await d.default('/object-depth-wasm/object_depth_wasm_bg.wasm');
     const {rgba,sourceWidth,sourceHeight,width,height,scale,gamma,smoothing,maxBytes}=message;
     mask=new m.BrowserObjectMask(rgba,sourceWidth,sourceHeight,128,message.noiseArea,false,false,false,false);
-    if(mask.status()==='segmentation_required')throw Error('Fully opaque image requires a separate object mask.');
-    const binary=mask.binary(),soft=mask.soft();segment?.free();
+    let binary:Uint8Array,soft:Uint8Array;
+    if(mask.status()==='segmentation_required'){
+      const {inferForeground}=await import('./onnx-foreground');
+      soft=await inferForeground(rgba,sourceWidth,sourceHeight);
+      binary=Uint8Array.from(soft,value=>value>=128?255:0);
+      self.postMessage({type:'progress',stage:'onnx_foreground',percent:100});
+    }else{binary=mask.binary();soft=mask.soft();}
+    segment?.free();
     segment=new s.BrowserSegmentation(rgba,binary,soft,sourceWidth,sourceHeight,message.segmentMode==='advanced',4,6,8,true,1,0n,maxBytes,
       percent=>{self.postMessage({type:'progress',stage:'segments',percent});return true;});
     const ids=segment.segment_map_u32();depth?.free();const started=performance.now();
-    if(message.mode==='mathematical')depth=new d.BrowserDepth(rgba,binary,soft,ids,sourceWidth,sourceHeight,width,height,scale,gamma,
+    if(message.mode==='intelligent'){
+      const {inferDepth}=await import('./onnx-depth');
+      const predicted=await inferDepth(rgba,sourceWidth,sourceHeight);
+      depth=d.BrowserDepth.fromHeightF32(rgba,binary,soft,ids,predicted.values,predicted.validity,sourceWidth,sourceHeight,width,height,scale,smoothing,maxBytes);
+    }else if(message.mode==='mathematical')depth=new d.BrowserDepth(rgba,binary,soft,ids,sourceWidth,sourceHeight,width,height,scale,gamma,
       message.normalization,message.fixedMaximum,smoothing,maxBytes,message.boundaryJson,
       percent=>{self.postMessage({type:'progress',stage:'depth',percent});return true;});
     else if(message.heightType==='png'&&message.heightBytes)

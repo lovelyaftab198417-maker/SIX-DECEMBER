@@ -20,7 +20,7 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Object Reconstruction Engine');
-    expect(compiled.querySelectorAll('input[type="file"]').length).toBe(22);
+    expect(compiled.querySelectorAll('input[type="file"]').length).toBe(20);
     expect(compiled.querySelector('#mask-title')?.textContent).toContain('Object Mask Engine');
     expect(compiled.querySelector('#segment-title')?.textContent).toContain('Object Segmentation Engine');
     expect(compiled.querySelector('#boundary-title')?.textContent).toContain('Object Boundary Engine');
@@ -30,11 +30,12 @@ describe('App', () => {
     expect(compiled.querySelector('button.primary')?.textContent).toContain('Reconstruct object');
   });
 
-  it('offers single and multi view input modes', async () => {
+  it('offers quality and RAM profile controls', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const selects = fixture.nativeElement.querySelectorAll('section[aria-labelledby="views-title"] select') as NodeListOf<HTMLSelectElement>;
     expect(Array.from(selects[0].options).map(option => option.value)).toEqual(['fast', 'quality', 'enhanced']);
-    expect(Array.from(selects[1].options).map(option => option.value)).toEqual(['single', 'multi']);
+    expect(Array.from(selects[1].options).map(option => option.value)).toEqual(['auto', '2gb', '4gb', '8gb', '16gb', '32gb']);
+    expect(Array.from(selects[2].options).map(option => option.value)).toEqual(['single', 'multi']);
   });
 });

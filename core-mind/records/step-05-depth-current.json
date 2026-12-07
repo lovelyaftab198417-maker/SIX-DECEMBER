@@ -1,0 +1,29 @@
+{
+  "record_id": "step-05-depth-current",
+  "step_id": "05",
+  "module": "object_depth",
+  "kind": "current_verification",
+  "status": "verified_synthetic_and_height_map",
+  "observed": [
+    "Synthetic hollow mask produced a distance-transform depth preview and surface preview.",
+    "Local grayscale height PNG imported through Rust WASM.",
+    "Color preview, exports and worker cancellation completed.",
+    "Intelligent Depth Anything ONNX adapter is wired and its model contract is verified separately."
+  ],
+  "limitations": [
+    "Synthetic validation does not prove physical depth or hidden surfaces.",
+    "Large human-image Intelligent ONNX processing still needs performance tuning before it is accepted as a live production path.",
+    "Medical measurement requires calibrated depth and known scale."
+  ],
+  "artifacts": [
+    {"path": "engine/src/object_depth.rs", "role": "source"},
+    {"path": "web/src/app/object-depth.worker.ts", "role": "source"},
+    {"path": "web/src/app/onnx-depth.ts", "role": "source"},
+    {"path": "models/depth/onnx/model_quantized.onnx", "role": "model"}
+  ],
+  "evidence": [
+    {"command": "node scripts/validate-mask-browser.mjs", "result": "PASS: Step 05 mathematical depth, grayscale height map, previews, exports and cancellation"},
+    {"command": "npm --prefix web run build", "result": "Angular build succeeded; existing CSS budget warning only"}
+  ],
+  "model_training": false
+}

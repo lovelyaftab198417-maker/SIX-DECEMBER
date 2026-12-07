@@ -26,6 +26,21 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               {
+                "glob": "ort-wasm*.wasm",
+                "input": "node_modules/onnxruntime-web/dist",
+                "output": "ort"
+              },
+              {
+                "glob": "ort-wasm*.mjs",
+                "input": "node_modules/onnxruntime-web/dist",
+                "output": "ort"
+              },
+              {
+                "glob": "model_quantized.onnx",
+                "input": "public/models/depth",
+                "output": "models/depth"
+              },
+              {
                 "glob": "**/*",
                 "input": "public"
               },

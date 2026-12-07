@@ -1022,9 +1022,9 @@ fn generate_object_uv_impl(
             // Linear filtering near a triangle edge also reads pixels just outside
             // that triangle. Pad only the exterior of this face's own tile; never
             // fill missing observations inside the UV triangle or cross charts.
-            if aligned_texels {
-                pad_quality_face_tile(&mut atlas, origin, width, config.tile_size);
-            }
+            // The baseline and quality layouts share the same one-tile-per-face
+            // contract, so both need this edge protection.
+            pad_quality_face_tile(&mut atlas, origin, width, config.tile_size);
         }
         islands.push(ObjectUvIsland {
             face_id: face_id as u32,

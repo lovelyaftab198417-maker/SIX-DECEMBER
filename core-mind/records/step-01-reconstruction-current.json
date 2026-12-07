@@ -1,0 +1,39 @@
+{
+  "record_id": "step-01-reconstruction-current",
+  "step_id": "01",
+  "module": "object_reconstruction",
+  "kind": "current_update",
+  "status": "implemented_bounded_slice",
+  "observed": [
+    "Step 1 accepts upload and prompt-reference workflows; prompt-only output is marked synthetic and cannot claim original identity preservation without a reference image.",
+    "The current UI exposes four object view slots: front, back, left and right.",
+    "Person cutout output is assigned to the front view and preserves existing transparency.",
+    "A RAM profile control supports Auto, 2 GB, 4 GB, 8 GB, 16 GB and 32 GB profiles.",
+    "Auto mode uses the browser device-memory hint when available and applies a conservative pixel/detail ceiling.",
+    "The selected resource profile is included in the reconstruction manifest.",
+    "The project build completed successfully after the Step 1 update."
+  ],
+  "policy": [
+    "Original human or animal face/identity must be preserved; no silent face replacement is allowed.",
+    "Prompt-generated views are synthetic_reference and are not real-camera or medical measurement evidence.",
+    "Boundary uncertainty must be reported instead of silently inventing hidden surface detail.",
+    "A requested RAM profile must not exceed the safe processing ceiling; the user must be asked before changing scope."
+  ],
+  "limitations": [
+    "The actual identity-preserving generative model is not installed; current enforcement is input policy, transparency preservation and synthetic-reference labeling.",
+    "Four generated views are not calibrated camera observations.",
+    "Browser deviceMemory is a hint, not a complete physical RAM measurement.",
+    "Live browser upload, prompt generation and manual identity review remain untested in this record."
+  ],
+  "artifacts": [
+    {"path": "web/src/app/app.ts", "role": "source"},
+    {"path": "web/src/app/app.html", "role": "source"},
+    {"path": "web/src/app/input-to-png.ts", "role": "source"},
+    {"path": "AGENT_GATES.md", "role": "policy"},
+    {"path": "camera-calibration.json", "role": "calibration_template"}
+  ],
+  "evidence": [
+    {"command": "npm --prefix web run build", "result": "pass", "note": "Angular build; existing app.scss budget warning remains."}
+  ],
+  "model_training": false
+}

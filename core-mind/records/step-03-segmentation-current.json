@@ -1,0 +1,27 @@
+{
+  "record_id": "step-03-segmentation-current",
+  "step_id": "03",
+  "module": "object_segmentation",
+  "kind": "current_verification",
+  "status": "local_segmentation_verified",
+  "observed": [
+    "Basic and Advanced object-agnostic segmentation remain available through local WASM.",
+    "Connected components, holes, color regions and manual merge/split/paint/lock operations are covered by the current engine tests.",
+    "PNG segment ID round-trip and invalid intelligent adapter rejection are covered by tests.",
+    "The Intelligent/ONNX mode remains an adapter contract and does not silently claim semantic understanding."
+  ],
+  "limitations": [
+    "No ONNX or Core Mind vision segmentation model is installed or connected to the browser worker.",
+    "Color regions and connected components are not semantic human, animal or object parts.",
+    "Live browser segmentation interaction was not run in this verification."
+  ],
+  "artifacts": [
+    {"path": "engine/src/object_segmentation.rs", "role": "source"},
+    {"path": "web/src/app/object-segmentation-workbench.ts", "role": "source"},
+    {"path": "web/src/app/object-segmentation.worker.ts", "role": "source"}
+  ],
+  "evidence": [
+    {"command": "cargo test -p object-engine-core object_segmentation --locked", "result": "4 passed"}
+  ],
+  "model_training": false
+}

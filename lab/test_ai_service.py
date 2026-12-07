@@ -38,6 +38,28 @@ class AIServiceTest(unittest.TestCase):
             response = self.client.post("/plan", json={"view_count": 1, "mode": "quality"})
         self.assertEqual(response.status_code, 401)
 
+    def test_mock_boundary_hints_contract(self):
+        with patch.dict(os.environ, {"LAB_WORKER_TOKEN": "b" * 32}):
+            response = self.client.post(
+                "/boundary-hints",
+                json={"width": 100, "height": 80, "alpha_bbox": [10, 8, 50, 40]},
+                headers=self.headers,
+            )
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertTrue(payload["mock"])
+        self.assertEqual(payload["final_mask_owner"], "local_wasm_step02")
+        self.assertEqual(payload["curve"], [[10, 8], [59, 8], [59, 47], [10, 47]])
+
+    def test_mock_boundary_hints_rejects_invalid_bbox(self):
+        with patch.dict(os.environ, {"LAB_WORKER_TOKEN": "b" * 32}):
+            response = self.client.post(
+                "/boundary-hints",
+                json={"width": 100, "height": 80, "alpha_bbox": [90, 8, 20, 20]},
+                headers=self.headers,
+            )
+        self.assertEqual(response.status_code, 422)
+
     def test_provider_span_excludes_prompt_and_credentials(self):
         exporter = InMemorySpanExporter()
         provider = TracerProvider()

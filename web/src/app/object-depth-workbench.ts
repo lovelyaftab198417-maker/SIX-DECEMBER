@@ -116,7 +116,6 @@ export class ObjectDepthWorkbench implements OnDestroy {
   }
   protected async run(): Promise<void> {
     if (!this.image || this.busy()) return;
-    if (this.mode === 'intelligent') { this.status.set('No local ONNX depth adapter is installed.'); return; }
     if (this.mode === 'multi_view') { this.status.set('Calibrated multi-view fusion is reserved for Step 06.'); return; }
     if (this.width * this.height > 4_000_000 || this.width < 1 || this.height < 1) { this.status.set('Output resolution must be 1 to 4 million pixels.'); return; }
     if (!Number.isInteger(this.noiseArea) || this.noiseArea < 1 || this.noiseArea > 10000) { this.status.set('Noise area must be 1 to 10000.'); return; }

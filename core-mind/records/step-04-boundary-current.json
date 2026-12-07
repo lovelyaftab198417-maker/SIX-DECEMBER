@@ -1,0 +1,27 @@
+{
+  "record_id": "step-04-boundary-current",
+  "step_id": "04",
+  "module": "object_boundary",
+  "kind": "current_verification",
+  "status": "verified",
+  "observed": [
+    "Outer boundaries, internal holes, segment boundaries and boundary points are supported.",
+    "Bezier smoothing is guarded by accuracy checks.",
+    "Disconnected, nested, diagonal-touching, thin and irregular-color cases are covered.",
+    "Cancellation and normalized browser-shaped output are covered by the engine tests."
+  ],
+  "limitations": [
+    "Boundary output describes the supplied mask/segments; it does not prove physical 3D geometry.",
+    "Live browser interaction with the supplied transparent woman PNG completed successfully; the existing alpha path was selected and the ONNX opaque fallback was not triggered."
+  ],
+  "artifacts": [
+    {"path": "engine/src/object_boundary.rs", "role": "source"},
+    {"path": "web/src/app/object-boundary-workbench.ts", "role": "source"},
+    {"path": "web/src/app/object-boundary.worker.ts", "role": "source"}
+  ],
+  "evidence": [
+    {"command": "cargo test -p object-engine-core object_boundary --locked", "result": "8 passed"},
+    {"command": "node scripts/validate_onnx_boundary_live.mjs <supplied-woman-png>", "result": "Boundary extraction complete; 1027x1532; IoU 100.00%; 28655 boundaries; 14049.60 ms"}
+  ],
+  "model_training": false
+}

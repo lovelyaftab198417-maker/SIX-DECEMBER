@@ -12,13 +12,17 @@ type Axis = [number, number, number];
 type ObjectCamera = { id: string; label: string; axis: number; horizontal: Axis; vertical: Axis; outward: Axis };
 
 const cameraViews: ObjectCamera[] = [
-  { id: 'positive_z', label: '+Z camera', axis: 2, horizontal: [1, 0, 0], vertical: [0, 1, 0], outward: [0, 0, 1] },
-  { id: 'negative_z', label: '−Z camera', axis: 2, horizontal: [-1, 0, 0], vertical: [0, 1, 0], outward: [0, 0, -1] },
-  { id: 'positive_x', label: '+X camera', axis: 0, horizontal: [0, 0, -1], vertical: [0, 1, 0], outward: [1, 0, 0] },
-  { id: 'negative_x', label: '−X camera', axis: 0, horizontal: [0, 0, 1], vertical: [0, 1, 0], outward: [-1, 0, 0] },
-  { id: 'positive_y', label: '+Y camera', axis: 1, horizontal: [1, 0, 0], vertical: [0, 0, -1], outward: [0, 1, 0] },
-  { id: 'negative_y', label: '−Y camera', axis: 1, horizontal: [1, 0, 0], vertical: [0, 0, 1], outward: [0, -1, 0] },
+  { id: 'front', label: 'Front', axis: 2, horizontal: [1, 0, 0], vertical: [0, 1, 0], outward: [0, 0, 1] },
+  { id: 'back', label: 'Back', axis: 2, horizontal: [-1, 0, 0], vertical: [0, 1, 0], outward: [0, 0, -1] },
+  { id: 'left', label: 'Left', axis: 0, horizontal: [0, 0, -1], vertical: [0, 1, 0], outward: [1, 0, 0] },
+  { id: 'right', label: 'Right', axis: 0, horizontal: [0, 0, 1], vertical: [0, 1, 0], outward: [-1, 0, 0] },
 ];
+type RamProfile = 'auto' | '2gb' | '4gb' | '8gb' | '16gb' | '32gb';
+const RAM_LIMITS: Record<Exclude<RamProfile, 'auto'>, { memoryGiB: number; maxPixels: number; maxDetail: number }> = {
+  '2gb': { memoryGiB: 2, maxPixels: 1_000_000, maxDetail: 32 }, '4gb': { memoryGiB: 4, maxPixels: 2_000_000, maxDetail: 48 },
+  '8gb': { memoryGiB: 8, maxPixels: 6_000_000, maxDetail: 72 }, '16gb': { memoryGiB: 16, maxPixels: 12_000_000, maxDetail: 128 },
+  '32gb': { memoryGiB: 32, maxPixels: 25_000_000, maxDetail: 192 },
+};
 
 function projectionRange(axis: Axis, bounds: { min: Axis; max: Axis }): [number, number] {
   const values: number[] = [];
@@ -42,6 +46,7 @@ export class App implements OnDestroy {
   protected readonly selectedCount = computed(() => Object.values(this.files()).filter(Boolean).length);
   protected inputMode: 'single' | 'multi' = 'multi';
   protected processingMode: 'fast' | 'quality' | 'enhanced' = 'fast';
+  protected ramProfile: RamProfile = 'auto';
   protected readonly busy = signal(false);
   protected readonly status = signal('Add transparent PNG images from at least two different camera axes.');
   protected readonly serviceStatus = signal('Not checked');
@@ -142,9 +147,9 @@ export class App implements OnDestroy {
 
   protected useCutout(): void {
     if (!this.cutoutFile) return;
-    this.files.update(current => ({ ...current, positive_z: this.cutoutFile! }));
+    this.files.update(current => ({ ...current, front: this.cutoutFile! }));
     if (this.selectedCount() === 1) this.inputMode = 'single';
-    this.status.set('Person cutout selected for +Z. Check the preview and reconstruction mode before generating.');
+    this.status.set('Person cutout selected for Front. Check the preview and reconstruction mode before generating.');
   }
 
   protected onFile(id: string, event: Event): void {
@@ -215,8 +220,8 @@ export class App implements OnDestroy {
     if (this.busy()) return;
     const selected = cameraViews.filter(view => this.files()[view.id]);
     if ((this.processingMode === 'quality' || this.processingMode === 'enhanced') && this.inputMode === 'multi'
-      && (!this.files()['positive_z'] || !this.files()['negative_z'])) {
-      this.status.set('Quality/Enhanced Mode needs both front (+Z) and back (-Z) face images for a complete body texture.');
+      && (!this.files()['front'] || !this.files()['back'])) {
+      this.status.set('Quality/Enhanced Mode needs both front and back images for a complete body texture.');
       return;
     }
     if (this.inputMode === 'single' ? selected.length !== 1 : selected.length < 2 || new Set(selected.map(view => view.axis)).size < 2) {
@@ -228,7 +233,11 @@ export class App implements OnDestroy {
       this.status.set('Object dimensions must be positive numbers up to 1000.');
       return;
     }
-    const maxDetail = (this.processingMode === 'quality' || this.processingMode === 'enhanced') ? 512 : 72;
+    const detectedMemory = Math.max(2, Math.round(Number((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8)));
+    const autoProfile = (Object.keys(RAM_LIMITS) as Array<Exclude<RamProfile, 'auto'>>).reverse().find(key => RAM_LIMITS[key].memoryGiB <= detectedMemory) ?? '2gb';
+    const selectedProfile = this.ramProfile === 'auto' ? autoProfile : this.ramProfile;
+    const ram = RAM_LIMITS[selectedProfile];
+    const maxDetail = Math.min((this.processingMode === 'quality' || this.processingMode === 'enhanced') ? 512 : 72, ram.maxDetail);
     if (!Number.isInteger(this.detail) || this.detail < 16 || this.detail > maxDetail) {
       this.status.set(`Detail must be between 16 and ${maxDetail}.`);
       return;
@@ -236,7 +245,7 @@ export class App implements OnDestroy {
     const longest = Math.max(...dimensions);
     const resolution = dimensions.map(value => Math.max(8, Math.round(this.detail * value / longest))) as Axis;
     const maxCells = (this.processingMode === 'quality' || this.processingMode === 'enhanced') ? 16_777_216 : 350_000;
-    if (resolution.reduce((product, value) => product * value, 1) > maxCells) {
+    if (resolution.reduce((product, value) => product * value, 1) > maxCells || resolution[0] * resolution[1] > ram.maxPixels) {
       this.status.set('Object grid exceeds the selected mode limit. Choose a smaller explicit detail value.');
       return;
     }
@@ -270,6 +279,7 @@ export class App implements OnDestroy {
     }
     const manifest = {
       mode: this.processingMode,
+      resource_profile: { requested: this.ramProfile, selected: selectedProfile, detected_memory_gib: detectedMemory, max_pixels: ram.maxPixels },
       bounds, resolution,
       views: selected.map(view => ({
         id: view.id,

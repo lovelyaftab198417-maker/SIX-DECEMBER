@@ -7,7 +7,7 @@ import path from 'node:path';
 const root=await mkdtemp(path.join(tmpdir(),'object-mask-browser-'));
 const chromePath='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 await access(chromePath);
-const server=spawn('python',['-m','http.server','4217','--bind','127.0.0.1'],{cwd:path.resolve('web/dist/object-engine-web/browser'),stdio:'ignore',windowsHide:true});
+const server=spawn(path.resolve('.venv/Scripts/python.exe'),['-m','http.server','4217','--bind','127.0.0.1'],{cwd:path.resolve('web/dist/object-engine-web/browser'),stdio:'ignore',windowsHide:true});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let chrome,ws;
 try {

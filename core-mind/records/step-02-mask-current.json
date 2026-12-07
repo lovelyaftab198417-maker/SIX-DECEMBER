@@ -1,0 +1,37 @@
+{
+  "record_id": "step-02-mask-current",
+  "step_id": "02",
+  "module": "object_mask",
+  "kind": "current_update",
+  "status": "local_filters_and_mock_ai_contract_ready",
+  "observed": [
+    "Local WASM mask processing supports alpha threshold, noise filtering, erode, dilate, open and close operations.",
+    "The Step 2 workbench supports soft/binary/overlay previews and manual add/remove brush correction.",
+    "The Core Mind AI service exposes a mock POST /boundary-hints contract with image dimensions, optional alpha bbox, curve points and explicit local WASM final-mask ownership.",
+    "Invalid boundary boxes are rejected by the mock API contract.",
+    "AI output is advisory and does not replace local mask generation or user correction."
+  ],
+  "policy": [
+    "Existing alpha is preserved as the primary boundary evidence.",
+    "AI boundary hints must not silently alter identity or become a final mask without local validation.",
+    "Curve coordinates are image-pixel coordinates and must remain inside image bounds.",
+    "Opaque images require segmentation rather than being treated as a confirmed object mask."
+  ],
+  "limitations": [
+    "The mock endpoint is not connected to a vision provider yet.",
+    "The browser UI does not transmit image pixels to the AI service; final mask ownership remains local WASM.",
+    "FastAPI unit tests are blocked in the current environment because fastapi is not installed in .venv.",
+    "Live browser upload and manual curve acceptance remain pending."
+  ],
+  "artifacts": [
+    {"path": "web/src/app/object-mask-workbench.ts", "role": "local_step02_source"},
+    {"path": "engine/src/object_mask.rs", "role": "mask_engine"},
+    {"path": "lab/ai_service.py", "role": "mock_ai_api"},
+    {"path": "lab/test_ai_service.py", "role": "api_contract_tests"}
+  ],
+  "evidence": [
+    {"command": ".venv/Scripts/python.exe -m py_compile lab/ai_service.py lab/test_ai_service.py", "result": "pass"},
+    {"command": ".venv/Scripts/python.exe -m unittest lab/test_ai_service.py -v", "result": "blocked_missing_dependency", "detail": "fastapi is not installed"}
+  ],
+  "model_training": false
+}
