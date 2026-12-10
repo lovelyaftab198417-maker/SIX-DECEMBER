@@ -1,0 +1,4967 @@
+{
+  "unique_unresolved_fields": 45,
+  "sampled_multi_sheet_signal_count": 19,
+  "no_sampled_signal_count": 26,
+  "cases": [
+    {
+      "seed": 2,
+      "shape": 0,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            435
+          ],
+          "negative_patch_sizes": [
+            864,
+            749
+          ]
+        }
+      ],
+      "sampled_edges": [],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 2,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            278
+          ],
+          "negative_patch_sizes": [
+            1770
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            1090
+          ],
+          "negative_patch_sizes": [
+            958
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 4
+        }
+      ],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 7,
+      "shape": 3,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            929
+          ],
+          "negative_patch_sizes": [
+            1119
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            898
+          ],
+          "negative_patch_sizes": [
+            1150
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            360
+          ],
+          "negative_patch_sizes": [
+            1688
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            2,
+            3
+          ],
+          "positive_patch_sizes": [
+            522
+          ],
+          "negative_patch_sizes": [
+            1526
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            3
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            3
+          ],
+          "positive_patch_sizes": [
+            294
+          ],
+          "negative_patch_sizes": [
+            1754
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            3
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            3
+          ],
+          "node_b": [
+            3,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            3
+          ],
+          "node_b": [
+            2,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            3
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            3
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 12,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            547
+          ],
+          "negative_patch_sizes": [
+            1501
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            56,
+            54
+          ],
+          "negative_patch_sizes": [
+            1938
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 2
+        }
+      ],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 15,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            217
+          ],
+          "negative_patch_sizes": [
+            1831
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            672
+          ],
+          "negative_patch_sizes": [
+            1376
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 2
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 15,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            438
+          ],
+          "negative_patch_sizes": [
+            1610
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            1024
+          ],
+          "negative_patch_sizes": [
+            1024
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            11
+          ],
+          "negative_patch_sizes": [
+            2037
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            74
+          ],
+          "negative_patch_sizes": [
+            1974
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 17,
+      "shape": 0,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            23,
+            21
+          ],
+          "negative_patch_sizes": [
+            2004
+          ]
+        }
+      ],
+      "sampled_edges": [],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 17,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            85,
+            79
+          ],
+          "negative_patch_sizes": [
+            1884
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            1577
+          ],
+          "negative_patch_sizes": [
+            471
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 4
+        }
+      ],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 17,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            79
+          ],
+          "negative_patch_sizes": [
+            1969
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            1491
+          ],
+          "negative_patch_sizes": [
+            557
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            962
+          ],
+          "negative_patch_sizes": [
+            1086
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            75
+          ],
+          "negative_patch_sizes": [
+            1973
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 19,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            76
+          ],
+          "negative_patch_sizes": [
+            1972
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            902
+          ],
+          "negative_patch_sizes": [
+            1146
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            33
+          ],
+          "negative_patch_sizes": [
+            2015
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            190
+          ],
+          "negative_patch_sizes": [
+            1858
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 2
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 21,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            400
+          ],
+          "negative_patch_sizes": [
+            1648
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 21,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            937
+          ],
+          "negative_patch_sizes": [
+            1111
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            542
+          ],
+          "negative_patch_sizes": [
+            1506
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            42
+          ],
+          "negative_patch_sizes": [
+            2006
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 23,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            979
+          ],
+          "negative_patch_sizes": [
+            1069
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            661
+          ],
+          "negative_patch_sizes": [
+            696,
+            691
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 4
+        }
+      ],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 23,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            923
+          ],
+          "negative_patch_sizes": [
+            1125
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            1357
+          ],
+          "negative_patch_sizes": [
+            691
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            253
+          ],
+          "negative_patch_sizes": [
+            1795
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            1385
+          ],
+          "negative_patch_sizes": [
+            663
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 4
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 4
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 2
+        }
+      ],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 24,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            427
+          ],
+          "negative_patch_sizes": [
+            1621
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            42,
+            25
+          ],
+          "negative_patch_sizes": [
+            1981
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 29,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            448
+          ],
+          "negative_patch_sizes": [
+            1600
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            87,
+            51
+          ],
+          "negative_patch_sizes": [
+            1910
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 2
+        }
+      ],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 32,
+      "shape": 0,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            18,
+            7
+          ],
+          "negative_patch_sizes": [
+            2023
+          ]
+        }
+      ],
+      "sampled_edges": [],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 32,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            61,
+            34
+          ],
+          "negative_patch_sizes": [
+            1953
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            4
+          ],
+          "negative_patch_sizes": [
+            2044
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 33,
+      "shape": 3,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            313
+          ],
+          "negative_patch_sizes": [
+            1735
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            268
+          ],
+          "negative_patch_sizes": [
+            1780
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            2,
+            3
+          ],
+          "positive_patch_sizes": [
+            1156
+          ],
+          "negative_patch_sizes": [
+            892
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            3
+          ],
+          "positive_patch_sizes": [
+            831
+          ],
+          "negative_patch_sizes": [
+            1217
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            3
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            3
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            3
+          ],
+          "node_b": [
+            3,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            3
+          ],
+          "node_b": [
+            2,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            3
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            3
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 40,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            305
+          ],
+          "negative_patch_sizes": [
+            1743
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            162
+          ],
+          "negative_patch_sizes": [
+            1886
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 2
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 40,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            767
+          ],
+          "negative_patch_sizes": [
+            1281
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            409
+          ],
+          "negative_patch_sizes": [
+            1639
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            18
+          ],
+          "negative_patch_sizes": [
+            2030
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            752
+          ],
+          "negative_patch_sizes": [
+            1296
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 41,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            792
+          ],
+          "negative_patch_sizes": [
+            1256
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            69,
+            15
+          ],
+          "negative_patch_sizes": [
+            1964
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 2
+        }
+      ],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 41,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            731
+          ],
+          "negative_patch_sizes": [
+            1317
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            15
+          ],
+          "negative_patch_sizes": [
+            2033
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            836
+          ],
+          "negative_patch_sizes": [
+            1212
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 46,
+      "shape": 0,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            10,
+            4
+          ],
+          "negative_patch_sizes": [
+            2034
+          ]
+        }
+      ],
+      "sampled_edges": [],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 46,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            4
+          ],
+          "negative_patch_sizes": [
+            2044
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            150
+          ],
+          "negative_patch_sizes": [
+            1898
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 46,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            22
+          ],
+          "negative_patch_sizes": [
+            2026
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            68
+          ],
+          "negative_patch_sizes": [
+            1980
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            339
+          ],
+          "negative_patch_sizes": [
+            1709
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 46,
+      "shape": 3,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            287
+          ],
+          "negative_patch_sizes": [
+            1761
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            787
+          ],
+          "negative_patch_sizes": [
+            1261
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            339
+          ],
+          "negative_patch_sizes": [
+            1709
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            2,
+            3
+          ],
+          "positive_patch_sizes": [
+            311
+          ],
+          "negative_patch_sizes": [
+            1737
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            3
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            3
+          ],
+          "positive_patch_sizes": [
+            284
+          ],
+          "negative_patch_sizes": [
+            1764
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            3
+          ],
+          "positive_patch_sizes": [
+            458
+          ],
+          "negative_patch_sizes": [
+            1590
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            3
+          ],
+          "node_b": [
+            3,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            3
+          ],
+          "node_b": [
+            2,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            3
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            3
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 47,
+      "shape": 0,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            33,
+            6
+          ],
+          "negative_patch_sizes": [
+            2009
+          ]
+        }
+      ],
+      "sampled_edges": [],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 47,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            90,
+            27
+          ],
+          "negative_patch_sizes": [
+            1931
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 51,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            196
+          ],
+          "negative_patch_sizes": [
+            1852
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            278
+          ],
+          "negative_patch_sizes": [
+            1770
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 51,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            410
+          ],
+          "negative_patch_sizes": [
+            1638
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            346
+          ],
+          "negative_patch_sizes": [
+            1702
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            102
+          ],
+          "negative_patch_sizes": [
+            1946
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            42
+          ],
+          "negative_patch_sizes": [
+            2006
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 51,
+      "shape": 3,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            962
+          ],
+          "negative_patch_sizes": [
+            1086
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            336
+          ],
+          "negative_patch_sizes": [
+            1712
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            302
+          ],
+          "negative_patch_sizes": [
+            1746
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            2,
+            3
+          ],
+          "positive_patch_sizes": [
+            294
+          ],
+          "negative_patch_sizes": [
+            1754
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            3
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            3
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            3
+          ],
+          "positive_patch_sizes": [
+            266
+          ],
+          "negative_patch_sizes": [
+            1782
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            3
+          ],
+          "node_b": [
+            3,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            3
+          ],
+          "node_b": [
+            2,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            3
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            3
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 53,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            723
+          ],
+          "negative_patch_sizes": [
+            1325
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 53,
+      "shape": 3,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            972
+          ],
+          "negative_patch_sizes": [
+            1076
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            2,
+            3
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            3
+          ],
+          "positive_patch_sizes": [
+            531
+          ],
+          "negative_patch_sizes": [
+            1517
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            3
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            3
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            3
+          ],
+          "node_b": [
+            3,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            3
+          ],
+          "node_b": [
+            2,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            3
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            3
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 59,
+      "shape": 0,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            861
+          ],
+          "negative_patch_sizes": [
+            694,
+            493
+          ]
+        }
+      ],
+      "sampled_edges": [],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 59,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            1555
+          ],
+          "negative_patch_sizes": [
+            493
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            224
+          ],
+          "negative_patch_sizes": [
+            1824
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 2
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 63,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            18
+          ],
+          "negative_patch_sizes": [
+            2030
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            73,
+            12
+          ],
+          "negative_patch_sizes": [
+            1963
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 73,
+      "shape": 0,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            132,
+            129
+          ],
+          "negative_patch_sizes": [
+            1787
+          ]
+        }
+      ],
+      "sampled_edges": [],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 73,
+      "shape": 1,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            412
+          ],
+          "negative_patch_sizes": [
+            1636
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            44
+          ],
+          "negative_patch_sizes": [
+            2004
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 73,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            873
+          ],
+          "negative_patch_sizes": [
+            1175
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            44
+          ],
+          "negative_patch_sizes": [
+            2004
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 85,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            82
+          ],
+          "negative_patch_sizes": [
+            1966
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            20
+          ],
+          "negative_patch_sizes": [
+            2028
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            110
+          ],
+          "negative_patch_sizes": [
+            1938
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            802
+          ],
+          "negative_patch_sizes": [
+            1246
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 85,
+      "shape": 3,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ],
+        [
+          2,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            339
+          ],
+          "negative_patch_sizes": [
+            1709
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            269
+          ],
+          "negative_patch_sizes": [
+            1779
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            349
+          ],
+          "negative_patch_sizes": [
+            1699
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            1037
+          ],
+          "negative_patch_sizes": [
+            1011
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            2,
+            3
+          ],
+          "positive_patch_sizes": [
+            415
+          ],
+          "negative_patch_sizes": [
+            1633
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            3
+          ],
+          "positive_patch_sizes": [
+            424
+          ],
+          "negative_patch_sizes": [
+            1624
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            3
+          ],
+          "positive_patch_sizes": [
+            479
+          ],
+          "negative_patch_sizes": [
+            1569
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            3
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            3
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            3
+          ],
+          "node_b": [
+            3,
+            2,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            3
+          ],
+          "node_b": [
+            2,
+            3,
+            3
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            3
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            3
+          ],
+          "node_b": [
+            3,
+            3,
+            3
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 96,
+      "shape": 0,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            24,
+            10
+          ],
+          "negative_patch_sizes": [
+            2014
+          ]
+        }
+      ],
+      "sampled_edges": [],
+      "multi_sheet_signal": true
+    },
+    {
+      "seed": 98,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            448
+          ],
+          "negative_patch_sizes": [
+            1600
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            873
+          ],
+          "negative_patch_sizes": [
+            1175
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            109
+          ],
+          "negative_patch_sizes": [
+            1939
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    },
+    {
+      "seed": 99,
+      "shape": 2,
+      "zero_nodes": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          2,
+          2
+        ],
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "sampled_spheres": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            44
+          ],
+          "negative_patch_sizes": [
+            2004
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "positive_patch_sizes": [
+            682
+          ],
+          "negative_patch_sizes": [
+            1366
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [],
+          "negative_patch_sizes": [
+            2048
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "positive_patch_sizes": [
+            479
+          ],
+          "negative_patch_sizes": [
+            1569
+          ]
+        }
+      ],
+      "sampled_edges": [
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            2,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            2,
+            2,
+            2
+          ],
+          "node_b": [
+            2,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        },
+        {
+          "node_a": [
+            3,
+            2,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 2
+        },
+        {
+          "node_a": [
+            2,
+            3,
+            2
+          ],
+          "node_b": [
+            3,
+            3,
+            2
+          ],
+          "sign_transitions": 0
+        }
+      ],
+      "multi_sheet_signal": false
+    }
+  ],
+  "limitations": [
+    "Angular resolution is finite and may miss narrow links or exact tangencies.",
+    "A multi-sheet signal supports, but does not certify, scalar-field singularity.",
+    "No signal does not prove the extractor is at fault."
+  ]
+}

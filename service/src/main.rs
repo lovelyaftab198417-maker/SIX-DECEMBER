@@ -7,21 +7,23 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use opentelemetry::{
-    global,
-    propagation::Extractor,
-    trace::{FutureExt, SpanKind, TraceContextExt, Tracer},
-    Context, KeyValue,
-};
-use opentelemetry_otlp::SpanExporter;
-use opentelemetry_sdk::{propagation::TraceContextPropagator, trace::SdkTracerProvider, Resource};
 use object_engine_core::object_mask::{MaskOptions, MaskStatus, process_rgba};
 use object_engine_core::object_quality::{QualityView, reconstruct_quality_to_path};
-use object_engine_core::{ObjectBinding, ObjectJoint, ObjectRig, validate_object_glb_structure, compute_sha256, ScaleMethod};
+use object_engine_core::{
+    ObjectBinding, ObjectJoint, ObjectRig, ScaleMethod, compute_sha256,
+    validate_object_glb_structure,
+};
 use object_engine_core::{
     ObjectBounds, ObjectMaterial, ObjectObservation, ObjectProjection, ObjectRequest, ObjectView,
     reconstruct_object,
 };
+use opentelemetry::{
+    Context, KeyValue, global,
+    propagation::Extractor,
+    trace::{FutureExt, SpanKind, TraceContextExt, Tracer},
+};
+use opentelemetry_otlp::SpanExporter;
+use opentelemetry_sdk::{Resource, propagation::TraceContextPropagator, trace::SdkTracerProvider};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
@@ -67,22 +69,26 @@ async fn trace_http_request(request: Request, next: Next) -> Response {
         .start_with_context(&tracer, &parent);
     let context = parent.with_span(span);
     let response = next.run(request).with_context(context.clone()).await;
-    context
-        .span()
-        .set_attribute(KeyValue::new("http.response.status_code", response.status().as_u16() as i64));
+    context.span().set_attribute(KeyValue::new(
+        "http.response.status_code",
+        response.status().as_u16() as i64,
+    ));
     context.span().end();
     response
 }
 
 fn setup_tracing() -> Result<Option<SdkTracerProvider>, Box<dyn std::error::Error>> {
     global::set_text_map_propagator(TraceContextPropagator::new());
-    let disabled = std::env::var("OTEL_SDK_DISABLED").is_ok_and(|value| value.eq_ignore_ascii_case("true"))
-        || std::env::var("OTEL_TRACES_EXPORTER").is_ok_and(|value| value.eq_ignore_ascii_case("none"));
+    let disabled = std::env::var("OTEL_SDK_DISABLED")
+        .is_ok_and(|value| value.eq_ignore_ascii_case("true"))
+        || std::env::var("OTEL_TRACES_EXPORTER")
+            .is_ok_and(|value| value.eq_ignore_ascii_case("none"));
     if disabled {
         return Ok(None);
     }
     let exporter = SpanExporter::builder().with_http().build()?;
-    let service_name = std::env::var("OTEL_SERVICE_NAME").unwrap_or_else(|_| "object-engine-service".into());
+    let service_name =
+        std::env::var("OTEL_SERVICE_NAME").unwrap_or_else(|_| "object-engine-service".into());
     let resource = Resource::builder()
         .with_attributes(vec![
             KeyValue::new("service.name", service_name),
@@ -202,8 +208,8 @@ fn decode_quality_png(bytes: &[u8]) -> Result<(usize, usize, Vec<u8>, String), S
     let size = reader
         .output_buffer_size()
         .ok_or("PNG output size overflow")?;
-    if size > 16 * 1024 * 1024 {
-        return Err("PNG decoded size exceeds 16 MiB input limit".into());
+    if size > 40 * 1024 * 1024 {
+        return Err("PNG decoded size exceeds 40 MiB input limit".into());
     }
     let mut decoded = vec![0u8; size];
     let info = reader
@@ -266,13 +272,13 @@ fn decode_object_png(bytes: &[u8]) -> Result<(usize, usize, Vec<u8>, String), St
         .map_err(|error| format!("Invalid object PNG: {error}"))?;
     let width = reader.info().width as usize;
     let height = reader.info().height as usize;
-    if !(8..=1024).contains(&width) || !(8..=1024).contains(&height) {
-        return Err("Object view PNG must be 8 to 1024 pixels per side".into());
+    if !(8..=2048).contains(&width) || !(8..=2048).contains(&height) {
+        return Err("Object view PNG must be 8 to 2048 pixels per side".into());
     }
     let size = reader
         .output_buffer_size()
         .ok_or("Object PNG output size overflow")?;
-    if size > 5 * 1024 * 1024 {
+    if size > 40 * 1024 * 1024 {
         return Err("Object PNG decoded size exceeds the memory budget".into());
     }
     let mut pixels = vec![0; size];
@@ -392,7 +398,8 @@ mod tests {
                     "length_metres": 0.5, "uncertainty_metres": 0.01
                 }
             }]
-        })).unwrap();
+        }))
+        .unwrap();
         let reference = manifest.views[0].reference_measurement.as_ref().unwrap();
         assert_eq!(reference.length_metres, 0.5);
     }
@@ -411,7 +418,10 @@ mod tests {
         let span = context.span();
         let span_context = span.span_context();
         assert!(span_context.is_valid());
-        assert_eq!(span_context.trace_id().to_string(), "0102030405060708090a0b0c0d0e0f10");
+        assert_eq!(
+            span_context.trace_id().to_string(),
+            "0102030405060708090a0b0c0d0e0f10"
+        );
         assert_eq!(span_context.span_id().to_string(), "0102030405060708");
     }
 }
@@ -483,7 +493,8 @@ async fn reconstruct(
             let bytes = files
                 .remove(&item.id)
                 .ok_or_else(|| bad_request(format!("Missing object view {}", item.id)))?;
-            let (width, height, mut rgba, hash) = decode_quality_png(&bytes).map_err(bad_request)?;
+            let (width, height, mut rgba, hash) =
+                decode_quality_png(&bytes).map_err(bad_request)?;
             let supplied_mask = masks
                 .remove(&item.id)
                 .map(|mask| decode_quality_mask(&mask, width, height))
@@ -505,7 +516,11 @@ async fn reconstruct(
                 png: None,
                 projection: item.projection,
                 source_hash: Some(hash),
-                scale_method: if item.reference_measurement.is_some() { ScaleMethod::KnownReferenceLength } else { ScaleMethod::Unknown },
+                scale_method: if item.reference_measurement.is_some() {
+                    ScaleMethod::KnownReferenceLength
+                } else {
+                    ScaleMethod::Unknown
+                },
                 scale_uncertainty: None,
                 reference_measurement: item.reference_measurement,
             });
@@ -537,8 +552,14 @@ async fn reconstruct(
                 "object-quality-{}-{unique}.glb",
                 std::process::id()
             ));
-            let outcome =
-                reconstruct_quality_to_path(&request, source, rig.as_ref(), &path, &worker_cancel, &mode);
+            let outcome = reconstruct_quality_to_path(
+                &request,
+                source,
+                rig.as_ref(),
+                &path,
+                &worker_cancel,
+                &mode,
+            );
             let response = outcome.and_then(|summary| {
                 let glb = std::fs::read(&path).map_err(|e| format!("GLB response: {e}"))?;
                 validate_object_glb_structure(&glb).map_err(|e| format!("GLB validation: {e}"))?;
@@ -634,7 +655,11 @@ async fn reconstruct(
                     png: Some(bytes.to_vec()),
                     projection: item.projection,
                     source_hash: Some(hash),
-                    scale_method: if item.reference_measurement.is_some() { ScaleMethod::KnownReferenceLength } else { ScaleMethod::Unknown },
+                    scale_method: if item.reference_measurement.is_some() {
+                        ScaleMethod::KnownReferenceLength
+                    } else {
+                        ScaleMethod::Unknown
+                    },
                     scale_uncertainty: None,
                     reference_measurement: item.reference_measurement,
                 })
@@ -707,8 +732,7 @@ async fn main() {
         .with_graceful_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;
         })
-        .await
-        ;
+        .await;
     if let Some(provider) = tracing_provider {
         provider.shutdown().expect("OpenTelemetry shutdown failed");
     }

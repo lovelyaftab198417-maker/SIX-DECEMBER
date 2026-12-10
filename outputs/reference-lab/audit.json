@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "tracks": [
+    {
+      "id": "green-suit-person",
+      "kind": "real-image",
+      "checks": {
+        "source": "verified",
+        "glb": "verified_structure",
+        "standard_size": "over_budget",
+        "blender": "measured",
+        "metric_scale": "unknown",
+        "visual_review": "pending"
+      },
+      "issues": [
+        "GLB exceeds the 50 MB standard delivery target; preserve as high-detail export"
+      ],
+      "source_sha256": "5ba9ba957ec1ba3f006306e71debf05650d6f18aea4e842b1bfc0b653a390af5",
+      "glb_bytes": 92820984,
+      "blender_dimensions": [
+        0.953125,
+        0.9375,
+        2.953125
+      ],
+      "scene_units": "normalized model units",
+      "review_ready": true,
+      "acceptance": "pending_visual_and_scale_review"
+    },
+    {
+      "id": "everyday-hollow-object",
+      "kind": "real-image",
+      "checks": {
+        "source": "missing",
+        "glb": "missing",
+        "standard_size": "unknown",
+        "blender": "missing",
+        "metric_scale": "unknown",
+        "visual_review": "pending"
+      },
+      "issues": [
+        "Exact local source and hash needed",
+        "Reconstruction GLB needed",
+        "Blender scene and measurement report needed"
+      ],
+      "review_ready": false,
+      "acceptance": "pending_inputs_or_artifacts"
+    },
+    {
+      "id": "distinct-mechanical-object",
+      "kind": "real-image",
+      "checks": {
+        "source": "missing",
+        "glb": "missing",
+        "standard_size": "unknown",
+        "blender": "missing",
+        "metric_scale": "unknown",
+        "visual_review": "pending"
+      },
+      "issues": [
+        "Exact local source and hash needed",
+        "Reconstruction GLB needed",
+        "Blender scene and measurement report needed"
+      ],
+      "review_ready": false,
+      "acceptance": "pending_inputs_or_artifacts"
+    },
+    {
+      "id": "manufacturer-motor",
+      "kind": "manufacturer-reference",
+      "checks": {
+        "source": "missing",
+        "glb": "missing",
+        "standard_size": "unknown",
+        "blender": "missing",
+        "metric_scale": "unknown",
+        "visual_review": "pending"
+      },
+      "issues": [
+        "Exact local source and hash needed",
+        "Reconstruction GLB needed",
+        "Blender scene and measurement report needed"
+      ],
+      "review_ready": false,
+      "acceptance": "pending_inputs_or_artifacts"
+    },
+    {
+      "id": "manufacturer-machinery",
+      "kind": "manufacturer-reference",
+      "checks": {
+        "source": "missing",
+        "glb": "missing",
+        "standard_size": "unknown",
+        "blender": "missing",
+        "metric_scale": "unknown",
+        "visual_review": "pending"
+      },
+      "issues": [
+        "Exact local source and hash needed",
+        "Reconstruction GLB needed",
+        "Blender scene and measurement report needed"
+      ],
+      "review_ready": false,
+      "acceptance": "pending_inputs_or_artifacts"
+    },
+    {
+      "id": "medical-model",
+      "kind": "medical-reference",
+      "checks": {
+        "source": "missing",
+        "glb": "missing",
+        "standard_size": "unknown",
+        "blender": "missing",
+        "metric_scale": "unknown",
+        "visual_review": "pending"
+      },
+      "issues": [
+        "Exact local source and hash needed",
+        "Reconstruction GLB needed",
+        "Blender scene and measurement report needed"
+      ],
+      "review_ready": false,
+      "acceptance": "pending_inputs_or_artifacts"
+    }
+  ],
+  "shared_blender_gate": {
+    "measured_tracks": 1,
+    "required_tracks": 6
+  },
+  "review_ready_tracks": 1,
+  "limits": "Artifact audit only; visual accuracy, rights, and real-world scale require separate review."
+}

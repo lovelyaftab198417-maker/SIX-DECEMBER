@@ -47,7 +47,6 @@ _tracer = trace.get_tracer("object-lab.ai")
 
 IMAGE_MODEL = os.getenv("LAB_IMAGE_MODEL", "gpt-image-2.6-flare")
 CONTROL_MODEL = os.getenv("LAB_CONTROL_MODEL", "gpt-6-luna")
-BOUNDARY_MODEL = os.getenv("LAB_BOUNDARY_MODEL", "boundary-hints-mock")
 API_URL = os.getenv("OPENAI_API_URL", "https://api.openai.com/v1").rstrip("/")
 
 
@@ -60,13 +59,6 @@ class PlanInput(BaseModel):
 class ImageInput(BaseModel):
     prompt: str = Field(min_length=3, max_length=1000)
     size: str = Field(default="1024x1024", pattern=r"^\d{3,4}x\d{3,4}$")
-
-
-class BoundaryInput(BaseModel):
-    width: int = Field(ge=1, le=16384)
-    height: int = Field(ge=1, le=16384)
-    alpha_bbox: list[int] | None = Field(default=None, min_length=4, max_length=4)
-    identity_preserve: bool = True
 
 
 def _post_openai(path: str, payload: dict, timeout: int) -> dict:
@@ -177,31 +169,3 @@ async def generate_image(body: ImageInput, x_lab_worker_token: str | None = Head
         raise HTTPException(status_code=502, detail="Image provider did not return PNG")
     return {"model": IMAGE_MODEL, "mime_type": "image/png", "b64_png": encoded,
             "generated": True, "observed_geometry": False}
-
-
-@app.post("/boundary-hints")
-def boundary_hints(body: BoundaryInput, x_lab_worker_token: str | None = Header(default=None)):
-    """Return a deterministic mock curve contract for Step 2 integration tests.
-
-    This endpoint does not claim to segment pixels or preserve identity by itself.
-    The local WASM mask engine remains the source of the final boundary.
-    """
-    _worker_auth(x_lab_worker_token)
-    if body.alpha_bbox is None:
-        bbox = [0, 0, body.width - 1, body.height - 1]
-    else:
-        x, y, w, h = body.alpha_bbox
-        if x < 0 or y < 0 or w <= 0 or h <= 0 or x + w > body.width or y + h > body.height:
-            raise HTTPException(status_code=422, detail="alpha_bbox must fit inside the image")
-        bbox = [x, y, w, h]
-    x, y, w, h = bbox
-    curve = [[x, y], [x + w - 1, y], [x + w - 1, y + h - 1], [x, y + h - 1]]
-    return {
-        "model": BOUNDARY_MODEL,
-        "mock": True,
-        "identity_preserve": body.identity_preserve,
-        "coordinate_space": "image_pixels",
-        "curve": curve,
-        "bbox": bbox,
-        "final_mask_owner": "local_wasm_step02",
-    }

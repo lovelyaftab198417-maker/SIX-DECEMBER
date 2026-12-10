@@ -1,0 +1,29 @@
+{
+  "extraction_ms": 2926.6662,
+  "faces": 1559588,
+  "layers": 256,
+  "limitations": [
+    "Marching Cubes ambiguity resolution is not implemented; topology-safe tetrahedra remain the extraction algorithm.",
+    "This benchmark includes on-demand field evaluation; no full dense 3D Float32 field was allocated."
+  ],
+  "method": "on_demand_implicit_marching_tetrahedra",
+  "peak_native_process_rss_bytes": 228085760,
+  "source_volume_report": "outputs/step-06-refined/volume-256-report.json",
+  "validation": {
+    "boundary_edges": 0,
+    "connected_components": 1,
+    "consistent_winding": true,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "finite_positions_normals": true,
+    "indices_in_bounds": true,
+    "nonmanifold_edges": 0,
+    "nonmanifold_vertices": 0,
+    "outward_orientation": true,
+    "signed_volume": 0.6355511687430915,
+    "valid": true,
+    "watertight": true
+  },
+  "validation_ms": 2258.8954000000003,
+  "vertices": 779796
+}

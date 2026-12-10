@@ -1,0 +1,74 @@
+{
+  "input_glb": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine old\\outputs\\reference-lab\\man-suit-fast-welded.glb",
+  "blender_version": "5.2.3 LTS",
+  "scene_units": "normalized model units",
+  "scale_method": "unspecified",
+  "world_bounds_min": [
+    -0.46855732798576355,
+    -1.0207240581512451,
+    -0.968502938747406
+  ],
+  "world_bounds_max": [
+    0.46859219670295715,
+    1.0207240581512451,
+    0.968502938747406
+  ],
+  "world_dimensions": [
+    0.9371495246887207,
+    2.0414481163024902,
+    1.937005877494812
+  ],
+  "mesh_objects": [
+    {
+      "name": "Reconstructed Object",
+      "triangles": 43244,
+      "vertices": 22361,
+      "boundary_edges": 1458,
+      "non_manifold_edges": 1458,
+      "world_dimensions": [
+        0.93715,
+        2.041448,
+        1.937006
+      ]
+    }
+  ],
+  "view_renders": [
+    {
+      "view": "front",
+      "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine old\\outputs\\reference-lab\\man-suit-fast-welded-views\\front.png",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "view": "back",
+      "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine old\\outputs\\reference-lab\\man-suit-fast-welded-views\\back.png",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "view": "right",
+      "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine old\\outputs\\reference-lab\\man-suit-fast-welded-views\\right.png",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "view": "left",
+      "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine old\\outputs\\reference-lab\\man-suit-fast-welded-views\\left.png",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "view": "top",
+      "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine old\\outputs\\reference-lab\\man-suit-fast-welded-views\\top.png",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "view": "bottom",
+      "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine old\\outputs\\reference-lab\\man-suit-fast-welded-views\\bottom.png",
+      "width": 640,
+      "height": 640
+    }
+  ],
+  "limits": "Imported GLB dimensions only. Split UV corners can make Blender boundary-edge counts differ from the unsplit reconstruction mesh. Physical accuracy requires a known source measurement and visual comparison. Turntable renders are derived from the GLB and are not independent source-image evidence."
+}

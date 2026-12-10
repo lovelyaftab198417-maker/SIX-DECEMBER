@@ -1,0 +1,14 @@
+{
+  "method": "distance_transform",
+  "normalization": "global_max",
+  "units": "relative_proxy",
+  "depth_scale": 0.5,
+  "gamma": 0.8,
+  "source_width": 96,
+  "source_height": 96,
+  "width": 1024,
+  "height": 1536,
+  "limitations": [
+    "Silhouette-derived thickness or relief proxy; not measured physical depth."
+  ]
+}

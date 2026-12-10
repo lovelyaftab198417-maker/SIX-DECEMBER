@@ -1,0 +1,23 @@
+{
+  "candidate": "experimental_bilinear_best_fan",
+  "corner_patterns": 254,
+  "corner_styles": [
+    "binary",
+    "near_zero_equal",
+    "mixed_near_zero",
+    "nonbinary_weighted"
+  ],
+  "failures": [],
+  "invalid_count": 0,
+  "limitations": [
+    "A finite deterministic fixture sweep cannot prove topology safety.",
+    "This checks mesh validity, not exact trilinear component topology or self-intersections."
+  ],
+  "multicell_dimensions": [
+    4,
+    4,
+    4
+  ],
+  "multicell_seeds": 200,
+  "total_fixtures": 1416
+}

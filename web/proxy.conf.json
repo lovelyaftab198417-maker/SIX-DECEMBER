@@ -1,4 +1,9 @@
 {
+  "/api/lab": {
+    "target": "http://127.0.0.1:8790",
+    "secure": false,
+    "changeOrigin": false
+  },
   "/api": {
     "target": "http://127.0.0.1:8789",
     "secure": false,

@@ -1,0 +1,225 @@
+{
+  "fixture": "saved_v1_gradient_atlas",
+  "same_geometry_camera_atlas": true,
+  "modes": {
+    "A": "base LINEAR no mip",
+    "B": "global mip LINEAR",
+    "C": "chart-aware virtual mip bilinear"
+  },
+  "results": [
+    {
+      "path": "outputs\\step-08\\v1-gradient-filter-A-distance-3.png",
+      "mode": "A",
+      "distance": 3.0,
+      "level": 0,
+      "rendered_faces": 18735,
+      "visible_pixels": 18676,
+      "sharpness_laplacian_variance": 12980.3662109375,
+      "elapsed_ms": 9012.115300000005,
+      "memory": {
+        "working_set": 136122368,
+        "peak_working_set": 215871488,
+        "peak_commit": 442916864
+      }
+    },
+    {
+      "path": "outputs\\step-08\\v1-gradient-filter-B-distance-3.png",
+      "mode": "B",
+      "distance": 3.0,
+      "level": 0,
+      "rendered_faces": 18735,
+      "visible_pixels": 18676,
+      "sharpness_laplacian_variance": 12980.3662109375,
+      "elapsed_ms": 8860.263399999894,
+      "memory": {
+        "working_set": 136196096,
+        "peak_working_set": 227692544,
+        "peak_commit": 459374592
+      }
+    },
+    {
+      "path": "outputs\\step-08\\v1-gradient-filter-C-distance-3.png",
+      "mode": "C",
+      "distance": 3.0,
+      "level": 0,
+      "rendered_faces": 18735,
+      "visible_pixels": 18676,
+      "sharpness_laplacian_variance": 2542.319091796875,
+      "elapsed_ms": 14667.59759999968,
+      "memory": {
+        "working_set": 136355840,
+        "peak_working_set": 227868672,
+        "peak_commit": 459382784
+      }
+    },
+    {
+      "path": "outputs\\step-08\\v1-gradient-filter-A-distance-6.png",
+      "mode": "A",
+      "distance": 6.0,
+      "level": 1,
+      "rendered_faces": 4352,
+      "visible_pixels": 4330,
+      "sharpness_laplacian_variance": 14474.0087890625,
+      "elapsed_ms": 4421.709400000509,
+      "memory": {
+        "working_set": 136392704,
+        "peak_working_set": 228663296,
+        "peak_commit": 459386880
+      }
+    },
+    {
+      "path": "outputs\\step-08\\v1-gradient-filter-B-distance-6.png",
+      "mode": "B",
+      "distance": 6.0,
+      "level": 1,
+      "rendered_faces": 4697,
+      "visible_pixels": 4674,
+      "sharpness_laplacian_variance": 13309.8603515625,
+      "elapsed_ms": 4884.44569999956,
+      "memory": {
+        "working_set": 136966144,
+        "peak_working_set": 228663296,
+        "peak_commit": 459386880
+      }
+    },
+    {
+      "path": "outputs\\step-08\\v1-gradient-filter-C-distance-6.png",
+      "mode": "C",
+      "distance": 6.0,
+      "level": 1,
+      "rendered_faces": 4584,
+      "visible_pixels": 4562,
+      "sharpness_laplacian_variance": 3738.744873046875,
+      "elapsed_ms": 8282.635000000482,
+      "memory": {
+        "working_set": 136400896,
+        "peak_working_set": 228806656,
+        "peak_commit": 459415552
+      }
+    },
+    {
+      "path": "outputs\\step-08\\v1-gradient-filter-A-distance-10.png",
+      "mode": "A",
+      "distance": 10.0,
+      "level": 2,
+      "rendered_faces": 1502,
+      "visible_pixels": 1496,
+      "sharpness_laplacian_variance": 19213.427734375,
+      "elapsed_ms": 3558.6341999996876,
+      "memory": {
+        "working_set": 136994816,
+        "peak_working_set": 228806656,
+        "peak_commit": 459415552
+      }
+    },
+    {
+      "path": "outputs\\step-08\\v1-gradient-filter-B-distance-10.png",
+      "mode": "B",
+      "distance": 10.0,
+      "level": 2,
+      "rendered_faces": 1707,
+      "visible_pixels": 1701,
+      "sharpness_laplacian_variance": 13052.865234375,
+      "elapsed_ms": 3299.010599999747,
+      "memory": {
+        "working_set": 136425472,
+        "peak_working_set": 228806656,
+        "peak_commit": 459415552
+      }
+    },
+    {
+      "path": "outputs\\step-08\\v1-gradient-filter-C-distance-10.png",
+      "mode": "C",
+      "distance": 10.0,
+      "level": 2,
+      "rendered_faces": 1663,
+      "visible_pixels": 1657,
+      "sharpness_laplacian_variance": 4318.52490234375,
+      "elapsed_ms": 8072.053500000038,
+      "memory": {
+        "working_set": 136355840,
+        "peak_working_set": 228847616,
+        "peak_commit": 459415552
+      }
+    }
+  ],
+  "limitations": [
+    "Python software rasterizer, not GPU or GLB viewer validation",
+    "LOD 0/1/2 is selected for controlled distance comparison; no anisotropic filtering",
+    "Laplacian variance is a sharpness indicator, not an aliasing proof"
+  ],
+  "render_comparisons": [
+    {
+      "distance": 3,
+      "left": "A",
+      "right": "B",
+      "common_foreground_pixels": 18676,
+      "rgb_delta_over_8": 0,
+      "foreground_presence_disagreements": 0
+    },
+    {
+      "distance": 3,
+      "left": "A",
+      "right": "C",
+      "common_foreground_pixels": 18676,
+      "rgb_delta_over_8": 4444,
+      "foreground_presence_disagreements": 0
+    },
+    {
+      "distance": 3,
+      "left": "B",
+      "right": "C",
+      "common_foreground_pixels": 18676,
+      "rgb_delta_over_8": 4444,
+      "foreground_presence_disagreements": 0
+    },
+    {
+      "distance": 6,
+      "left": "A",
+      "right": "B",
+      "common_foreground_pixels": 4330,
+      "rgb_delta_over_8": 2320,
+      "foreground_presence_disagreements": 344
+    },
+    {
+      "distance": 6,
+      "left": "A",
+      "right": "C",
+      "common_foreground_pixels": 4330,
+      "rgb_delta_over_8": 941,
+      "foreground_presence_disagreements": 232
+    },
+    {
+      "distance": 6,
+      "left": "B",
+      "right": "C",
+      "common_foreground_pixels": 4562,
+      "rgb_delta_over_8": 2720,
+      "foreground_presence_disagreements": 112
+    },
+    {
+      "distance": 10,
+      "left": "A",
+      "right": "B",
+      "common_foreground_pixels": 1496,
+      "rgb_delta_over_8": 1255,
+      "foreground_presence_disagreements": 205
+    },
+    {
+      "distance": 10,
+      "left": "A",
+      "right": "C",
+      "common_foreground_pixels": 1496,
+      "rgb_delta_over_8": 320,
+      "foreground_presence_disagreements": 161
+    },
+    {
+      "distance": 10,
+      "left": "B",
+      "right": "C",
+      "common_foreground_pixels": 1657,
+      "rgb_delta_over_8": 1450,
+      "foreground_presence_disagreements": 44
+    }
+  ]
+}

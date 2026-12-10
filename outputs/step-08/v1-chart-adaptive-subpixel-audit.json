@@ -1,0 +1,16 @@
+{
+  "charts": 87316,
+  "elapsed_ms": 428.1153,
+  "faces_with_interior_subpixel_sample": 754180,
+  "faces_without_interior_subpixel_sample": 0,
+  "fixture": "saved_v1_adaptive_uv",
+  "interior_subpixel_samples": 9717337,
+  "limitations": [
+    "Finite 2x2 subpixel sampling cannot prove continuous triangle non-overlap.",
+    "Faces smaller than the sample grid may have no sampled interior despite valid UV area."
+  ],
+  "mesh_faces": 754180,
+  "overlapping_subpixel_samples": 0,
+  "samples_in_reserved_padding": 0,
+  "subpixel_grid": "2x2"
+}

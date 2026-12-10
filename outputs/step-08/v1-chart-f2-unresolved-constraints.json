@@ -1,0 +1,1459 @@
+{
+  "fixture": "saved_v1_synthetic",
+  "unresolved_total": 7,
+  "groups": {
+    "checkerboard": [
+      {
+        "faces": [
+          71579,
+          71578
+        ],
+        "edge_vertices": [
+          36266,
+          36267
+        ],
+        "world_midpoint_xyz": [
+          0.154296875,
+          0.3333333730697632,
+          -0.4374999701976776
+        ],
+        "source_xy": [
+          143.05335348346347,
+          95.4796712982402
+        ],
+        "source_nearest_xy": [
+          143,
+          95
+        ],
+        "sides": [
+          {
+            "face_id": 71579,
+            "chart_id": 9553,
+            "atlas_midpoint_xy": [
+              420.0,
+              3222.3332855701447
+            ],
+            "nearest_sample_xy": [
+              420,
+              3222
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  420,
+                  3222
+                ],
+                "weight": 0.6667144298553467,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  421,
+                  3222
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  420,
+                  3223
+                ],
+                "weight": 0.3332855701446533,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  421,
+                  3223
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              }
+            ]
+          },
+          {
+            "face_id": 71578,
+            "chart_id": 9552,
+            "atlas_midpoint_xy": [
+              1532.3333740234375,
+              2374.00001513958
+            ],
+            "nearest_sample_xy": [
+              1532,
+              2374
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  1532,
+                  2374
+                ],
+                "weight": 0.6666158841253491,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  1533,
+                  2374
+                ],
+                "weight": 0.33336897629487794,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  1532,
+                  2375
+                ],
+                "weight": 1.0092437150888145e-05,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  1533,
+                  2375
+                ],
+                "weight": 5.047142622061074e-06,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              }
+            ]
+          }
+        ],
+        "constraint": "Both chart samples must agree at this world point without changing any previously matching dependent seam or unobserved texel."
+      }
+    ],
+    "checkerboard-offset": [
+      {
+        "faces": [
+          47319,
+          47317
+        ],
+        "edge_vertices": [
+          24013,
+          24033
+        ],
+        "world_midpoint_xyz": [
+          0.138671875,
+          0.36848965287208557,
+          -0.5416666269302368
+        ],
+        "source_xy": [
+          142.10222434832323,
+          90.5264765848309
+        ],
+        "source_nearest_xy": [
+          142,
+          91
+        ],
+        "sides": [
+          {
+            "face_id": 47319,
+            "chart_id": 6090,
+            "atlas_midpoint_xy": [
+              2295.0,
+              1863.9999697208405
+            ],
+            "nearest_sample_xy": [
+              2295,
+              1864
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  2295,
+                  1863
+                ],
+                "weight": 3.0279159545898438e-05,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  2296,
+                  1863
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  2295,
+                  1864
+                ],
+                "weight": 0.9999697208404541,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  2296,
+                  1864
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              }
+            ]
+          },
+          {
+            "face_id": 47317,
+            "chart_id": 6089,
+            "atlas_midpoint_xy": [
+              2732.0,
+              3213.666699528694
+            ],
+            "nearest_sample_xy": [
+              2732,
+              3214
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  2732,
+                  3213
+                ],
+                "weight": 0.33330047130584717,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  2733,
+                  3213
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  2732,
+                  3214
+                ],
+                "weight": 0.6666995286941528,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  2733,
+                  3214
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              }
+            ]
+          }
+        ],
+        "constraint": "Both chart samples must agree at this world point without changing any previously matching dependent seam or unobserved texel."
+      },
+      {
+        "faces": [
+          72007,
+          72005
+        ],
+        "edge_vertices": [
+          36458,
+          36481
+        ],
+        "world_midpoint_xyz": [
+          0.216796875,
+          0.38411465287208557,
+          -0.4374999701976776
+        ],
+        "source_xy": [
+          149.1509143881575,
+          90.52540015563267
+        ],
+        "source_nearest_xy": [
+          149,
+          91
+        ],
+        "sides": [
+          {
+            "face_id": 72007,
+            "chart_id": 9641,
+            "atlas_midpoint_xy": [
+              1647.0,
+              1874.0000131130219
+            ],
+            "nearest_sample_xy": [
+              1647,
+              1874
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  1647,
+                  1874
+                ],
+                "weight": 0.9999868869781494,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  1648,
+                  1874
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  1647,
+                  1875
+                ],
+                "weight": 1.3113021850585938e-05,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  1648,
+                  1875
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "face_id": 72005,
+            "chart_id": 9640,
+            "atlas_midpoint_xy": [
+              484.0,
+              3221.666655421257
+            ],
+            "nearest_sample_xy": [
+              484,
+              3222
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  484,
+                  3221
+                ],
+                "weight": 0.33334457874298096,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  485,
+                  3221
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  484,
+                  3222
+                ],
+                "weight": 0.666655421257019,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  485,
+                  3222
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              }
+            ]
+          }
+        ],
+        "constraint": "Both chart samples must agree at this world point without changing any previously matching dependent seam or unobserved texel."
+      },
+      {
+        "faces": [
+          327655,
+          327653
+        ],
+        "edge_vertices": [
+          165603,
+          165615
+        ],
+        "world_midpoint_xyz": [
+          0.130859375,
+          0.8164062798023224,
+          -0.06249997019767761
+        ],
+        "source_xy": [
+          139.1369679721166,
+          58.51861518983014
+        ],
+        "source_nearest_xy": [
+          139,
+          59
+        ],
+        "sides": [
+          {
+            "face_id": 327655,
+            "chart_id": 38424,
+            "atlas_midpoint_xy": [
+              2427.0,
+              1944.0000212788582
+            ],
+            "nearest_sample_xy": [
+              2427,
+              1944
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  2427,
+                  1944
+                ],
+                "weight": 0.9999787211418152,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  2428,
+                  1944
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  2427,
+                  1945
+                ],
+                "weight": 2.1278858184814453e-05,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  2428,
+                  1945
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              }
+            ]
+          },
+          {
+            "face_id": 327653,
+            "chart_id": 38423,
+            "atlas_midpoint_xy": [
+              1524.0,
+              3253.666676044464
+            ],
+            "nearest_sample_xy": [
+              1524,
+              3254
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  1524,
+                  3253
+                ],
+                "weight": 0.33332395553588867,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  1525,
+                  3253
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  1524,
+                  3254
+                ],
+                "weight": 0.6666760444641113,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  1525,
+                  3254
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              }
+            ]
+          }
+        ],
+        "constraint": "Both chart samples must agree at this world point without changing any previously matching dependent seam or unobserved texel."
+      }
+    ],
+    "checkerboard-diagonal": [
+      {
+        "faces": [
+          72007,
+          72005
+        ],
+        "edge_vertices": [
+          36458,
+          36481
+        ],
+        "world_midpoint_xyz": [
+          0.216796875,
+          0.38411465287208557,
+          -0.4374999701976776
+        ],
+        "source_xy": [
+          149.1509143881575,
+          90.52540015563267
+        ],
+        "source_nearest_xy": [
+          149,
+          91
+        ],
+        "sides": [
+          {
+            "face_id": 72007,
+            "chart_id": 9641,
+            "atlas_midpoint_xy": [
+              1647.0,
+              1874.0000131130219
+            ],
+            "nearest_sample_xy": [
+              1647,
+              1874
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  1647,
+                  1874
+                ],
+                "weight": 0.9999868869781494,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  1648,
+                  1874
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  1647,
+                  1875
+                ],
+                "weight": 1.3113021850585938e-05,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  1648,
+                  1875
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "face_id": 72005,
+            "chart_id": 9640,
+            "atlas_midpoint_xy": [
+              484.0,
+              3221.666655421257
+            ],
+            "nearest_sample_xy": [
+              484,
+              3222
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  484,
+                  3221
+                ],
+                "weight": 0.33334457874298096,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  485,
+                  3221
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  484,
+                  3222
+                ],
+                "weight": 0.666655421257019,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  485,
+                  3222
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              }
+            ]
+          }
+        ],
+        "constraint": "Both chart samples must agree at this world point without changing any previously matching dependent seam or unobserved texel."
+      },
+      {
+        "faces": [
+          227841,
+          227839
+        ],
+        "edge_vertices": [
+          115535,
+          115547
+        ],
+        "world_midpoint_xyz": [
+          0.091796875,
+          0.8216146528720856,
+          -0.16666662693023682
+        ],
+        "source_xy": [
+          136.0997241511103,
+          55.50459046918378
+        ],
+        "source_nearest_xy": [
+          136,
+          56
+        ],
+        "sides": [
+          {
+            "face_id": 227841,
+            "chart_id": 27596,
+            "atlas_midpoint_xy": [
+              3351.0,
+              1913.9999896287918
+            ],
+            "nearest_sample_xy": [
+              3351,
+              1914
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  3351,
+                  1913
+                ],
+                "weight": 1.0371208190917969e-05,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  3352,
+                  1913
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  3351,
+                  1914
+                ],
+                "weight": 0.9999896287918091,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  3352,
+                  1914
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              }
+            ]
+          },
+          {
+            "face_id": 227839,
+            "chart_id": 27595,
+            "atlas_midpoint_xy": [
+              3260.0,
+              3237.6666657328606
+            ],
+            "nearest_sample_xy": [
+              3260,
+              3238
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  3260,
+                  3237
+                ],
+                "weight": 0.3333342671394348,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  3261,
+                  3237
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  3260,
+                  3238
+                ],
+                "weight": 0.6666657328605652,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  3261,
+                  3238
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              }
+            ]
+          }
+        ],
+        "constraint": "Both chart samples must agree at this world point without changing any previously matching dependent seam or unobserved texel."
+      },
+      {
+        "faces": [
+          368155,
+          368153
+        ],
+        "edge_vertices": [
+          185877,
+          185889
+        ],
+        "world_midpoint_xyz": [
+          0.115234375,
+          0.6966146528720856,
+          -0.02083328366279602
+        ],
+        "source_xy": [
+          137.67001732129287,
+          69.54282730704709
+        ],
+        "source_nearest_xy": [
+          138,
+          70
+        ],
+        "sides": [
+          {
+            "face_id": 368155,
+            "chart_id": 43535,
+            "atlas_midpoint_xy": [
+              2931.0,
+              1953.9999661445618
+            ],
+            "nearest_sample_xy": [
+              2931,
+              1954
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  2931,
+                  1953
+                ],
+                "weight": 3.3855438232421875e-05,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  2932,
+                  1953
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  2931,
+                  1954
+                ],
+                "weight": 0.9999661445617676,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  2932,
+                  1954
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                "after_rgba": [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              }
+            ]
+          },
+          {
+            "face_id": 368153,
+            "chart_id": 43534,
+            "atlas_midpoint_xy": [
+              1052.0,
+              3261.666631937027
+            ],
+            "nearest_sample_xy": [
+              1052,
+              3262
+            ],
+            "footprint": [
+              {
+                "xy": [
+                  1052,
+                  3261
+                ],
+                "weight": 0.33336806297302246,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  1053,
+                  3261
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "after_rgba": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "xy": [
+                  1052,
+                  3262
+                ],
+                "weight": 0.6666319370269775,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              },
+              {
+                "xy": [
+                  1053,
+                  3262
+                ],
+                "weight": 0.0,
+                "before_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                "after_rgba": [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              }
+            ]
+          }
+        ],
+        "constraint": "Both chart samples must agree at this world point without changing any previously matching dependent seam or unobserved texel."
+      }
+    ]
+  },
+  "limitations": [
+    "Lists the seven remaining mismatched edge constraints and exact bilinear footprints.",
+    "Complete reverse dependencies of every footprint texel are checked by Rust but not serialized here.",
+    "Does not establish mathematical unsatisfiability over all possible source-derived assignments."
+  ]
+}

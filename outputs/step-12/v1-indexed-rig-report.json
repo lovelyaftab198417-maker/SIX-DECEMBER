@@ -1,0 +1,15 @@
+{
+  "export_ms": 469.53869999999995,
+  "exported_triangles": 754180,
+  "exported_vertices": 377092,
+  "glb_bytes": 30169456,
+  "mode": "rig",
+  "path": "outputs/step-12/v1-indexed-rig.glb",
+  "peak_commit_bytes": 180088832,
+  "peak_working_set_bytes": 148000768,
+  "source": "saved_production_v1",
+  "source_triangles": 754180,
+  "source_vertices": 377092,
+  "status": "exported",
+  "texture_note": "No texture."
+}

@@ -1,0 +1,15 @@
+{
+  "fixture": "synthetic_checkerboard",
+  "minimum_uv_corner_distance_to_chart_border_px": 1.9998779296875,
+  "bilinear_boundary_risk_uv_corners": 0,
+  "ordinary_global_mipmap_mixed_island_texels": {
+    "1": 5085,
+    "2": 12925,
+    "3": 18121
+  },
+  "mipmap_sampling_accepted": false,
+  "limitations": [
+    "This tests 2x2, 4x4 and 8x8 source blocks; GPU filter implementation and anisotropic sampling were not measured.",
+    "A zero UV-corner risk does not prove every rasterized pixel is safe under arbitrary filtering."
+  ]
+}

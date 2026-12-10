@@ -1,0 +1,65 @@
+{
+  "geometry": {
+    "bounds_max": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "bounds_min": [
+      -1.0,
+      -1.0,
+      -1.0
+    ],
+    "dimensions": [
+      256,
+      384,
+      96
+    ],
+    "estimated_peak_bytes": 360218144,
+    "faces": 754180,
+    "front_volume_projection_iou": 1.0,
+    "index_bits": 32,
+    "inferred_faces": 754180,
+    "limitations": [
+      "All geometry from silhouette-derived occupancy is inferred, not measured physical shape.",
+      "Marching tetrahedra yields a valid alternative triangulation to Python Marching Cubes when topology checks pass."
+    ],
+    "mesh_bounds_max": [
+      0.6015625,
+      0.9791667461395264,
+      0.9166667461395264
+    ],
+    "mesh_bounds_min": [
+      -0.59375,
+      -0.9895833134651184,
+      -0.9166666269302368
+    ],
+    "method": "consistent_marching_tetrahedra_level_0",
+    "normals": true,
+    "observed_faces": 0,
+    "processing_ms": 1220.6198,
+    "quality": "original",
+    "source_axis_order": "YXZ",
+    "source_method": "SingleView",
+    "uv": false,
+    "validation": {
+      "boundary_edges": 0,
+      "connected_components": 1,
+      "consistent_winding": true,
+      "degenerate_triangles": 0,
+      "duplicate_faces": 0,
+      "finite_positions_normals": true,
+      "indices_in_bounds": true,
+      "nonmanifold_edges": 0,
+      "nonmanifold_vertices": 0,
+      "outward_orientation": true,
+      "signed_volume": 0.638381977057112,
+      "valid": true,
+      "watertight": true
+    },
+    "vertices": 377092
+  },
+  "peak_process_rss_bytes": 113115136,
+  "source": "outputs/step-06/object-volume.npz via source-volume-bits.bin",
+  "source_occupied": 753314
+}

@@ -1,0 +1,66 @@
+{
+  "status": "structural_and_synthetic_fixture_pass",
+  "candidate_fingerprint": 3438969229341886534,
+  "source_occupancy_difference_voxels": 0,
+  "assets": [
+    {
+      "path": "outputs/step-13/fractional-surface-v1-aligned-experimental.glb",
+      "bytes": 21118616,
+      "sha256": "7360aa38336d538723b3c6c2b5c36c4adfc6becd3165947186cb3611339aef15",
+      "source_faces_exact": 754180,
+      "triangles": 754180,
+      "vertices": 377092,
+      "uv_finite_in_bounds": true,
+      "material_valid": true,
+      "rigged": false,
+      "visible_synthetic_texels": null,
+      "trimesh_readable": true
+    },
+    {
+      "path": "outputs/step-13/fractional-surface-material-experimental.glb",
+      "bytes": 21118616,
+      "sha256": "b698ac2321b86a778dae7c3442b5fd4e8c6fe94f4b2db8e5c3b25988afd54d66",
+      "source_faces_exact": 754180,
+      "triangles": 754180,
+      "vertices": 377092,
+      "uv_finite_in_bounds": true,
+      "material_valid": true,
+      "rigged": false,
+      "visible_synthetic_texels": null,
+      "trimesh_readable": true
+    },
+    {
+      "path": "outputs/step-13/fractional-surface-rig-fixture-experimental.glb",
+      "bytes": 30169452,
+      "sha256": "278529805c5438d740f5f70683de4ab5519666ab22e5d945478f88701edb0cd2",
+      "source_faces_exact": 754180,
+      "triangles": 754180,
+      "vertices": 377092,
+      "uv_finite_in_bounds": true,
+      "material_valid": true,
+      "rigged": true,
+      "visible_synthetic_texels": null,
+      "trimesh_readable": true
+    },
+    {
+      "path": "outputs/step-13/fractional-surface-synthetic-texture-experimental.glb",
+      "bytes": 81814744,
+      "sha256": "fa3c52223135d67cd09242ee00d339c698149a200277232e44018cef31cdd3d6",
+      "source_faces_exact": 754180,
+      "triangles": 754180,
+      "vertices": 2262540,
+      "uv_finite_in_bounds": true,
+      "material_valid": true,
+      "rigged": false,
+      "visible_synthetic_texels": 1228188,
+      "trimesh_readable": true
+    }
+  ],
+  "synthetic_atlas_transparent_texels": 10840484,
+  "material_fixture_values_verified": true,
+  "limitations": [
+    "Synthetic texture is not the original source photograph.",
+    "trimesh parsing is not an interactive standard glTF viewer test.",
+    "Rigid skin structure was checked; deformation was not viewed."
+  ]
+}

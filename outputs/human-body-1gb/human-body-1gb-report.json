@@ -1,0 +1,40 @@
+{
+  "fixture": "human body with 1GB memory budget",
+  "results": [
+    {
+      "case": "quality-96",
+      "mode": "quality",
+      "resolution": [
+        96,
+        96,
+        96
+      ],
+      "status": 200,
+      "faces": 212716,
+      "vertices": 106350,
+      "glb_bytes": 24032668,
+      "asset": "outputs\\human-body-1gb\\human-body-quality-96.glb"
+    },
+    {
+      "case": "quality-128",
+      "mode": "quality",
+      "resolution": [
+        128,
+        128,
+        128
+      ],
+      "status": 200,
+      "faces": 381720,
+      "vertices": 190848,
+      "glb_bytes": 42986120,
+      "asset": "outputs\\human-body-1gb\\human-body-quality-128.glb"
+    },
+    {
+      "case": "enhanced-96",
+      "status": 400,
+      "error": {
+        "error": "Object grid exceeds the local memory budget"
+      }
+    }
+  ]
+}

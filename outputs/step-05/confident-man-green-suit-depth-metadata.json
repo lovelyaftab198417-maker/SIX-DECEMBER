@@ -1,0 +1,1 @@
+{"method":"distance_transform","normalization":"global_maximum","units":"relative_proxy","depth_scale":0.5,"gamma":0.8,"source_width":1024,"source_height":1536,"width":1024,"height":1536,"valid_pixels":425599,"limitations":["Silhouette-derived thickness or relief proxy; no physical depth or hidden surface is measured."]}

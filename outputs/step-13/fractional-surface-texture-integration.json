@@ -1,0 +1,77 @@
+{
+  "atlas_size": [
+    3476,
+    3472
+  ],
+  "export_ms": 3898.5243,
+  "extraction_ms": 1010.1500000000001,
+  "field_ms": 7.1373,
+  "geometry_fingerprint": 3438969229341886534,
+  "glb_bytes": 81814744,
+  "glb_path": "outputs/step-13\\fractional-surface-synthetic-texture-experimental.glb",
+  "limitations": [
+    "Relative silhouette thickness proxy; no measured hidden depth.",
+    "Same occupancy signs do not guarantee same zero-crossing position or signed volume."
+  ],
+  "method": "V1-aligned fractional implicit field, existing marching tetrahedra",
+  "mode": "texture",
+  "occluded_texels": 215808,
+  "occupied_voxels": 753314,
+  "peak_commit_bytes": 165105664,
+  "peak_working_set_bytes": 150429696,
+  "projected_faces": 336746,
+  "resolution_xyz": [
+    256,
+    384,
+    96
+  ],
+  "scale_aware_validation": {
+    "boundary_edges": 0,
+    "connected_components": 1,
+    "consistent_winding": true,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "finite_positions_normals": true,
+    "indices_in_bounds": true,
+    "nonmanifold_edges": 0,
+    "nonmanifold_vertices": 0,
+    "outward_orientation": true,
+    "signed_volume": 0.6443370771617597,
+    "valid": true,
+    "watertight": true
+  },
+  "source": "Step 06 aligned front-mask-u8.bin and relative-thickness-f32.bin",
+  "source_occupancy_difference_voxels": 0,
+  "status": "experimental",
+  "texture_source": "deterministic 256x256 synthetic checkerboard",
+  "total_ms": 6932.238899999999,
+  "triangles": 754180,
+  "unobserved_faces": 417434,
+  "uv_geometry_fingerprint": 3438969229341886534,
+  "uv_integrity": {
+    "degenerate_uv_faces": 0,
+    "duplicate_tiles": 0,
+    "face_count": 754180,
+    "inconsistent_winding_faces": 0,
+    "island_count": 754180,
+    "out_of_bounds_uv_corners": 0
+  },
+  "validation": {
+    "boundary_edges": 0,
+    "connected_components": 1,
+    "consistent_winding": true,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "finite_positions_normals": true,
+    "indices_in_bounds": true,
+    "nonmanifold_edges": 0,
+    "nonmanifold_vertices": 0,
+    "outward_orientation": true,
+    "signed_volume": 0.6443370771617597,
+    "valid": true,
+    "watertight": true
+  },
+  "validation_ms": 984.205,
+  "vertices": 377092,
+  "visible_texels": 1228188
+}

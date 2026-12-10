@@ -1,0 +1,33 @@
+{
+  "fixture": "synthetic sphere",
+  "results": [
+    {
+      "case": "64",
+      "status": 200,
+      "faces": 42704,
+      "glb_bytes": 4118400,
+      "asset": "outputs\\sphere-test\\sphere-64.glb"
+    },
+    {
+      "case": "80",
+      "status": 400,
+      "error": {
+        "error": "Object grid exceeds the local memory budget"
+      }
+    },
+    {
+      "case": "96",
+      "status": 400,
+      "error": {
+        "error": "Object grid exceeds the local memory budget"
+      }
+    },
+    {
+      "case": "112",
+      "status": 400,
+      "error": {
+        "error": "Object grid exceeds the local memory budget"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "glb": "outputs\\step-13\\green-suit-four-view-fixed-128.glb",
+  "projected_faces": 153199,
+  "atlas_size": [
+    2652,
+    2652
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9729,
+      "wrapS": 33071,
+      "wrapT": 33071
+    }
+  ],
+  "alpha_zero": 1517940,
+  "alpha_partial": 0,
+  "faces_crossing_tile": 0,
+  "distinct_projected_tiles": 153199,
+  "linear_alpha_samples": {
+    "corners": {
+      "count": 459597,
+      "alpha_below_254": 0,
+      "alpha_below_128": 0,
+      "minimum_alpha": 254.96996641159058
+    },
+    "centers": {
+      "count": 153199,
+      "alpha_below_254": 0,
+      "alpha_below_128": 0,
+      "minimum_alpha": 254.99999999999997
+    },
+    "edge_01": {
+      "count": 153199,
+      "alpha_below_254": 0,
+      "alpha_below_128": 0,
+      "minimum_alpha": 254.99999999999997
+    },
+    "edge_12": {
+      "count": 153199,
+      "alpha_below_254": 0,
+      "alpha_below_128": 0,
+      "minimum_alpha": 254.99999999999997
+    },
+    "edge_20": {
+      "count": 153199,
+      "alpha_below_254": 0,
+      "alpha_below_128": 0,
+      "minimum_alpha": 254.99999999999997
+    }
+  }
+}

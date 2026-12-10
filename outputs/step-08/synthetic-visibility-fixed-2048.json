@@ -1,0 +1,43 @@
+{
+  "atlas_actual": [
+    2048,
+    2048
+  ],
+  "atlas_requested": 2048,
+  "face_count": 1024,
+  "fixed_mesh_across_resolutions": true,
+  "fixture": "synthetic_rgba_checkerboard",
+  "limitations": [
+    "Synthetic texture, not the original Step 01 photo.",
+    "Process peak includes startup and fixture creation; peak minus baseline is a process-level estimate, not allocation attribution."
+  ],
+  "peak_minus_pre_uv_rss_bytes": 12410880,
+  "process_peak_rss_bytes": 17358848,
+  "report": {
+    "atlas_bytes": 16777216,
+    "atlas_size": [
+      2048,
+      2048
+    ],
+    "degenerate_uv_faces": 0,
+    "face_count": 1024,
+    "geometry_fingerprint": 10077974359839743797,
+    "limitations": [
+      "One triangle per island is a bounded-overlap baseline, not optimized seams or distortion.",
+      "Unobserved atlas texels remain transparent; no color is invented.",
+      "Perspective baking currently accepts one camera view; image correspondence and subpixel coverage require independent validation."
+    ],
+    "maximum_area_distortion": 0.000916483229957521,
+    "maximum_shape_stretch_ratio": 1.7320510149002075,
+    "occluded_texels": 349124,
+    "overlap_cells": 0,
+    "projected_faces": 505,
+    "seam_edges": 1536,
+    "unobserved_faces": 519,
+    "visibility_buffer_bytes": 1048576,
+    "visible_texels": 631652
+  },
+  "rss_after_uv_bytes": 16306176,
+  "rss_before_uv_bytes": 4947968,
+  "uv_processing_ms": 104.6903
+}

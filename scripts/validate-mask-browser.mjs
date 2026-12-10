@@ -7,7 +7,8 @@ import path from 'node:path';
 const root=await mkdtemp(path.join(tmpdir(),'object-mask-browser-'));
 const chromePath='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 await access(chromePath);
-const server=spawn(path.resolve('.venv/Scripts/python.exe'),['-m','http.server','4217','--bind','127.0.0.1'],{cwd:path.resolve('web/dist/object-engine-web/browser'),stdio:'ignore',windowsHide:true});
+const externalServer = process.env.OBJECT_ENGINE_BROWSER_SERVER === '1';
+const server = externalServer ? null : spawn('python',['-m','http.server','4217','--bind','127.0.0.1'],{cwd:path.resolve('web/dist/object-engine-web/browser'),stdio:'ignore',windowsHide:true});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let chrome,ws;
 try {
@@ -94,4 +95,4 @@ try {
   console.log(JSON.stringify({depthControls,depthCancel,depthCancelStatus}));
   console.log(JSON.stringify(segmented));
   console.log(JSON.stringify(result));
-} finally {try{ws?.close();}catch{}chrome?.kill();server.kill();await rm(root,{recursive:true,force:true,maxRetries:10,retryDelay:200});}
+} finally {try{ws?.close();}catch{}chrome?.kill();server?.kill();await rm(root,{recursive:true,force:true,maxRetries:10,retryDelay:200});}

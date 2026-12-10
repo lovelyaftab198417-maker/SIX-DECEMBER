@@ -97,7 +97,7 @@ export class ObjectDepthWorkbench implements OnDestroy {
     const file = (event.target as HTMLInputElement).files?.[0]; if (!file) return;
     let bitmap: ImageBitmap | undefined;
     try {
-      bitmap = await createImageBitmap(file); if (bitmap.width * bitmap.height > 4_000_000) throw Error('Browser input limit is 4 million pixels.');
+      bitmap = await createImageBitmap(file); if (bitmap.width * bitmap.height > 8_000_000) throw Error('Browser input limit is 8 million pixels.');
       const c = document.createElement('canvas'); c.width = bitmap.width; c.height = bitmap.height; const ctx = c.getContext('2d', { willReadFrequently: true }); if (!ctx) throw Error('Canvas unavailable.');
       ctx.drawImage(bitmap, 0, 0); this.worker?.terminate(); this.worker = null; this.busy.set(false); this.image = ctx.getImageData(0, 0, c.width, c.height);
       this.boundaryJson = undefined; this.normalized = null; this.validity = null; this.metadata = null; this.summary.set('');
@@ -117,7 +117,7 @@ export class ObjectDepthWorkbench implements OnDestroy {
   protected async run(): Promise<void> {
     if (!this.image || this.busy()) return;
     if (this.mode === 'multi_view') { this.status.set('Calibrated multi-view fusion is reserved for Step 06.'); return; }
-    if (this.width * this.height > 4_000_000 || this.width < 1 || this.height < 1) { this.status.set('Output resolution must be 1 to 4 million pixels.'); return; }
+    if (this.width * this.height > 8_000_000 || this.width < 1 || this.height < 1) { this.status.set('Output resolution must be 1 to 8 million pixels.'); return; }
     if (!Number.isInteger(this.noiseArea) || this.noiseArea < 1 || this.noiseArea > 10000) { this.status.set('Noise area must be 1 to 10000.'); return; }
     if (this.mode === 'height_map' && !this.heightFile) { this.status.set('Choose a grayscale height PNG or raw F32LE file.'); return; }
     let heightBytes: Uint8Array | undefined; let heightType: 'png' | 'f32' | undefined;

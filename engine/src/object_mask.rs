@@ -1,7 +1,7 @@
 //! Category-independent RGBA8 to single-channel object masks.
 use std::collections::VecDeque;
 
-pub const MAX_PIXELS: usize = 16_777_216;
+pub const MAX_PIXELS: usize = 8_000_000; // browser workbench pixel ceiling
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct MaskOptions {

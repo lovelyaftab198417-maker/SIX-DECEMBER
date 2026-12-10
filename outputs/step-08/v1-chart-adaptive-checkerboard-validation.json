@@ -1,0 +1,17 @@
+{
+  "fixture": "synthetic_checkerboard",
+  "png_decoded_rgba8": true,
+  "png_raw_byte_mismatches": 0,
+  "directly_projected_texels": 677709,
+  "padding_texels": 1142409,
+  "transparent_unobserved_texels": 11721258,
+  "direct_coverage_of_packed_rects": 0.051176697264291846,
+  "visible_or_padding_coverage_of_atlas": 0.1344115989394283,
+  "packed_rectangle_utilization": 0.9779309724506579,
+  "rectangle_overlap_pixels": 0,
+  "alpha_outside_chart_pixels": 0,
+  "padding_placement_violations": 0,
+  "opaque_without_provenance": 0,
+  "transparent_with_provenance": 0,
+  "matches_bake_counts": true
+}

@@ -106,6 +106,13 @@ class VolumeTests(unittest.TestCase):
                 [View("front", mask, FRONT), View("displaced", mask, displaced)], (16, 16, 16)
             )
 
+    def test_rejects_reflected_camera_frame(self):
+        reflected = Camera(
+            (0, 0, 2), (1, 0, 0), (0, 1, 0), (0, 0, 1), "orthographic", (2, 2), (0, 0)
+        )
+        with self.assertRaisesRegex(ValueError, "right-handed"):
+            reflected.validate()
+
     def test_thin_structure(self):
         mask = np.zeros((16, 16), np.uint8)
         mask[2:14, 7] = 255

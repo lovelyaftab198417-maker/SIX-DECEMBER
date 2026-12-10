@@ -1,0 +1,71 @@
+{
+  "quality": "high_quality",
+  "status": "3D model ready; Mesh validation PASS.",
+  "result": {
+    "status": "3D model ready; Mesh validation PASS.",
+    "summary": "292482 vertices · 584972 triangles · 2585.8 ms WASM call · 115723904 B estimated peak geometry memory · 91488256 B browser WASM linear memory",
+    "canvasPixels": 151066
+  },
+  "model": {
+    "path": "outputs/step-07/confident-man-green-suit-high_quality-model.ply",
+    "bytes": 14624472,
+    "vertices": 292482,
+    "faces": 584972
+  },
+  "elapsed_wall_ms": 6641,
+  "browser_main_js_heap": {
+    "JSHeapUsedSize": 4045552,
+    "JSHeapTotalSize": 10747904
+  },
+  "browser_wasm_linear_bytes": 91488256,
+  "chrome_root_pid": 21380,
+  "chrome_process_working_set_before_geometry": {
+    "process_count": 1,
+    "working_set_sum_bytes": 140607488
+  },
+  "chrome_process_working_set_at_mesh": {
+    "process_count": 1,
+    "working_set_sum_bytes": 163753984
+  },
+  "chrome_process_working_set_at_preview": {
+    "process_count": 1,
+    "working_set_sum_bytes": 152276992
+  },
+  "captures": {
+    "solid": {
+      "mode": "solid",
+      "pixels": 151066,
+      "path": "outputs/step-07/confident-man-green-suit-high_quality-solid.png"
+    },
+    "wireframe": {
+      "mode": "wireframe",
+      "pixels": 17722,
+      "path": "outputs/step-07/confident-man-green-suit-high_quality-wireframe.png"
+    },
+    "overlay": {
+      "mode": "overlay",
+      "pixels": 17418,
+      "path": "outputs/step-07/confident-man-green-suit-high_quality-overlay.png"
+    },
+    "adaptive": {
+      "mode": "adaptive",
+      "pixels": 55950,
+      "path": "outputs/step-07/confident-man-green-suit-high_quality-adaptive.png"
+    },
+    "right": {
+      "path": "outputs/step-07/confident-man-green-suit-high_quality-right.png"
+    },
+    "back": {
+      "path": "outputs/step-07/confident-man-green-suit-high_quality-back.png"
+    },
+    "region": {
+      "mode": "region",
+      "pixels": 42230,
+      "path": "outputs/step-07/confident-man-green-suit-high_quality-region.png"
+    }
+  },
+  "limitations": [
+    "Main JS heap excludes worker heap, GPU buffers, and Chrome process overhead.",
+    "WASM linear memory is measured inside the geometry worker. Chrome process working sets are discrete snapshots, not a continuous peak trace."
+  ]
+}

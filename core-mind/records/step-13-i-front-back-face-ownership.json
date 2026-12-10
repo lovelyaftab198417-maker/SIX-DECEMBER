@@ -42,20 +42,19 @@
     {
       "command": "cargo test --workspace --no-fail-fast",
       "result": "pass",
-      "details": "101 core tests and 7 service tests passed"
+      "summary": "101 core tests and 7 service tests passed"
     },
     {
       "command": "ng build",
       "result": "pass",
-      "details": "Angular production build passed"
+      "summary": "Angular production build passed"
     },
     {
       "command": "ng test --watch=false",
       "result": "pass",
-      "details": "5 Angular tests passed"
+      "summary": "5 Angular tests passed"
     }
   ],
   "model_training": false,
-  "recorded_at": "2026-12-02T16:57:00.000Z",
-  "legacy_kind": "implementation_verification"
+  "recorded_at": "2026-12-02T16:57:00.000Z"
 }

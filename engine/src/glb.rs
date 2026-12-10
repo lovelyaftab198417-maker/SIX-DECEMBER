@@ -5,9 +5,9 @@ use crate::object_uv_seams::validate_object_uv_result;
 use crate::{ObjectMesh, ObjectRequest};
 use serde_json::{Value, json};
 
-/// Internal atlas UVs use a bottom-left origin; embedded PNG/glTF uses top-left.
-pub(crate) fn atlas_uv_to_gltf(uv: [f32; 2]) -> [f32; 2] {
-    [uv[0], 1.0 - uv[1]]
+// The internal atlas uses V=0 at the bottom; glTF addresses the first PNG row at V=0.
+pub(crate) fn gltf_atlas_uv([u, v]: [f32; 2]) -> [f32; 2] {
+    [u, 1.0 - v]
 }
 
 fn pad4(bytes: &mut Vec<u8>, value: u8) {
@@ -51,21 +51,6 @@ pub fn export_object_glb_with_skin(
     if let Some(rig) = rig {
         rig.validate(mesh)?;
     }
-    if let Some(rig) = rig {
-        // The current writer holds per-group arrays, BIN and final GLB together.
-        // Bound that lifetime conservatively before any skin-specific allocation.
-        let estimated = (mesh.faces.len() as u64)
-            .checked_mul(504)
-            .and_then(|v| v.checked_add(rig.joints.len() as u64 * 128))
-            .and_then(|v| v.checked_add(uv.map_or(0, |u| u.atlas_rgba.len() as u64 * 3)))
-            .and_then(|v| v.checked_add(8 * 1024 * 1024))
-            .ok_or("Skin export memory estimate overflow")?;
-        if estimated > 256 * 1024 * 1024 {
-            return Err(format!(
-                "Skin GLB preflight requires {estimated} bytes; engine budget 268435456 bytes"
-            ));
-        }
-    }
     if let Some(uv) = uv {
         validate_object_uv_result(mesh, uv)?;
         if !uv.matches_geometry(mesh) || uv.face_corner_uvs.len() != mesh.faces.len() {
@@ -78,19 +63,6 @@ pub fn export_object_glb_with_skin(
             .ok_or("UV atlas size overflow")?;
         if width == 0 || height == 0 || atlas_bytes != uv.atlas_rgba.len() as u64 {
             return Err("Invalid UV atlas RGBA buffer".into());
-        }
-        let vertex_bytes = (mesh.faces.len() as u64)
-            .checked_mul(96)
-            .ok_or("UV GLB vertex size overflow")?;
-        let estimated = vertex_bytes
-            .checked_mul(3)
-            .and_then(|n| n.checked_add(atlas_bytes.checked_mul(3)?))
-            .and_then(|n| n.checked_add(8 * 1024 * 1024))
-            .ok_or("UV GLB memory estimate overflow")?;
-        if estimated > 256 * 1024 * 1024 {
-            return Err(format!(
-                "UV GLB preflight requires {estimated} bytes; engine budget 268435456 bytes"
-            ));
         }
     }
     let mut binary = Vec::new();
@@ -244,7 +216,7 @@ pub fn export_object_glb_with_skin(
                 positions.extend_from_slice(&position);
                 normals.extend_from_slice(&normal);
                 let coordinate = if let Some(atlas) = uv {
-                    atlas_uv_to_gltf(atlas.face_corner_uvs[*face_index][corner])
+                    gltf_atlas_uv(atlas.face_corner_uvs[*face_index][corner])
                 } else {
                     view.map(|view| projected_uv(position, view))
                         .unwrap_or([0.0, 0.0])

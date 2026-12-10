@@ -1,0 +1,70 @@
+{
+  "validation": "headless_blender_import_only",
+  "blender_version": "5.2.3 LTS",
+  "assets": [
+    {
+      "path": "fractional-surface-v1-aligned-experimental.glb",
+      "import_ms": 1944.0915000013774,
+      "mesh_objects": 1,
+      "triangles": 754180,
+      "materials": 1,
+      "images": 0,
+      "armatures": 0,
+      "armature_modifiers": 0
+    },
+    {
+      "path": "fractional-surface-synthetic-texture-experimental.glb",
+      "import_ms": 6460.576600002241,
+      "mesh_objects": 1,
+      "triangles": 754180,
+      "materials": 1,
+      "images": 1,
+      "armatures": 0,
+      "armature_modifiers": 0
+    },
+    {
+      "path": "fractional-surface-material-experimental.glb",
+      "import_ms": 1606.5731999988202,
+      "mesh_objects": 1,
+      "triangles": 754180,
+      "materials": 1,
+      "images": 0,
+      "armatures": 0,
+      "armature_modifiers": 0
+    },
+    {
+      "path": "fractional-surface-rig-fixture-experimental.glb",
+      "import_ms": 2319.5073999959277,
+      "mesh_objects": 2,
+      "triangles": 754260,
+      "materials": 1,
+      "images": 0,
+      "armatures": 1,
+      "armature_modifiers": 1
+    },
+    {
+      "path": "fractional-surface-weighted-bind-experimental.glb",
+      "import_ms": 2572.435800000676,
+      "mesh_objects": 2,
+      "triangles": 754260,
+      "materials": 1,
+      "images": 0,
+      "armatures": 1,
+      "armature_modifiers": 1
+    },
+    {
+      "path": "fractional-surface-weighted-pose-experimental.glb",
+      "import_ms": 2567.146800007322,
+      "mesh_objects": 2,
+      "triangles": 754260,
+      "materials": 1,
+      "images": 0,
+      "armatures": 1,
+      "armature_modifiers": 1
+    }
+  ],
+  "limitations": [
+    "No interactive viewport inspection or GPU memory measurement.",
+    "Imported texture and skin structure are not proof of final visual quality or animated deformation playback."
+  ]
+}

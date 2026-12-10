@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const sourcePath=process.argv[2];if(!sourcePath)throw Error('Usage: node scripts/validate_step05_depth_edge.mjs <image.png>');
+const webRoot=process.env.OBJECT_ENGINE_WEB_ROOT||'web/dist/object-engine-web/browser';
 await access(sourcePath);const port=4225,base=`http://127.0.0.1:${port}`,profile=await mkdtemp(path.join(tmpdir(),'object-step05-edge-'));
-const server=spawn('.venv\\Scripts\\python.exe',['-m','http.server',String(port),'--bind','127.0.0.1','--directory','web/dist/object-engine-web/browser'],{stdio:'ignore',windowsHide:true});
+const server=spawn('python',['-m','http.server',String(port),'--bind','127.0.0.1','--directory',webRoot],{stdio:'ignore',windowsHide:true});
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));let edge,ws;
 try{
   let ready=false;for(let i=0;i<100;i++){try{ready=(await fetch(base)).ok;if(ready)break;}catch{}await pause(100);}assert(ready,'Angular build unavailable');

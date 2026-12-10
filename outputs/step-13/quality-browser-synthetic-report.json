@@ -1,0 +1,25 @@
+{
+  "fixture": "synthetic local canvas RGBA circle",
+  "results": [
+    {
+      "views": 1,
+      "summary": "37,552 triangles · 0 observed · 37,552 inferred · 3.89 MB",
+      "viewer": {
+        "status": "GLB loaded. Geometry provenance read from GLB.",
+        "stats": "112,656 vertices · 37,552 triangles · 2 meshes · 2 materials · textures: 776×776 · 3.89 MiB GLB · 41.1 ms load · 0 observed faces · 37552 inferred faces",
+        "canvas": true
+      },
+      "js_heap_used_bytes": 9424728
+    },
+    {
+      "views": 2,
+      "summary": "47,000 triangles · 0 observed · 47,000 inferred · 4.86 MB",
+      "viewer": {
+        "status": "GLB loaded. Geometry provenance read from GLB.",
+        "stats": "141,000 vertices · 47,000 triangles · 2 meshes · 2 materials · textures: 868×868 · 4.86 MiB GLB · 34.4 ms load · 0 observed faces · 47000 inferred faces",
+        "canvas": true
+      },
+      "js_heap_used_bytes": 7734844
+    }
+  ]
+}

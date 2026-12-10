@@ -1,0 +1,38 @@
+{
+  "input": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine old\\lab\\gear_measurement_demo.json",
+  "blender_version": "5.2.3 LTS",
+  "scale_math": {
+    "mm_per_pixel": 0.2,
+    "formula": "known_outer_diameter_mm / outer_diameter_px"
+  },
+  "image_measurements_px": {
+    "outer_diameter": 200.0,
+    "root_diameter": 170.0,
+    "bore_diameter": 40.0
+  },
+  "derived_mm": {
+    "outer_diameter": 40.0,
+    "root_diameter": 34.0,
+    "bore_diameter": 8.0,
+    "outer_circle_spacing_per_tooth": 6.283185307179586
+  },
+  "blender_dimensions_mm": [
+    39.87669199705124,
+    39.87669199705124,
+    8.00000037997961
+  ],
+  "measured_radial_outer_diameter_mm": 40.00000173437034,
+  "expected_radial_outer_diameter_mm": 40.0,
+  "expected_thickness_mm": 8.0,
+  "bounding_box_note": "X/Y bounds can be smaller than radial diameter when tooth tips do not align with the coordinate axes.",
+  "dimension_check_pass": true,
+  "boundary_edges": 0,
+  "non_manifold_edges": 0,
+  "provenance": {
+    "front_outline": "observed_pixel_measurements_if_input_is_traced_from_a_real_image",
+    "scale": "known_outer_diameter_supplied_externally",
+    "thickness": "estimated_from_user_input",
+    "tooth_profile": "simplified_non_involute"
+  },
+  "limits": "A single front image does not reveal thickness, tooth flank geometry, bevel, material, or manufacturing tolerances. Pixel-to-mm scale requires a trustworthy real diameter and a near-orthographic/rectified image. This mesh is not a production gear."
+}

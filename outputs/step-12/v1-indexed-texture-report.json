@@ -1,0 +1,12 @@
+{
+  "export_ms": 152.5172,
+  "mode": "texture",
+  "peak_commit_bytes": 159199232,
+  "peak_working_set_bytes": 125435904,
+  "reason": "Indexed GLB preflight requires 397659668 bytes; engine budget 268435456 bytes",
+  "source": "saved_production_v1",
+  "source_triangles": 754180,
+  "source_vertices": 377092,
+  "status": "rejected",
+  "texture_note": "Transparent per-face baseline atlas; no original photo."
+}

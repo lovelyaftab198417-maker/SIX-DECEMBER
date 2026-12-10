@@ -1,0 +1,29 @@
+{
+  "extraction_ms": 835.3897999999999,
+  "faces": 263196,
+  "limitations": [
+    "Face ambiguity is resolved consistently, but interior ambiguity is not proven for all configurations.",
+    "No extraction memory budget is enforced in this standalone experiment."
+  ],
+  "method": "experimental_bilinear_best_fan_not_mc33",
+  "peak_native_process_rss_bytes": 94810112,
+  "production_selected": false,
+  "source": "production_v1_96_layer_binary_field",
+  "validation": {
+    "boundary_edges": 0,
+    "connected_components": 1,
+    "consistent_winding": true,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "finite_positions_normals": true,
+    "indices_in_bounds": true,
+    "nonmanifold_edges": 0,
+    "nonmanifold_vertices": 0,
+    "outward_orientation": true,
+    "signed_volume": 0.6381941629211965,
+    "valid": true,
+    "watertight": true
+  },
+  "validation_ms": 384.4674,
+  "vertices": 131600
+}

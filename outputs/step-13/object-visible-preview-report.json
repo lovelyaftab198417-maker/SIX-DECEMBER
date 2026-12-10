@@ -1,0 +1,18 @@
+{
+  "source_glb": "outputs/step-12/v1-indexed-geometry.glb",
+  "visible_glb": "outputs/step-13/object-visible-fixed.glb",
+  "preview_png": "outputs/step-13/object-visible-transparent-preview.png",
+  "source_triangles": 754180,
+  "rasterized_triangles": 754180,
+  "preview_size": [
+    1024,
+    1536
+  ],
+  "preview_alpha_min_max": [
+    0,
+    255
+  ],
+  "opaque_object_pixels": 669459,
+  "render_ms": 40864.49,
+  "limitations": "Software orthographic preview from GLB geometry; no user photo, UV texture or standard GLB viewer."
+}

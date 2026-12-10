@@ -1,0 +1,31 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const __wbg_browserdepth_free: (a: number, b: number) => void;
+export const browserdepth_adjust_segment: (a: number, b: number, c: number, d: number) => [number, number];
+export const browserdepth_correct: (a: number, b: number, c: number, d: number) => [number, number];
+export const browserdepth_fromHeightF32: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number) => [number, number, number];
+export const browserdepth_fromHeightPng: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number) => [number, number, number];
+export const browserdepth_fromHeightU16: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number) => [number, number, number];
+export const browserdepth_fromHeightU8: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number) => [number, number, number];
+export const browserdepth_height: (a: number) => number;
+export const browserdepth_metadata_json: (a: number) => [number, number];
+export const browserdepth_new: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number, t: number, u: number) => [number, number, number];
+export const browserdepth_normalized_f32: (a: number) => [number, number];
+export const browserdepth_png16: (a: number) => [number, number, number, number];
+export const browserdepth_png8: (a: number) => [number, number, number, number];
+export const browserdepth_preview_color_rgba: (a: number) => [number, number];
+export const browserdepth_preview_u8: (a: number) => [number, number];
+export const browserdepth_scaled_f32: (a: number) => [number, number];
+export const browserdepth_scaled_f32_le_bytes: (a: number) => [number, number];
+export const browserdepth_validity_png: (a: number) => [number, number, number, number];
+export const browserdepth_validity_u8: (a: number) => [number, number];
+export const browserdepth_width: (a: number) => number;
+export const __wbindgen_exn_store: (a: number) => void;
+export const __externref_table_alloc: () => number;
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __externref_table_dealloc: (a: number) => void;
+export const __wbindgen_malloc: (a: number, b: number) => number;
+export const __wbindgen_free: (a: number, b: number, c: number) => void;
+export const __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
+export const __wbindgen_start: () => void;

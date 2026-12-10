@@ -1,0 +1,155 @@
+{
+  "fixture": "saved_v1_synthetic_checkerboard-diagonal",
+  "mesh_faces": 754180,
+  "cross_chart_edge_pairs": 294858,
+  "direct_pairs": 18936,
+  "baseline_mismatches": 29,
+  "candidate_mismatches": 3,
+  "resolved_mismatches": 26,
+  "new_mismatches": 0,
+  "remaining_baseline_examples": [
+    {
+      "faces": [
+        72007,
+        72005
+      ],
+      "edge_vertices": [
+        36458,
+        36481
+      ],
+      "atlas_xy": [
+        [
+          1647,
+          1874
+        ],
+        [
+          484,
+          3222
+        ]
+      ],
+      "before_rgb": [
+        [
+          40,
+          100,
+          215
+        ],
+        [
+          220,
+          100,
+          35
+        ]
+      ],
+      "after_rgb": [
+        [
+          40,
+          100,
+          215
+        ],
+        [
+          220,
+          100,
+          35
+        ]
+      ]
+    },
+    {
+      "faces": [
+        227841,
+        227839
+      ],
+      "edge_vertices": [
+        115535,
+        115547
+      ],
+      "atlas_xy": [
+        [
+          3351,
+          1914
+        ],
+        [
+          3260,
+          3238
+        ]
+      ],
+      "before_rgb": [
+        [
+          220,
+          100,
+          35
+        ],
+        [
+          40,
+          100,
+          215
+        ]
+      ],
+      "after_rgb": [
+        [
+          220,
+          100,
+          35
+        ],
+        [
+          40,
+          100,
+          215
+        ]
+      ]
+    },
+    {
+      "faces": [
+        368155,
+        368153
+      ],
+      "edge_vertices": [
+        185877,
+        185889
+      ],
+      "atlas_xy": [
+        [
+          2931,
+          1954
+        ],
+        [
+          1052,
+          3262
+        ]
+      ],
+      "before_rgb": [
+        [
+          40,
+          100,
+          215
+        ],
+        [
+          220,
+          100,
+          35
+        ]
+      ],
+      "after_rgb": [
+        [
+          40,
+          100,
+          215
+        ],
+        [
+          220,
+          100,
+          35
+        ]
+      ]
+    }
+  ],
+  "new_mismatch_examples": [],
+  "changed_direct_texels": 26,
+  "changed_padding_texels": 66,
+  "changed_unobserved_texels": 0,
+  "provenance_changed_pixels": 0,
+  "alpha_changed_pixels": 0,
+  "changed_pixels_outside_chart_rects": 0,
+  "limitations": [
+    "Checks all two-face cross-chart mesh edges; non-manifold edges need separate classification.",
+    "This is a synthetic checkerboard audit, not actual-photo validation."
+  ]
+}

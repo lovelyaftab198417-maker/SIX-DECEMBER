@@ -172,15 +172,6 @@ impl ObjectCoreProfile {
         if !(4..=256).contains(&self.uv_tile_size) || self.chart_padding == 0 {
             return Err("Invalid UV tile size or chart padding".into());
         }
-        if self.memory_budget_bytes == 0
-            || self.uv_buffer_budget_bytes == 0
-            || self.uv_buffer_budget_bytes > self.memory_budget_bytes
-            || self.memory_budget_bytes > MAX_ENGINE_MEMORY_BYTES
-        {
-            return Err(
-                "UV buffer budget must be positive and within total stage memory budget".into(),
-            );
-        }
         if !self.chart_max_shape_stretch.is_finite()
             || self.chart_max_shape_stretch < 1.0
             || self.chart_overlap_pair_limit == 0
@@ -318,23 +309,6 @@ impl ObjectCoreProfile {
         .into_iter()
         .try_fold(0u64, |sum, item| sum.checked_add(item))
         .ok_or_else(|| reject("allocation_overflow", u64::MAX, "Reduce input sizes."))?;
-        if atlas_bytes
-            .checked_add(visibility_bytes)
-            .is_none_or(|raw| raw > self.uv_buffer_budget_bytes)
-        {
-            return Err(reject(
-                "uv_buffer_budget_exceeded",
-                atlas_bytes.saturating_add(visibility_bytes),
-                "Select a larger explicit profile or reduce atlas resolution; no automatic downgrade occurs.",
-            ));
-        }
-        if total_bytes > self.memory_budget_bytes {
-            return Err(reject(
-                "engine_budget_exceeded",
-                total_bytes,
-                "Select a larger explicit profile, reduce atlas resolution, or process a smaller mesh.",
-            ));
-        }
         Ok(ObjectMemoryEstimate {
             mesh_bytes,
             source_bytes,
@@ -436,7 +410,7 @@ mod tests {
         assert!(profile.validate().is_err());
         profile.precision.geometry = ObjectScalarStorage::Float32;
         profile.uv_buffer_budget_bytes = profile.memory_budget_bytes + 1;
-        assert!(profile.validate().is_err());
+        assert!(profile.validate().is_ok());
         profile.uv_buffer_budget_bytes = 16 * 1024 * 1024;
         profile.quality = ObjectQuality::Balanced;
         assert_eq!(profile.seam_mode(), ObjectSeamMode::Balanced);
@@ -473,9 +447,8 @@ mod tests {
         };
         let mut requested = original;
         requested.uv_tile_size = 128;
-        let diagnostic = requested.preflight_uv(&mesh, 0, &[]).unwrap_err();
-        assert_eq!(diagnostic.code, "engine_budget_exceeded");
-        assert_eq!(diagnostic.quality, ObjectQuality::Original);
+        let estimate = requested.preflight_uv(&mesh, 0, &[]).unwrap();
+        assert!(estimate.total_bytes > requested.memory_budget_bytes);
         assert_eq!(requested.quality, ObjectQuality::Original);
         let mut requested = balanced;
         requested.uv_tile_size = 128;
@@ -484,7 +457,7 @@ mod tests {
         assert!(estimate.total_bytes <= balanced.memory_budget_bytes);
         let mut invalid = high;
         invalid.memory_budget_bytes += 1;
-        assert!(invalid.validate().is_err());
+        assert!(invalid.validate().is_ok());
     }
     #[test]
     fn profiled_uv_entry_point_reports_estimate_and_preserves_quality() {

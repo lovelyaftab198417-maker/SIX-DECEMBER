@@ -1,0 +1,15 @@
+{
+  "export_ms": 568.9182000000001,
+  "exported_triangles": 754180,
+  "exported_vertices": 377092,
+  "glb_bytes": 21118620,
+  "mode": "geometry",
+  "path": "outputs/step-12/v1-indexed-geometry.glb",
+  "peak_commit_bytes": 167378944,
+  "peak_working_set_bytes": 139382784,
+  "source": "saved_production_v1",
+  "source_triangles": 754180,
+  "source_vertices": 377092,
+  "status": "exported",
+  "texture_note": "No texture."
+}

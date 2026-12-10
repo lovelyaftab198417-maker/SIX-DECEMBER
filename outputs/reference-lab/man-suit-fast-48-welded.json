@@ -1,0 +1,51 @@
+{
+  "source_glb": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine old\\outputs\\man-suit-fast\\man-suit-fast-48.glb",
+  "output_glb": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine old\\outputs\\reference-lab\\man-suit-fast-48-welded.glb",
+  "blender_version": "5.2.3 LTS",
+  "merge_tolerance": 2.0276322364807127e-06,
+  "max_world_bound_delta": 0.0,
+  "mesh_objects": [
+    {
+      "name": "Reconstructed Object",
+      "before": {
+        "vertices": 313212,
+        "faces": 104404,
+        "boundary_edges": 313212,
+        "non_manifold_edges": 313212,
+        "uv_layers": 1
+      },
+      "after": {
+        "vertices": 52196,
+        "faces": 104404,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "uv_layers": 1
+      }
+    }
+  ],
+  "glb_roundtrip": {
+    "imported_meshes": [
+      {
+        "name": "Reconstructed Object",
+        "vertices": 54662,
+        "faces": 104404,
+        "boundary_edges": 4784,
+        "non_manifold_edges": 4784,
+        "uv_layers": 1
+      }
+    ],
+    "imported_image_count": 1,
+    "face_count_preserved": true,
+    "max_world_bound_delta": 0.0,
+    "topology_after_rewelding_uv_corner_splits": [
+      {
+        "name": "Reconstructed Object",
+        "vertices": 52196,
+        "faces": 104404,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0
+      }
+    ]
+  },
+  "limits": "Coincident vertices were welded and face normals recalculated. Triangle counts, UV layer counts and bounds were gated. This does not infer missing geometry or guarantee watertightness."
+}

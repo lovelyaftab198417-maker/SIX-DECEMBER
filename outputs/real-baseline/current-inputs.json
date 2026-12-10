@@ -1,0 +1,13 @@
+{
+  "objects": [
+    {
+      "views": [
+        {
+          "image": "C:\\Users\\aftab\\OneDrive\\Desktop\\Confident Man in Green Suit-1.png",
+          "camera": "front"
+        }
+      ],
+      "class": "green-suit-person"
+    }
+  ]
+}

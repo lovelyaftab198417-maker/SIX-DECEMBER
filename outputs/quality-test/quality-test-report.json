@@ -1,0 +1,18 @@
+{
+  "fixture": "quality mode test",
+  "results": [
+    {
+      "case": "quality-48",
+      "mode": "quality",
+      "resolution": [
+        48,
+        48,
+        48
+      ],
+      "status": 200,
+      "faces": 50040,
+      "glb_bytes": 5691072,
+      "asset": "outputs\\quality-test\\quality-quality-48.glb"
+    }
+  ]
+}

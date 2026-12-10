@@ -1,0 +1,58 @@
+{
+  "status": "Mesh validation PASS.",
+  "result": {
+    "status": "Mesh validation PASS.",
+    "summary": "292482 vertices · 584972 triangles · 1994.3 ms WASM call · 95404384 B estimated peak geometry memory · 79560704 B browser WASM linear memory",
+    "canvasPixels": 136678
+  },
+  "elapsed_wall_ms": 5542,
+  "browser_main_js_heap": {
+    "JSHeapUsedSize": 4889396,
+    "JSHeapTotalSize": 11010048
+  },
+  "browser_wasm_linear_bytes": 79560704,
+  "chrome_root_pid": 23104,
+  "chrome_process_working_set_before_geometry": {
+    "process_count": 1,
+    "working_set_sum_bytes": 128471040
+  },
+  "chrome_process_working_set_at_mesh": {
+    "process_count": 1,
+    "working_set_sum_bytes": 130543616
+  },
+  "chrome_process_working_set_at_preview": {
+    "process_count": 1,
+    "working_set_sum_bytes": 126898176
+  },
+  "captures": {
+    "solid": {
+      "mode": "solid",
+      "pixels": 136678,
+      "path": "outputs/step-07/confident-man-green-suit-solid.png"
+    },
+    "wireframe": {
+      "mode": "wireframe",
+      "pixels": 56850,
+      "path": "outputs/step-07/confident-man-green-suit-wireframe.png"
+    },
+    "overlay": {
+      "mode": "overlay",
+      "pixels": 49122,
+      "path": "outputs/step-07/confident-man-green-suit-overlay.png"
+    },
+    "adaptive": {
+      "mode": "adaptive",
+      "pixels": 75918,
+      "path": "outputs/step-07/confident-man-green-suit-adaptive.png"
+    },
+    "region": {
+      "mode": "region",
+      "pixels": 65710,
+      "path": "outputs/step-07/confident-man-green-suit-region.png"
+    }
+  },
+  "limitations": [
+    "Main JS heap excludes worker heap, GPU buffers, and Chrome process overhead.",
+    "WASM linear memory is measured inside the geometry worker. Chrome process working sets are discrete snapshots, not a continuous peak trace."
+  ]
+}

@@ -60,7 +60,7 @@ export class ObjectMaskWorkbench {
     const file = (event.target as HTMLInputElement).files?.[0]; if (!file) return;
     try {
       const bitmap = await createImageBitmap(file);
-      if (bitmap.width * bitmap.height > 16_777_216) throw Error('Image exceeds 16 million pixels.');
+      if (bitmap.width * bitmap.height > 8_000_000) throw Error('Image exceeds 8 million pixels.');
       const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
       const context = canvas.getContext('2d', {willReadFrequently:true}); if (!context) throw Error('Canvas unavailable.');
       context.drawImage(bitmap,0,0); bitmap.close(); this.original = context.getImageData(0,0,canvas.width,canvas.height);

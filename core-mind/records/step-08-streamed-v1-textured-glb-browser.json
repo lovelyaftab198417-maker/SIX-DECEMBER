@@ -1,0 +1,58 @@
+{
+  "record_id": "step-08-streamed-v1-textured-glb-browser",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "verification",
+  "observed": [
+    "The saved production V1 mesh (754180 faces, 377092 vertices) was exported through the streaming GLB writer with the synthetic checkerboard perspective texture and loaded in headless Chrome via three.js GLTFLoader.",
+    "Browser inspection reported one mesh with 754180 faces, one material with baseColorTexture map present, flipY=false, metalness=0, doubleSided, zero GL errors, and a lit center pixel [24,63,139,255].",
+    "Front, right and back orthographic software renders were captured; the front render shows the object covering roughly a quarter of sampled pixels with over 1200 distinct sampled colors, confirming textured rather than flat output.",
+    "The earlier in-memory indexed export rejection (397659668-byte preflight vs 268435456-byte budget) is specific to export_object_glb_indexed; the streaming writer already produced a valid 81797788-byte GLB on 2026-11-26 and is the accepted path for full V1 UV export."
+  ],
+  "inferred": [],
+  "limitations": [
+    "The baked texture is a synthetic 256x256 checkerboard, not the original Step 01 photograph; real-photo texture coverage remains unverified.",
+    "Known seam discontinuities (one original and three shifted/diagonal checkerboard mismatches) remain unresolved in the atlas.",
+    "This validates GLB structure and textured rendering in three.js only; official glTF conformance and other standard viewers remain unchecked.",
+    "UV WASM bindings and the Angular atlas preview are still not implemented. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "scripts/validate_step12_streamed_glb_browser.mjs",
+      "role": "test",
+      "sha256": "18114314dbc44bd2f82fdb039605a6ecad3204feac3b55557bc3fecb26f57425"
+    },
+    {
+      "path": "outputs/step-12/v1-streamed-synthetic-texture.glb",
+      "role": "output",
+      "sha256": "b465e967914a54d61e202d6a9108628c781d5cec82056520f350ca2de52866a7"
+    },
+    {
+      "path": "outputs/step-12/v1-streamed-synthetic-texture-browser-front.png",
+      "role": "output",
+      "sha256": "c53edcecf9935e3610a702574e32076bc693ba9a8043ff34ea338bb2f2e07b9c"
+    },
+    {
+      "path": "outputs/step-12/v1-streamed-synthetic-texture-browser-right.png",
+      "role": "output",
+      "sha256": "1db3f38168e3c52f4dcf5ae2fe4507a76d31b27fa33082e50dd5eeeb5b572562"
+    },
+    {
+      "path": "outputs/step-12/v1-streamed-synthetic-texture-browser-back.png",
+      "role": "output",
+      "sha256": "3f2bc57e957cf44451a3109c2ea8c95cf1cb6002a580def7cb762cc41f7f7319"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "node scripts/validate_step08_glb_browser.mjs",
+      "result": "pass: accepted mesh candidate GLB rendered in headless Chrome, 584972 faces, textured material, zero GL errors"
+    },
+    {
+      "command": "node scripts/validate_step12_streamed_glb_browser.mjs",
+      "result": "pass: streamed V1 textured GLB loaded in headless Chrome, 754180 faces, baseColorTexture present, lit textured render, zero GL errors"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-10"
+}

@@ -1,0 +1,71 @@
+{
+  "quality": "high_quality",
+  "status": "3D model ready; Mesh validation PASS.",
+  "result": {
+    "status": "3D model ready; Mesh validation PASS.",
+    "summary": "685760 vertices · 1371528 triangles · 5843.0 ms WASM call · 252218432 B estimated peak geometry memory · 234029056 B browser WASM linear memory",
+    "canvasPixels": 160790
+  },
+  "model": {
+    "path": "outputs/step-07/green-suit-768-highres-high_quality-model.ply",
+    "bytes": 34288373,
+    "vertices": 685760,
+    "faces": 1371528
+  },
+  "elapsed_wall_ms": 12815,
+  "browser_main_js_heap": {
+    "JSHeapUsedSize": 7239668,
+    "JSHeapTotalSize": 14942208
+  },
+  "browser_wasm_linear_bytes": 234029056,
+  "chrome_root_pid": 8108,
+  "chrome_process_working_set_before_geometry": {
+    "process_count": 1,
+    "working_set_sum_bytes": 138670080
+  },
+  "chrome_process_working_set_at_mesh": {
+    "process_count": 1,
+    "working_set_sum_bytes": 200863744
+  },
+  "chrome_process_working_set_at_preview": {
+    "process_count": 1,
+    "working_set_sum_bytes": 169713664
+  },
+  "captures": {
+    "solid": {
+      "mode": "solid",
+      "pixels": 160790,
+      "path": "outputs/step-07/green-suit-768-highres-high_quality-solid.png"
+    },
+    "wireframe": {
+      "mode": "wireframe",
+      "pixels": 18730,
+      "path": "outputs/step-07/green-suit-768-highres-high_quality-wireframe.png"
+    },
+    "overlay": {
+      "mode": "overlay",
+      "pixels": 18390,
+      "path": "outputs/step-07/green-suit-768-highres-high_quality-overlay.png"
+    },
+    "adaptive": {
+      "mode": "adaptive",
+      "pixels": 59134,
+      "path": "outputs/step-07/green-suit-768-highres-high_quality-adaptive.png"
+    },
+    "right": {
+      "path": "outputs/step-07/green-suit-768-highres-high_quality-right.png"
+    },
+    "back": {
+      "path": "outputs/step-07/green-suit-768-highres-high_quality-back.png"
+    },
+    "region": {
+      "mode": "region",
+      "pixels": 44198,
+      "path": "outputs/step-07/green-suit-768-highres-high_quality-region.png"
+    }
+  },
+  "limitations": [
+    "Main JS heap excludes worker heap, GPU buffers, and Chrome process overhead.",
+    "WASM linear memory is measured inside the geometry worker. Chrome process working sets are discrete snapshots, not a continuous peak trace."
+  ]
+}

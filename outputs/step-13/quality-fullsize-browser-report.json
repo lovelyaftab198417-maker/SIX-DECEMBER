@@ -1,0 +1,6 @@
+{
+  "asset": "synthetic fullsize Quality GLB",
+  "status": "GLB loaded. Geometry provenance read from GLB.",
+  "stats": "2,818,152 vertices · 939,384 triangles · 2 meshes · 2 materials · textures: 3880×3876 · 97.01 MiB GLB · 308.5 ms load · 0 observed faces · 939384 inferred faces",
+  "js_heap_used_bytes": 9435144
+}

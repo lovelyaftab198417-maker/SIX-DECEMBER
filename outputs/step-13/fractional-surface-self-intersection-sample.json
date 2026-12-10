@@ -1,0 +1,16 @@
+{
+  "status": "bounded_sample_only",
+  "total_faces": 754180,
+  "sampled_faces": 4096,
+  "sampled_unordered_pairs": 8386560,
+  "aabb_candidate_pairs": 32,
+  "nonadjacent_narrowphase_pairs": 8,
+  "strict_non_coplanar_hits": [],
+  "hit_count": 0,
+  "processing_ms": 391.36799999687355,
+  "limitations": [
+    "4096 evenly spaced faces only; unsampled pairs are unknown.",
+    "Strict interior segment-triangle crossings only; coplanar overlap, tangential contact and containment are not classified.",
+    "Zero hits would not prove global self-intersection freedom."
+  ]
+}

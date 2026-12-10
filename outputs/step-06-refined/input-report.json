@@ -1,0 +1,13 @@
+{
+  "source": "outputs\\step-06\\object-volume-front.png",
+  "width": 256,
+  "height": 384,
+  "valid_foreground_pixels": 29906,
+  "depth_method": "precise_euclidean_distance_transform_of_front_silhouette",
+  "depth_units": "relative_thickness_proxy",
+  "physical_depth_measured": false,
+  "input_provenance": "Step 06 front projection; 3D back and sides remain inferred",
+  "limitations": [
+    "The earlier Step 06 sample originated from a 96x96 image resized to 256x384; this refinement keeps its existing 256x384 silhouette for comparable geometry, not original-camera proportions."
+  ]
+}

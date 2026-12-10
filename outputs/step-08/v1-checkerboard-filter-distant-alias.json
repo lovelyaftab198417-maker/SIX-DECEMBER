@@ -1,0 +1,73 @@
+{
+  "fixture": "saved_v1_checkerboard_atlas",
+  "results": [
+    {
+      "mode": "A",
+      "distance": 10,
+      "high_resolution": [
+        768,
+        768
+      ],
+      "low_resolution": [
+        384,
+        384
+      ],
+      "high_rendered_faces": 6070,
+      "self_reference_rgb_mse": 1677.9071044921875,
+      "self_reference_rgb_delta_over_8_pixels": 1190,
+      "high_render_elapsed_ms": 4839.236099999653,
+      "memory": {
+        "working_set": 138289152,
+        "peak_working_set": 218628096,
+        "peak_commit": 444780544
+      }
+    },
+    {
+      "mode": "B",
+      "distance": 10,
+      "high_resolution": [
+        768,
+        768
+      ],
+      "low_resolution": [
+        384,
+        384
+      ],
+      "high_rendered_faces": 6798,
+      "self_reference_rgb_mse": 815.23876953125,
+      "self_reference_rgb_delta_over_8_pixels": 1539,
+      "high_render_elapsed_ms": 3746.4897999998357,
+      "memory": {
+        "working_set": 139706368,
+        "peak_working_set": 233865216,
+        "peak_commit": 465477632
+      }
+    },
+    {
+      "mode": "C",
+      "distance": 10,
+      "high_resolution": [
+        768,
+        768
+      ],
+      "low_resolution": [
+        384,
+        384
+      ],
+      "high_rendered_faces": 6628,
+      "self_reference_rgb_mse": 954.4337768554688,
+      "self_reference_rgb_delta_over_8_pixels": 607,
+      "high_render_elapsed_ms": 18575.237000000016,
+      "memory": {
+        "working_set": 139563008,
+        "peak_working_set": 234561536,
+        "peak_commit": 467275776
+      }
+    }
+  ],
+  "interpretation": "2x spatial self-consistency diagnostic, not ground-truth aliasing accuracy",
+  "limitations": [
+    "Includes raster coverage and transparency differences",
+    "Python renderer memory is not Rust engine memory"
+  ]
+}

@@ -19,7 +19,8 @@ def main():
     parser.add_argument("--height", type=int, default=960)
     parser.add_argument("--source", type=Path)
     parser.add_argument("--direct-uv", action="store_true", help="Texture uses direct photo UVs, without per-face atlas tiles")
-    parser.add_argument("--uv-origin", choices=("top", "bottom"), default="bottom")
+    parser.add_argument("--uv-origin", choices=("top", "bottom"), default="top",
+                        help="glTF uses top; bottom reproduces the historical atlas diagnostic")
     parser.add_argument("--source-y-half", type=float, default=1.5)
     parser.add_argument("--view", choices=("front", "side", "back"), default="front")
     args = parser.parse_args()
@@ -86,6 +87,13 @@ def main():
         drawn = 0
         for part_id, primitive in enumerate(primitives):
             xyz = positions[part_id]
+            material = doc["materials"][primitive["material"]]
+            pbr = material.get("pbrMetallicRoughness", {})
+            textured = "baseColorTexture" in pbr
+            factor = pbr.get("baseColorFactor", [1, 1, 1, 1])
+            base = np.array(factor[2::-1])  # OpenCV output is BGR.
+            srgb = np.where(base <= 0.0031308, 12.92 * base, 1.055 * base ** (1 / 2.4) - 0.055)
+            solid_color = np.rint(np.append(srgb, factor[3]) * 255).astype(np.uint8)
             xy = np.column_stack(
                 (
                     horizontal_sign * (xyz[:, horizontal_axis] - center[horizontal_axis]) * scale + args.width / 2,
@@ -93,6 +101,9 @@ def main():
                 )
             )
             uv = accessor(primitive["attributes"]["TEXCOORD_0"], 2)
+            if args.uv_origin == "bottom":
+                uv = uv.copy()
+                uv[:, 1] = 1 - uv[:, 1]
             indices = accessor(primitive["indices"], 1).reshape(-1, 3)
             for ids in indices:
                 tri = xy[ids]
@@ -119,7 +130,7 @@ def main():
                 visible = inside & (z > region)
                 if not visible.any():
                     continue
-                if part_id == 0:
+                if textured:
                     texture_uv = (
                         w0[..., None] * uv[ids[0]]
                         + w1[..., None] * uv[ids[1]]
@@ -133,7 +144,7 @@ def main():
                         atlas.shape[1] - 1,
                     )
                     ty = np.clip(
-                        np.floor((texture_uv[..., 1] if args.uv_origin == "top" else 1 - texture_uv[..., 1]) * atlas.shape[0]).astype(np.int32),
+                        np.floor(texture_uv[..., 1] * atlas.shape[0]).astype(np.int32),
                         0,
                         atlas.shape[0] - 1,
                     )
@@ -162,7 +173,7 @@ def main():
                                 for a, b in zip(comparison["empty_texel_local_histogram"], counts)
                             ]
                             origin_x = int(np.floor(uv[ids[0], 0] * atlas.shape[1])) - 1
-                            origin_y = int(np.floor((1 - uv[ids[0], 1]) * atlas.shape[0])) - 1
+                            origin_y = int(np.floor(uv[ids[0], 1] * atlas.shape[0])) - 1
                             comparison["empty_in_other_chart"] += int(
                                 (
                                     (tx[empty] // tile_size != origin_x // tile_size)
@@ -179,7 +190,7 @@ def main():
                     continue
                 patch = output[top : bottom + 1, left : right + 1]
                 if colors is None:
-                    patch[visible] = (175, 175, 175, 255)
+                    patch[visible] = solid_color
                 else:
                     patch[visible] = colors[visible]
                     if source is not None:

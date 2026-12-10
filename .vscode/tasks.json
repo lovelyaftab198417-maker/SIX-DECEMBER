@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "cargo build -p object-engine-service",
+      "type": "shell",
+      "command": "cargo",
+      "args": ["build", "-p", "object-engine-service"],
+      "group": "build",
+      "problemMatcher": ["$rustc"],
+      "presentation": {
+        "reveal": "silent"
+      }
+    }
+  ]
+}

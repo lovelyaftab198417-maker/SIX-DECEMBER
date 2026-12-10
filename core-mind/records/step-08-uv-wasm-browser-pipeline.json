@@ -1,0 +1,76 @@
+{
+  "record_id": "step-08-uv-wasm-browser-pipeline",
+  "step_id": "08",
+  "module": "object_uv",
+  "kind": "implementation",
+  "observed": [
+    "A new object-uv-wasm crate exposes the production-quality UV stage to the browser through the same direct C ABI used by the other WASM crates: uv_alloc/uv_dealloc, uv_run, uv_output_len/ptr/copy.",
+    "uv_run accepts little-endian vec3 vertex and ivec3 face buffers, an optional one-byte-per-face evidence buffer, concatenated RGBA texture bytes with a JSON view manifest (id, width, height, projection, offset, length), and an ObjectUvConfig JSON.",
+    "Outputs are numbered buffers: 0 report JSON, 1 per-face-corner UVs as f32 pairs, 2 atlas PNG bytes, 3 islands JSON, 4 error text. The Rust side recomputes normals and validates the mesh before generation.",
+    "The crate builds cleanly for wasm32-unknown-unknown and the 366587-byte artifact is served at /object-uv-wasm/object_uv_wasm.wasm.",
+    "scripts/validate-uv-wasm.mjs passed in Node: a tetrahedron mesh plus one 4x4 synthetic view produced a valid report (1 projected, 3 unobserved faces), 4*3*2 UV pairs, a PNG-signature atlas and 4 islands; the error path returns nonzero with a message.",
+    "A new Angular ObjectUvWorkbench (object-uv-workbench.ts + object-uv.worker.ts) is registered in the app shell. It accepts Step 07 position/face .bin exports, a PNG texture image decoded through createImageBitmap, and a projection JSON file, then shows the UV report, island count, atlas preview and PNG download.",
+    "npm run build passed and emits the object-uv-worker chunk; the dev server serves the new WASM asset with HTTP 200.",
+    "The workbench was extended to multi-view input: a dynamic list of view entries each with id, PNG image and projection JSON; decoded RGBA chunks are concatenated with per-view offsets in the WASM manifest.",
+    "A textured 3D preview was added: the component lazy-loads three.js, expands the mesh per face-corner with flat normals and the returned UVs, applies the atlas PNG as a CanvasTexture (flipY=false, SRGB), and renders front/right/back/top ortho-style views on a canvas."
+  ],
+  "inferred": [],
+  "limitations": [
+    "Evidence defaults to all-inferred when no evidence buffer is supplied; the UI does not yet expose per-face observed/inferred input.",
+    "The textured preview uses flat per-face normals and fixed camera distances; it is a diagnostic view, not a production renderer.",
+    "End-to-end browser run with the full 754180-face V1 mesh has not been exercised; atlas memory on large meshes may approach the configured budget.",
+    "Seam discontinuity and real-photo texture limitations from earlier Step 08 records are unchanged. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "uv-wasm/src/lib.rs",
+      "role": "source",
+      "sha256": "fd717ac595faaa03207e9e8f72a3e46d3223ab7fa8aa32a58bae698a4fe68076"
+    },
+    {
+      "path": "uv-wasm/Cargo.toml",
+      "role": "source",
+      "sha256": "bc981a82ae1e4de07940db00f44e5edac1bc63d9c614a3461bd6d543c5f8f6c9"
+    },
+    {
+      "path": "scripts/validate-uv-wasm.mjs",
+      "role": "test",
+      "sha256": "5f6dec0d8294159fd57ac8532770b4230a3a3dbb1cf6f98481f0484f58d85727"
+    },
+    {
+      "path": "web/src/app/object-uv.worker.ts",
+      "role": "source",
+      "sha256": "8a12e445b53ea6caba0080b225dd4676890f1a809a4eb7c60535709cd9ca9985"
+    },
+    {
+      "path": "web/src/app/object-uv-workbench.ts",
+      "role": "source",
+      "sha256": "b752e615b4dddf1e39108974b8726e3c9ac0bffd686d1b8b3302a3959c07c9a3"
+    },
+    {
+      "path": "web/public/object-uv-wasm/object_uv_wasm.wasm",
+      "role": "output",
+      "sha256": "ef8ea708451746f015bf02843e200afc679a7f885a6a8e527e030d62866a9f88"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "cargo build --manifest-path uv-wasm/Cargo.toml --target wasm32-unknown-unknown --release --offline",
+      "result": "pass"
+    },
+    {
+      "command": "node scripts/validate-uv-wasm.mjs",
+      "result": "pass: report, UV pairs, atlas PNG and islands; error path verified"
+    },
+    {
+      "command": "npm --prefix web run build",
+      "result": "pass: object-uv-worker chunk emitted; only the pre-existing app.scss budget warning remains"
+    },
+    {
+      "command": "curl http://127.0.0.1:4200/object-uv-wasm/object_uv_wasm.wasm",
+      "result": "pass: HTTP 200, 366587 bytes"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-10"
+}

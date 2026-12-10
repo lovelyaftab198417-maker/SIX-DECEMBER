@@ -91,7 +91,11 @@ impl ObjectView {
 }
 
 pub(crate) fn object_scale_metadata(request: &ObjectRequest) -> serde_json::Value {
-    if let Some(view) = request.views.iter().find(|view| view.reference_measurement.is_some()) {
+    if let Some(view) = request
+        .views
+        .iter()
+        .find(|view| view.reference_measurement.is_some())
+    {
         let reference = view.reference_measurement.as_ref().unwrap();
         serde_json::json!({
             "coordinateUnit": "model_unit",
@@ -115,7 +119,10 @@ pub(crate) fn object_scale_metadata(request: &ObjectRequest) -> serde_json::Valu
 }
 
 pub(crate) fn object_export_scale(request: &ObjectRequest) -> Option<f32> {
-    request.views.iter().find_map(ObjectView::reference_metres_per_unit)
+    request
+        .views
+        .iter()
+        .find_map(ObjectView::reference_metres_per_unit)
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -199,21 +206,18 @@ pub struct ReprojectionError {
 
 impl ObjectRequest {
     pub fn validate(&self) -> Result<(), String> {
-        self.validate_common(1024)?;
+        self.validate_common(768)?;
         for axis in 0..3 {
             if !(8..=128).contains(&self.resolution[axis]) {
                 return Err("Object resolution must be between 8 and 128 cells per axis".into());
             }
-        }
-        if self.resolution.iter().product::<usize>() > 350_000 {
-            return Err("Object grid exceeds the local memory budget".into());
         }
         Ok(())
     }
 
     /// Quality Mode uses the Step 06 volume limits; Fast Mode keeps its original grid cap.
     pub fn validate_quality(&self) -> Result<(), String> {
-        self.validate_common(2048)?;
+        self.validate_common(768)?;
         let n = self
             .resolution
             .iter()
@@ -224,7 +228,7 @@ impl ObjectRequest {
                 product.checked_mul(*axis)
             })
             .ok_or("Quality volume dimensions overflow or exceed 512 cells per axis")?;
-        if n > 16_777_216 {
+        if n > 8_388_608 {
             return Err("Quality volume exceeds the checked voxel limit".into());
         }
         Ok(())
@@ -264,19 +268,33 @@ impl ObjectRequest {
                     || reference.uncertainty_metres.is_some_and(|value| {
                         !value.is_finite() || value < 0.0 || value >= reference.length_metres
                     })
-                    || !reference.start_px.iter().chain(reference.end_px.iter()).all(|v| v.is_finite())
-                    || reference.start_px[0] < 0.0 || reference.end_px[0] < 0.0
-                    || reference.start_px[1] < 0.0 || reference.end_px[1] < 0.0
+                    || !reference
+                        .start_px
+                        .iter()
+                        .chain(reference.end_px.iter())
+                        .all(|v| v.is_finite())
+                    || reference.start_px[0] < 0.0
+                    || reference.end_px[0] < 0.0
+                    || reference.start_px[1] < 0.0
+                    || reference.end_px[1] < 0.0
                     || reference.start_px[0] >= view.width as f32
                     || reference.end_px[0] >= view.width as f32
                     || reference.start_px[1] >= view.height as f32
                     || reference.end_px[1] >= view.height as f32
-                    || !view.reference_metres_per_unit().is_some_and(|v| v.is_finite() && v > 0.0)
+                    || !view
+                        .reference_metres_per_unit()
+                        .is_some_and(|v| v.is_finite() && v > 0.0)
                 {
-                    return Err(format!("Object view {} has an invalid reference measurement", view.id));
+                    return Err(format!(
+                        "Object view {} has an invalid reference measurement",
+                        view.id
+                    ));
                 }
             } else if view.scale_method == ScaleMethod::KnownReferenceLength {
-                return Err(format!("Object view {} needs a reference measurement", view.id));
+                return Err(format!(
+                    "Object view {} needs a reference measurement",
+                    view.id
+                ));
             }
             if view.id.is_empty()
                 || view.id.len() > 48
@@ -330,7 +348,13 @@ impl ObjectRequest {
                 }
             }
         }
-        if self.views.iter().filter(|view| view.reference_measurement.is_some()).count() > 1 {
+        if self
+            .views
+            .iter()
+            .filter(|view| view.reference_measurement.is_some())
+            .count()
+            > 1
+        {
             return Err("Provide one reference measurement per request".into());
         }
         Ok(())
@@ -346,7 +370,10 @@ mod tests {
         let data = b"hello world";
         let hash = compute_sha256(data);
         // Known SHA-256 of "hello world"
-        assert_eq!(hash, "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9");
+        assert_eq!(
+            hash,
+            "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9"
+        );
         assert_eq!(hash.len(), 64);
     }
 
@@ -364,7 +391,10 @@ mod tests {
         let data = b"";
         let hash = compute_sha256(data);
         // Known SHA-256 of empty string
-        assert_eq!(hash, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+        assert_eq!(
+            hash,
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        );
         assert_eq!(hash.len(), 64);
     }
 
@@ -377,7 +407,10 @@ mod tests {
     #[test]
     fn test_scale_method_equality() {
         assert_eq!(ScaleMethod::Unknown, ScaleMethod::Unknown);
-        assert_eq!(ScaleMethod::KnownReferenceLength, ScaleMethod::KnownReferenceLength);
+        assert_eq!(
+            ScaleMethod::KnownReferenceLength,
+            ScaleMethod::KnownReferenceLength
+        );
         assert_ne!(ScaleMethod::Unknown, ScaleMethod::CalibratedCamera);
     }
 
@@ -395,9 +428,15 @@ mod tests {
         assert_eq!(serde_json::to_string(&unknown).unwrap(), "\"unknown\"");
 
         let known_ref = ScaleMethod::KnownReferenceLength;
-        assert_eq!(serde_json::to_string(&known_ref).unwrap(), "\"known_reference_length\"");
+        assert_eq!(
+            serde_json::to_string(&known_ref).unwrap(),
+            "\"known_reference_length\""
+        );
 
         let model = ScaleMethod::ModelPrediction;
-        assert_eq!(serde_json::to_string(&model).unwrap(), "\"model_prediction\"");
+        assert_eq!(
+            serde_json::to_string(&model).unwrap(),
+            "\"model_prediction\""
+        );
     }
 }

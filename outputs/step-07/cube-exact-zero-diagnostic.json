@@ -1,0 +1,2550 @@
+{
+  "failures": [],
+  "fixtures": 508,
+  "policy": "scalar > 0 is inside; +0 and -0 are boundary/outside",
+  "singular": [
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 1,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 1,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 2,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 2,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 3,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 3,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 4,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 4,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 5,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 5,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 6,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 6,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 7,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 7,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 8,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 8,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 9,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 9,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 10,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 10,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 11,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 11,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 12,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 12,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 13,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 13,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 14,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 14,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 15,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 15,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 16,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 16,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 17,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 17,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 18,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 18,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 19,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 19,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 20,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 20,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 21,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 21,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 22,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 22,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 23,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 23,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 24,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 24,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 25,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 25,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 26,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 26,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 27,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 27,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 28,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 28,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 29,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 29,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 30,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 30,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 31,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 31,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 32,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 32,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 33,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 33,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 34,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 34,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 35,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 35,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 36,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 36,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 37,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 37,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 38,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 38,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 39,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 39,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 40,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 40,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 41,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 41,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 42,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 42,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 43,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 43,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 44,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 44,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 45,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 45,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 46,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 46,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 47,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 47,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 48,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 48,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 49,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 49,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 50,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 50,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 51,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 51,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 52,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 52,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 53,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 53,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 54,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 54,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 55,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 55,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 56,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 56,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 57,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 57,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 58,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 58,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 59,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 59,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 60,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 60,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 61,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 61,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 62,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 62,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 63,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 63,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 64,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 64,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 65,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 65,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 66,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 66,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 67,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 67,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 68,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 68,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 69,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 69,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 70,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 70,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 71,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 71,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 72,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 72,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 73,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 73,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 74,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 74,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 75,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 75,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 76,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 76,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 77,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 77,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 78,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 78,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 79,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 79,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 80,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 80,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 81,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 81,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 82,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 82,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 83,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 83,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 84,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 84,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 85,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 85,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 86,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 86,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 87,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 87,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 88,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 88,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 89,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 89,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 90,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 90,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 91,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 91,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 92,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 92,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 93,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 93,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 94,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 94,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 95,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 95,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 96,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 96,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 97,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 97,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 98,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 98,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 99,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 99,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 100,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 100,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 101,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 101,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 102,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 102,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 103,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 103,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 104,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 104,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 105,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 105,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 106,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 106,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 107,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 107,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 108,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 108,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 109,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 109,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 110,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 110,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 111,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 111,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 112,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 112,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 113,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 113,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 114,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 114,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 115,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 115,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 116,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 116,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 117,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 117,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 118,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 118,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 119,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 119,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 120,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 120,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 121,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 121,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 122,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 122,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 123,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 123,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 124,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 124,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 125,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 125,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 126,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 126,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 127,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 127,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 128,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 128,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 129,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 129,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 130,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 130,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 131,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 131,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 132,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 132,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 133,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 133,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 134,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 134,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 135,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 135,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 136,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 136,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 137,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 137,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 138,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 138,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 139,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 139,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 140,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 140,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 141,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 141,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 142,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 142,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 143,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 143,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 144,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 144,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 145,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 145,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 146,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 146,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 147,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 147,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 148,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 148,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 149,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 149,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 150,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 150,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 151,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 151,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 152,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 152,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 153,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 153,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 154,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 154,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 155,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 155,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 156,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 156,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 157,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 157,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 158,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 158,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 159,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 159,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 160,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 160,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 161,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 161,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 162,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 162,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 163,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 163,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 164,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 164,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 165,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 165,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 166,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 166,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 167,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 167,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 168,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 168,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 169,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 169,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 170,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 170,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 171,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 171,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 172,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 172,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 173,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 173,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 174,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 174,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 175,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 175,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 176,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 176,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 177,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 177,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 178,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 178,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 179,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 179,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 180,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 180,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 181,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 181,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 182,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 182,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 183,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 183,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 184,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 184,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 185,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 185,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 186,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 186,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 187,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 187,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 188,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 188,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 189,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 189,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 190,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 190,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 191,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 191,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 192,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 192,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 193,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 193,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 194,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 194,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 195,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 195,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 196,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 196,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 197,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 197,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 198,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 198,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 199,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 199,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 200,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 200,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 201,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 201,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 202,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 202,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 203,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 203,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 204,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 204,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 205,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 205,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 206,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 206,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 207,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 207,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 208,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 208,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 209,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 209,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 210,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 210,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 211,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 211,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 212,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 212,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 213,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 213,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 214,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 214,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 215,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 215,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 216,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 216,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 217,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 217,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 218,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 218,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 219,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 219,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 220,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 220,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 221,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 221,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 222,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 222,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 223,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 223,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 224,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 224,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 225,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 225,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 226,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 226,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 227,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 227,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 228,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 228,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 229,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 229,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 230,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 230,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 231,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 231,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 232,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 232,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 233,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 233,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 234,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 234,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 235,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 235,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 236,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 236,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 237,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 237,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 238,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 238,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 239,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 239,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 240,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 240,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 241,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 241,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 242,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 242,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 243,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 243,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 244,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 244,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 245,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 245,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 246,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 246,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 247,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 247,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 248,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 248,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 249,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 249,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 250,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 250,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 251,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 251,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 252,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 252,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 253,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 253,
+      "style": 5
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 254,
+      "style": 4
+    },
+    {
+      "diagnostic": "SingularZeroLevel: no strictly positive scalar samples",
+      "pattern": 254,
+      "style": 5
+    }
+  ],
+  "singular_count": 508,
+  "unexplained_invalid_count": 0,
+  "valid_mesh_count": 0
+}

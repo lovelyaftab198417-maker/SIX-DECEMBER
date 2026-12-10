@@ -1,0 +1,58 @@
+{
+  "sphere": {
+    "grid_yxz": [
+      384,
+      256,
+      96
+    ],
+    "occupied_voxels": 1357120,
+    "frontmost_z_roughness": {
+      "x": {
+        "adjacent_pairs": 32358,
+        "flat_pair_fraction": 0.6983744359972804,
+        "nonzero_step_median_world": 0.02083333333333326,
+        "mean_abs_slope": 0.8847683210746441
+      },
+      "y": {
+        "adjacent_pairs": 32442,
+        "flat_pair_fraction": 0.784970100487023,
+        "nonzero_step_median_world": 0.02083333333333326,
+        "mean_abs_slope": 0.9079588188151162
+      },
+      "horizontal_runs": {
+        "max_equal_row_median_run": 44,
+        "p95_run": 8.0,
+        "distinct_frontmost_z_layers": 31
+      }
+    },
+    "reference": "analytic object sampled at voxel centers; no reconstruction or surface extraction"
+  },
+  "cylinder": {
+    "grid_yxz": [
+      384,
+      256,
+      96
+    ],
+    "occupied_voxels": 720000,
+    "frontmost_z_roughness": {
+      "x": {
+        "adjacent_pairs": 26208,
+        "flat_pair_fraction": 0.7142857142857143,
+        "nonzero_step_median_world": 0.02083333333333326,
+        "mean_abs_slope": 0.8205128205128208
+      },
+      "y": {
+        "adjacent_pairs": 26404,
+        "flat_pair_fraction": 1.0,
+        "nonzero_step_median_world": 0,
+        "mean_abs_slope": 0.0
+      },
+      "horizontal_runs": {
+        "max_equal_row_median_run": 288,
+        "p95_run": 288.0,
+        "distinct_frontmost_z_layers": 14
+      }
+    },
+    "reference": "analytic object sampled at voxel centers; no reconstruction or surface extraction"
+  }
+}

@@ -6,6 +6,10 @@ pub trait ScalarField {
     fn index(&self, x: usize, y: usize, z: usize) -> usize;
     fn position(&self, x: usize, y: usize, z: usize) -> [f32; 3];
     fn value(&self, index: usize) -> f32;
+    /// Adjust the interpolated zero crossing when the field has finer source observations.
+    fn refine_edge(&self, _a: [f32; 3], _b: [f32; 3], _a_inside: bool, fraction: f32) -> f32 {
+        fraction
+    }
     fn valid_storage(&self) -> bool {
         true
     }
@@ -140,6 +144,7 @@ fn edge_vertex(
     } else {
         (va / denominator).clamp(0.0, 1.0)
     };
+    let fraction = field.refine_edge(positions[a], positions[b], va >= 0.0, fraction);
     let position = std::array::from_fn(|axis| {
         positions[a][axis] + fraction * (positions[b][axis] - positions[a][axis])
     });

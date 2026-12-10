@@ -1,0 +1,18 @@
+{
+  "fixture": "enhanced mode test",
+  "results": [
+    {
+      "case": "enhanced-48",
+      "mode": "enhanced",
+      "resolution": [
+        48,
+        48,
+        48
+      ],
+      "status": 200,
+      "faces": 104404,
+      "glb_bytes": 10368564,
+      "asset": "outputs\\enhanced-test\\enhanced-enhanced-48.glb"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "atlas_png_bytes": 344699,
+  "end_to_end_uv_integrity_png_ms": 2142.4147,
+  "limitations": [
+    "Synthetic checkerboard texture, not the original Step 01 photograph.",
+    "One island per face is a baseline, not optimized production unwrapping."
+  ],
+  "mesh_faces": 754180,
+  "mesh_validation": {
+    "boundary_edges": 0,
+    "connected_components": 1,
+    "consistent_winding": true,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "finite_positions_normals": true,
+    "indices_in_bounds": true,
+    "nonmanifold_edges": 0,
+    "nonmanifold_vertices": 0,
+    "outward_orientation": true,
+    "signed_volume": 0.6383818601742587,
+    "valid": true,
+    "watertight": true
+  },
+  "mesh_vertices": 377092,
+  "native_peak_process_commit_bytes": 153346048,
+  "native_peak_process_rss_bytes": 142860288,
+  "profile_preflight_estimate": {
+    "atlas_bytes": 48274688,
+    "mesh_bytes": 18854548,
+    "png_staging_bytes": 48758458,
+    "safety_margin_bytes": 16777216,
+    "source_bytes": 262144,
+    "total_bytes": 194310030,
+    "uv_metadata_bytes": 60334400,
+    "visibility_bytes": 1048576
+  },
+  "source": "production_v1_synthetic_texture_profiled",
+  "uv_integrity": {
+    "degenerate_uv_faces": 0,
+    "duplicate_tiles": 0,
+    "face_count": 754180,
+    "inconsistent_winding_faces": 0,
+    "island_count": 754180,
+    "out_of_bounds_uv_corners": 0
+  },
+  "uv_processing_ms": 1723.81,
+  "uv_report": {
+    "atlas_bytes": 48274688,
+    "atlas_size": [
+      3476,
+      3472
+    ],
+    "degenerate_uv_faces": 0,
+    "face_count": 754180,
+    "geometry_fingerprint": 16728698957853633988,
+    "limitations": [
+      "One triangle per island is a bounded-overlap baseline, not optimized seams or distortion.",
+      "Unobserved atlas texels remain transparent; no color is invented.",
+      "Perspective baking currently accepts one camera view; image correspondence and subpixel coverage require independent validation."
+    ],
+    "maximum_area_distortion": 0.03258204460144043,
+    "maximum_shape_stretch_ratio": 11.919204711914062,
+    "occluded_texels": 507933,
+    "overlap_cells": 0,
+    "projected_faces": 223948,
+    "seam_edges": 1131270,
+    "unobserved_faces": 530232,
+    "visibility_buffer_bytes": 1048576,
+    "visible_texels": 729363
+  }
+}

@@ -1,5 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ObjectVolumeState } from './object-volume-state';
+import { RAM_LIMITS, imageFitScale, resolveRamProfile, type RamLimits, type RamProfile } from './ram-profile';
 
 type ViewName = 'front' | 'back' | 'right' | 'left';
 type Mask = { status(): string; foreground(): number; binary_png(): Uint8Array; free(): void };
@@ -16,9 +18,11 @@ type VolumeOutput = { metadata: string; bits: Uint8Array };
 
 @Component({
   selector: 'app-step-two-sequential',
+  imports: [FormsModule],
   template: `<section class="panel">
     <p>STEP 02 · COLOUR AND TEXTURE</p><h2>Analyse views in order</h2>
-    <p>Images fit within 768 pixels. Colour count and texture contrast are estimates based on visible image pixels.</p>
+    <p>Images fit within the selected RAM profile budget. Colour count and texture contrast are estimates based on visible image pixels.</p>
+    <label>RAM profile <select [(ngModel)]="ramProfile"><option value="auto">Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option></select></label>
     @for (view of views; track view) {
       <label>{{view}} <input type="file" accept="image/png,.png" (change)="choose(view, $event)" [disabled]="busy()" /></label>
     }
@@ -88,7 +92,9 @@ export class StepTwoSequential {
   protected readonly volume = signal<VolumeReport | null>(null);
   protected readonly volumeBitsUrl = signal('');
   protected readonly volumeMetaUrl = signal('');
+  protected ramProfile: RamProfile = 'auto';
   private readonly volumeState = inject(ObjectVolumeState);
+  private limits(): RamLimits { return RAM_LIMITS[resolveRamProfile(this.ramProfile)]; }
   private readonly files: Partial<Record<ViewName, File>> = {};
   private readonly masks: Partial<Record<ViewName, File>> = {};
   private readonly personAi: Partial<Record<ViewName, boolean>> = {};
@@ -131,7 +137,7 @@ export class StepTwoSequential {
         await new Promise<void>(resolve => setTimeout(resolve, 0));
         const bitmap = await createImageBitmap(file);
         try {
-          const scale = Math.min(1, 768 / Math.max(bitmap.width, bitmap.height));
+          const scale = imageFitScale(bitmap.width, bitmap.height, this.limits());
           const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(bitmap.width * scale)); canvas.height = Math.max(1, Math.round(bitmap.height * scale));
           const ctx = canvas.getContext('2d', { willReadFrequently: true }); if (!ctx) throw new Error('Canvas unavailable.');
           ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
@@ -296,7 +302,7 @@ export class StepTwoSequential {
             };
             worker.onerror = event => { worker.terminate(); reject(new Error(event.message)); };
             worker.postMessage({ type: 'run', rgba, sourceWidth: canvas.width, sourceHeight: canvas.height, width: canvas.width, height: canvas.height,
-              scale: 0.5, gamma: 0.8, normalization: 0, fixedMaximum: 100, smoothing: false, segmentMode: 'basic', mode: 'mathematical', boundaryJson, maxBytes: 160_000_000, noiseArea: 1 }, [rgba.buffer]);
+              scale: 0.5, gamma: 0.8, normalization: 0, fixedMaximum: 100, smoothing: this.limits().memoryGiB >= 8, segmentMode: this.limits().memoryGiB >= 16 ? 'advanced' : 'basic', mode: 'mathematical', boundaryJson, maxBytes: this.limits().depthMaxBytes, noiseArea: 1 }, [rgba.buffer]);
           });
           const pngUrl = URL.createObjectURL(new Blob([Uint8Array.from(result.png)], { type: 'image/png' }));
           const f32Url = URL.createObjectURL(new Blob([Uint8Array.from(result.f32)], { type: 'application/octet-stream' }));
@@ -336,7 +342,7 @@ export class StepTwoSequential {
             camera: { ...axes[view], projection: 'orthographic', scale_or_focal: [2,2], principal: [0,0] } });
         } finally { bitmap.close(); }
       }
-      const config = { dimensions: [512,512,96], bounds_min: [-1,-1,-1], bounds_max: [1,1,1], max_bytes: 128 * 1024 * 1024, chunk_voxels: 65536, thickness: 0.92, front_adjust: 0, back_adjust: 0 };
+      const config = { dimensions: [...this.limits().volume], bounds_min: [-1,-1,-1], bounds_max: [1,1,1], max_bytes: this.limits().volumeBudgetMiB * 1048576, chunk_voxels: 65536, thickness: 0.92, front_adjust: 0, back_adjust: 0 };
       this.status.set('Building four-view volume…');
       const output = await new Promise<VolumeOutput>((resolve, reject) => {
         const worker = new Worker(new URL('./object-volume.worker', import.meta.url), { type: 'module' });

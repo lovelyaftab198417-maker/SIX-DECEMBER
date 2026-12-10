@@ -1,0 +1,15 @@
+{
+  "export_ms": 527.642,
+  "exported_triangles": 754180,
+  "exported_vertices": 2262540,
+  "glb_bytes": 81507968,
+  "mode": "texture_stream",
+  "path": "outputs/step-12/v1-streamed-texture.glb",
+  "peak_commit_bytes": 159141888,
+  "peak_working_set_bytes": 148631552,
+  "source": "saved_production_v1",
+  "source_triangles": 754180,
+  "source_vertices": 377092,
+  "status": "exported",
+  "texture_note": "Transparent per-face baseline atlas; no original photo."
+}

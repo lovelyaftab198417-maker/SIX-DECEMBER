@@ -1,0 +1,28 @@
+{
+  "asset": "outputs\\object-smoke.glb",
+  "glb_version": 2,
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9729,
+      "wrapS": 33071,
+      "wrapT": 33071
+    }
+  ],
+  "explicit_linear_no_mip": true,
+  "embedded_images": [
+    {
+      "width": 96,
+      "height": 96
+    },
+    {
+      "width": 96,
+      "height": 96
+    }
+  ],
+  "adaptive_4096x3306_atlas_embedded": false,
+  "limitations": [
+    "Static GLB JSON/PNG inspection only; no standard viewer was run.",
+    "This smoke asset does not validate adaptive atlas UVs or chart-aware filtering."
+  ]
+}

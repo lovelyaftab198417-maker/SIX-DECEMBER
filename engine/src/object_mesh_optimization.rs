@@ -35,7 +35,7 @@ pub fn optimize_object_buffers(
     uv: Option<&ObjectUvResult>,
     materials: Option<&[u32]>,
     rig: Option<&ObjectRig>,
-    budget_bytes: u64,
+    _budget_bytes: u64,
     mut observer: Option<&mut dyn OptimizationObserver>,
 ) -> Result<OptimizedObjectBuffers, String> {
     mesh.validate()?;
@@ -57,22 +57,6 @@ pub fn optimize_object_buffers(
         .len()
         .checked_mul(3)
         .ok_or("Index count overflow")?;
-    // Conservative lifetime bound for key map, index buffer and expanded output.
-    let maximum_unique = if uv.is_none() {
-        mesh.vertices.len().saturating_mul(2).min(corners)
-    } else {
-        corners
-    };
-    let estimate = (maximum_unique as u64)
-        .checked_mul(if rig.is_some() { 128 } else { 96 })
-        .and_then(|n| n.checked_add(corners as u64 * 4))
-        .and_then(|n| n.checked_add(mesh.faces.len() as u64 * 8))
-        .ok_or("Optimization memory estimate overflow")?;
-    if estimate > budget_bytes {
-        return Err(format!(
-            "Optimization preflight requires {estimate} bytes; budget {budget_bytes} bytes"
-        ));
-    }
     let mut result = OptimizedObjectBuffers {
         positions: Vec::new(),
         normals: Vec::new(),

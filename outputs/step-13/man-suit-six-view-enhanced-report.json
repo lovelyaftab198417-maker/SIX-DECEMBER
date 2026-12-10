@@ -1,0 +1,267 @@
+{
+  "mode": "enhanced",
+  "source_folder": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\rear-test",
+  "source_dimensions": [
+    640,
+    640
+  ],
+  "volume_resolution": [
+    256,
+    256,
+    96
+  ],
+  "view_ids": [
+    "positive_z",
+    "negative_z",
+    "positive_x",
+    "negative_x",
+    "positive_y",
+    "negative_y"
+  ],
+  "glb": "outputs\\step-13\\man-suit-six-view-enhanced.glb",
+  "glb_bytes": 78312888,
+  "faces": "655732",
+  "vertices": "327870",
+  "projected_faces": "423201",
+  "visible_texels": "6192977",
+  "occluded_texels": "3643003",
+  "visibility_missing_depth_texels": null,
+  "visibility_behind_surface_texels": null,
+  "visibility_outside_image_texels": null,
+  "stage_metrics": [
+    {
+      "live_owned_bytes_estimate": 10649600,
+      "ms": 33.8866,
+      "private_commit_bytes": 17211392,
+      "process_peak_working_set_bytes": 28475392,
+      "stage": "mask",
+      "working_set_bytes": 27787264
+    },
+    {
+      "live_owned_bytes_estimate": 12288000,
+      "ms": 72.2808,
+      "private_commit_bytes": 18866176,
+      "process_peak_working_set_bytes": 29757440,
+      "stage": "segmentation",
+      "working_set_bytes": 29757440
+    },
+    {
+      "live_owned_bytes_estimate": 12333648,
+      "ms": 777.4124,
+      "private_commit_bytes": 19034112,
+      "process_peak_working_set_bytes": 31105024,
+      "stage": "boundary",
+      "working_set_bytes": 30265344
+    },
+    {
+      "live_owned_bytes_estimate": 14381648,
+      "ms": 237.7356,
+      "private_commit_bytes": 21602304,
+      "process_peak_working_set_bytes": 36503552,
+      "stage": "relative_depth",
+      "working_set_bytes": 32620544
+    },
+    {
+      "live_owned_bytes_estimate": 11059200,
+      "ms": 29.8358,
+      "private_commit_bytes": 19292160,
+      "process_peak_working_set_bytes": 36503552,
+      "stage": "mask",
+      "working_set_bytes": 29704192
+    },
+    {
+      "live_owned_bytes_estimate": 12697600,
+      "ms": 62.640600000000006,
+      "private_commit_bytes": 20938752,
+      "process_peak_working_set_bytes": 36503552,
+      "stage": "segmentation",
+      "working_set_bytes": 31346688
+    },
+    {
+      "live_owned_bytes_estimate": 12780288,
+      "ms": 9523.8028,
+      "private_commit_bytes": 19947520,
+      "process_peak_working_set_bytes": 36503552,
+      "stage": "boundary",
+      "working_set_bytes": 31027200
+    },
+    {
+      "live_owned_bytes_estimate": 14828288,
+      "ms": 287.81469999999996,
+      "private_commit_bytes": 22040576,
+      "process_peak_working_set_bytes": 36859904,
+      "stage": "relative_depth",
+      "working_set_bytes": 33124352
+    },
+    {
+      "live_owned_bytes_estimate": 11468800,
+      "ms": 85.5077,
+      "private_commit_bytes": 19849216,
+      "process_peak_working_set_bytes": 36859904,
+      "stage": "mask",
+      "working_set_bytes": 30138368
+    },
+    {
+      "live_owned_bytes_estimate": 13107200,
+      "ms": 276.6245,
+      "private_commit_bytes": 21491712,
+      "process_peak_working_set_bytes": 36859904,
+      "stage": "segmentation",
+      "working_set_bytes": 31780864
+    },
+    {
+      "live_owned_bytes_estimate": 13140400,
+      "ms": 434.8546,
+      "private_commit_bytes": 21114880,
+      "process_peak_working_set_bytes": 36859904,
+      "stage": "boundary",
+      "working_set_bytes": 31801344
+    },
+    {
+      "live_owned_bytes_estimate": 15188400,
+      "ms": 289.6607,
+      "private_commit_bytes": 22368256,
+      "process_peak_working_set_bytes": 36859904,
+      "stage": "relative_depth",
+      "working_set_bytes": 33468416
+    },
+    {
+      "live_owned_bytes_estimate": 11878400,
+      "ms": 69.0839,
+      "private_commit_bytes": 19480576,
+      "process_peak_working_set_bytes": 36859904,
+      "stage": "mask",
+      "working_set_bytes": 30576640
+    },
+    {
+      "live_owned_bytes_estimate": 13516800,
+      "ms": 244.51069999999999,
+      "private_commit_bytes": 21123072,
+      "process_peak_working_set_bytes": 36859904,
+      "stage": "segmentation",
+      "working_set_bytes": 32219136
+    },
+    {
+      "live_owned_bytes_estimate": 13549968,
+      "ms": 315.0782,
+      "private_commit_bytes": 21123072,
+      "process_peak_working_set_bytes": 36859904,
+      "stage": "boundary",
+      "working_set_bytes": 32219136
+    },
+    {
+      "live_owned_bytes_estimate": 15597968,
+      "ms": 243.4694,
+      "private_commit_bytes": 22749184,
+      "process_peak_working_set_bytes": 37036032,
+      "stage": "relative_depth",
+      "working_set_bytes": 33869824
+    },
+    {
+      "live_owned_bytes_estimate": 12288000,
+      "ms": 42.8718,
+      "private_commit_bytes": 19894272,
+      "process_peak_working_set_bytes": 37036032,
+      "stage": "mask",
+      "working_set_bytes": 30990336
+    },
+    {
+      "live_owned_bytes_estimate": 13926400,
+      "ms": 124.0305,
+      "private_commit_bytes": 21671936,
+      "process_peak_working_set_bytes": 37036032,
+      "stage": "segmentation",
+      "working_set_bytes": 32632832
+    },
+    {
+      "live_owned_bytes_estimate": 13950960,
+      "ms": 193.9438,
+      "private_commit_bytes": 21110784,
+      "process_peak_working_set_bytes": 37036032,
+      "stage": "boundary",
+      "working_set_bytes": 32235520
+    },
+    {
+      "live_owned_bytes_estimate": 15998960,
+      "ms": 233.5793,
+      "private_commit_bytes": 23334912,
+      "process_peak_working_set_bytes": 38256640,
+      "stage": "relative_depth",
+      "working_set_bytes": 34451456
+    },
+    {
+      "live_owned_bytes_estimate": 12697600,
+      "ms": 42.7601,
+      "private_commit_bytes": 20373504,
+      "process_peak_working_set_bytes": 38256640,
+      "stage": "mask",
+      "working_set_bytes": 31420416
+    },
+    {
+      "live_owned_bytes_estimate": 14336000,
+      "ms": 122.9483,
+      "private_commit_bytes": 22016000,
+      "process_peak_working_set_bytes": 38256640,
+      "stage": "segmentation",
+      "working_set_bytes": 33062912
+    },
+    {
+      "live_owned_bytes_estimate": 14360512,
+      "ms": 193.643,
+      "private_commit_bytes": 21508096,
+      "process_peak_working_set_bytes": 38256640,
+      "stage": "boundary",
+      "working_set_bytes": 32632832
+    },
+    {
+      "live_owned_bytes_estimate": 16408512,
+      "ms": 232.78009999999998,
+      "private_commit_bytes": 23801856,
+      "process_peak_working_set_bytes": 38715392,
+      "stage": "relative_depth",
+      "working_set_bytes": 34918400
+    },
+    {
+      "live_owned_bytes_estimate": 19365888,
+      "ms": 2087.0721,
+      "private_commit_bytes": 26554368,
+      "process_peak_working_set_bytes": 38715392,
+      "stage": "volume",
+      "working_set_bytes": 37728256
+    },
+    {
+      "live_owned_bytes_estimate": 26223796,
+      "ms": 13758.520700000001,
+      "private_commit_bytes": 38719488,
+      "process_peak_working_set_bytes": 138018816,
+      "stage": "geometry_v1",
+      "working_set_bytes": 45371392
+    },
+    {
+      "live_owned_bytes_estimate": 136439764,
+      "ms": 24946.213,
+      "private_commit_bytes": 201019392,
+      "process_peak_working_set_bytes": 233496576,
+      "stage": "uv_texture",
+      "working_set_bytes": 194154496
+    },
+    {
+      "live_owned_bytes_estimate": 136439764,
+      "ms": 1114.1223,
+      "private_commit_bytes": 200556544,
+      "process_peak_working_set_bytes": 233496576,
+      "stage": "lossless_streaming_corner_mapping",
+      "working_set_bytes": 194514944
+    },
+    {
+      "live_owned_bytes_estimate": 136439764,
+      "ms": 23029.903000000002,
+      "private_commit_bytes": 202186752,
+      "process_peak_working_set_bytes": 233496576,
+      "stage": "glb_export",
+      "working_set_bytes": 208154624
+    }
+  ],
+  "process_peak_working_set_bytes": 233496576,
+  "within_512_mib_recorded_peak": true
+}

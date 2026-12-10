@@ -1,0 +1,86 @@
+{
+  "identical_triangle_indices": true,
+  "vertices": 377092,
+  "triangles": 754180,
+  "vertex_displacement_world": {
+    "mean": 0.004742252866886271,
+    "p95": 0.010137877621770229,
+    "maximum": 0.011306899264005944,
+    "changed_count": 375347
+  },
+  "same_vertex_normal_change_deg": {
+    "mean": 25.992551798566527,
+    "p95": 71.1687003390821,
+    "maximum": 120.50320334806311
+  },
+  "views": {
+    "front": {
+      "B_depth_flat": {
+        "baseline_visible": 669459,
+        "candidate_visible": 669275,
+        "same_camera_silhouette_iou": 0.9991249290684825,
+        "baseline_vertical_luma_mean": 4.1475,
+        "candidate_vertical_luma_mean": 1.7582
+      },
+      "C_depth_smooth": {
+        "baseline_visible": 669459,
+        "candidate_visible": 669275,
+        "same_camera_silhouette_iou": 0.9991249290684825,
+        "baseline_vertical_luma_mean": 5.9426,
+        "candidate_vertical_luma_mean": 1.4148
+      }
+    },
+    "side": {
+      "B_depth_flat": {
+        "baseline_visible": 495889,
+        "candidate_visible": 492303,
+        "same_camera_silhouette_iou": 0.9859882391244056,
+        "baseline_vertical_luma_mean": 4.3309,
+        "candidate_vertical_luma_mean": 2.7149
+      },
+      "C_depth_smooth": {
+        "baseline_visible": 495889,
+        "candidate_visible": 492303,
+        "same_camera_silhouette_iou": 0.9859882391244056,
+        "baseline_vertical_luma_mean": 6.2047,
+        "candidate_vertical_luma_mean": 2.5562
+      }
+    },
+    "three-quarter": {
+      "B_depth_flat": {
+        "baseline_visible": 830336,
+        "candidate_visible": 826692,
+        "same_camera_silhouette_iou": 0.9911248042854722,
+        "baseline_vertical_luma_mean": 4.4002,
+        "candidate_vertical_luma_mean": 1.882
+      },
+      "C_depth_smooth": {
+        "baseline_visible": 830336,
+        "candidate_visible": 826692,
+        "same_camera_silhouette_iou": 0.9911248042854722,
+        "baseline_vertical_luma_mean": 4.8677,
+        "candidate_vertical_luma_mean": 1.6104
+      }
+    }
+  },
+  "adjacent_face_normal_jump": {
+    "shared_edge_pairs": 1131270,
+    "baseline": {
+      "mean_deg": 17.931106567382812,
+      "p95_deg": 90.0,
+      "over_45_deg": 226971
+    },
+    "candidate": {
+      "mean_deg": 4.464243412017822,
+      "p95_deg": 29.70347023010254,
+      "over_45_deg": 21806
+    }
+  },
+  "signed_volume_axis_hybrids": {
+    "baseline": 0.6383818601743102,
+    "candidate_z_only": 0.6424073477385146,
+    "candidate_xy_only": 0.6424069141590019,
+    "candidate_full": 0.6443370771617734,
+    "interpretation": "Same-index hybrid mesh diagnostic; isolates coordinate displacement effects, not chamfer/clamp algorithm causes."
+  }
+}

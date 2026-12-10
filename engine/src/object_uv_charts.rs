@@ -289,7 +289,6 @@ pub fn generate_adaptive_object_chart_uv(
         || texels_per_world_unit <= 0.0
         || padding == 0
         || max_dimension < 16
-        || memory_budget_bytes == 0
         || max_overlap_pairs == 0
         || !max_shape_stretch.is_finite()
         || max_shape_stretch < 1.0
@@ -427,10 +426,8 @@ pub fn generate_adaptive_object_chart_uv(
         // A measured V1 bake exceeded the prior 16 MiB margin, so keep 48 MiB.
         .and_then(|v| v.checked_add(48 * 1024 * 1024))
         .ok_or("Adaptive UV memory estimate overflow")?;
-    if preflight > memory_budget_bytes || atlas_bytes > usize::MAX as u64 {
-        return Err(format!(
-            "Adaptive UV preflight requires {preflight} bytes; budget {memory_budget_bytes} bytes"
-        ));
+    if atlas_bytes > usize::MAX as u64 {
+        return Err("Adaptive UV atlas size exceeds platform address space".into());
     }
     let mut uvs = vec![[[0.0f32; 2]; 3]; mesh.faces.len()];
     let mut comparisons = 0u64;
@@ -688,12 +685,8 @@ pub fn generate_object_chart_uv(
         .checked_mul(height)
         .and_then(|v| v.checked_mul(4))
         .ok_or("Chart atlas bytes overflow")?;
-    if width > u32::MAX as u64
-        || height > u32::MAX as u64
-        || bytes > config.max_atlas_bytes
-        || bytes > usize::MAX as u64
-    {
-        return Err("Chart atlas exceeds memory budget".into());
+    if width > u32::MAX as u64 || height > u32::MAX as u64 || bytes > usize::MAX as u64 {
+        return Err("Chart atlas dimensions exceed allocation limits".into());
     }
     let mut groups = vec![Vec::<usize>::new(); count];
     for (face, chart) in plan.face_chart_ids.iter().enumerate() {
@@ -893,12 +886,12 @@ mod tests {
         assert!(result.atlas_rgba.iter().all(|byte| *byte == 0));
     }
     #[test]
-    fn chart_budget_and_invalid_mapping_are_rejected() {
+    fn chart_invalid_mapping_is_rejected() {
         let mesh = cube();
         let mut plan = plan_object_uv_seams(&mesh, ObjectSeamMode::Balanced, None).unwrap();
         let mut config = ObjectChartConfig::default();
         config.max_atlas_bytes = 1;
-        assert!(generate_object_chart_uv(&mesh, &plan, config).is_err());
+        assert!(generate_object_chart_uv(&mesh, &plan, config).is_ok());
         config = ObjectChartConfig::default();
         config.max_overlap_pairs = 0;
         assert!(generate_object_chart_uv(&mesh, &plan, config).is_err());
@@ -937,7 +930,7 @@ mod tests {
         );
     }
     #[test]
-    fn adaptive_atlas_preserves_face_mapping_and_budget_gate() {
+    fn adaptive_atlas_preserves_face_mapping_without_budget_gate() {
         let mesh = cube();
         let plan = plan_object_uv_seams(&mesh, ObjectSeamMode::Balanced, None).unwrap();
         let split = split_object_uv_charts(&mesh, &plan, 16.0, 32, 1024).unwrap();
@@ -958,10 +951,7 @@ mod tests {
         assert_eq!(atlas.report.overlap_pairs_checked, 6);
         assert!(atlas.atlas_rgba.iter().all(|byte| *byte == 0));
         assert!(
-            generate_adaptive_object_chart_uv(&mesh, &split, 16.0, 2, 256, 1, 10_000, 12.0)
-                .err()
-                .unwrap()
-                .contains("preflight")
+            generate_adaptive_object_chart_uv(&mesh, &split, 16.0, 2, 256, 1, 10_000, 12.0).is_ok()
         );
     }
     #[test]

@@ -1,0 +1,24 @@
+{
+  "axis_order": "YXZ",
+  "bitpacked_bytes": 1179648,
+  "dimensions": [
+    256,
+    384,
+    96
+  ],
+  "field_ms": 9.756499999999999,
+  "inferred_geometry": true,
+  "limitations": [
+    "Implicit scalar values are continuous but not an exact signed distance field.",
+    "Only front silhouette evidence is observed; physical back and sides are not measured."
+  ],
+  "method": "single_view_continuous_implicit_proxy",
+  "observed_views": [
+    "front"
+  ],
+  "occupancy_ms": 201.35000000000002,
+  "occupied": 760952,
+  "relative_depth_units": "proxy",
+  "scalar_storage_bytes": 1179648,
+  "total": 9437184
+}

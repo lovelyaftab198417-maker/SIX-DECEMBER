@@ -753,6 +753,47 @@ pub fn generate_object_uv_quality_cancellable(
 ) -> Result<ObjectUvResult, String> {
     generate_object_uv_impl(mesh, views, config, Some(cancel), true)
 }
+// A partially sampled per-face chart must not become a translucent, speckled
+// surface. Complete each projected tile from samples on that same face;
+// wholly unobserved faces continue to use the solid inferred material.
+fn finish_quality_chart(
+    atlas: &mut [u8], width: u32, origin: [u32; 2], tile: u32,
+    ownership: &[Option<usize>], selected_view: usize,
+) -> bool {
+    let mut samples: Vec<(u32, u32, [u8; 4])> = Vec::new();
+    for y in 1..tile {
+        for x in 1..tile {
+            if x + y > tile {
+                continue;
+            }
+            let offset = (((origin[1] + y) * width + origin[0] + x) * 4) as usize;
+            if ownership[(y * tile + x) as usize] == Some(selected_view) && atlas[offset + 3] > 0 {
+                samples.push((x, y, atlas[offset..offset + 4].try_into().unwrap()));
+            }
+        }
+    }
+    if samples.is_empty() {
+        return false;
+    }
+    // Extend edge colors into the one-pixel gutter so linear filtering cannot
+    // mix in the transparent atlas background at a triangle boundary.
+    for y in 0..tile {
+        for x in 0..tile {
+            let offset = (((origin[1] + y) * width + origin[0] + x) * 4) as usize;
+            if ownership[(y * tile + x) as usize] != Some(selected_view) {
+                let (_, _, color) = samples
+                    .iter()
+                    .min_by_key(|(sx, sy, _)| {
+                        (*sx as i32 - x as i32).pow(2) + (*sy as i32 - y as i32).pow(2)
+                    })
+                    .unwrap();
+                atlas[offset..offset + 4].copy_from_slice(color);
+            }
+            atlas[offset + 3] = 255;
+        }
+    }
+    true
+}
 fn generate_object_uv_with_cancel(
     mesh: &ObjectMesh,
     views: &[ObjectTextureView<'_>],
@@ -760,26 +801,6 @@ fn generate_object_uv_with_cancel(
     cancel: Option<&AtomicBool>,
 ) -> Result<ObjectUvResult, String> {
     generate_object_uv_impl(mesh, views, config, cancel, false)
-}
-fn pad_quality_face_tile(atlas: &mut [u8], origin: [u32; 2], width: u32, tile_size: u32) {
-                for y in 0..tile_size {
-                    for x in 0..tile_size {
-                        if x >= 1 && y >= 1 && x + y <= tile_size {
-                            continue;
-                        }
-                        let mut sx = x.clamp(1, tile_size - 1);
-                        let mut sy = y.clamp(1, tile_size - 1);
-                        if sx + sy > tile_size {
-                            sx = (((x as f32 - y as f32 + tile_size as f32) * 0.5)
-                                .round() as u32).clamp(1, tile_size - 1);
-                            sy = tile_size - sx;
-                        }
-                        let source = (((origin[1] + sy) * width + origin[0] + sx) * 4) as usize;
-                        let target = (((origin[1] + y) * width + origin[0] + x) * 4) as usize;
-                        let color: [u8; 4] = atlas[source..source + 4].try_into().unwrap();
-                        atlas[target..target + 4].copy_from_slice(&color);
-                    }
-                }
 }
 fn generate_object_uv_impl(
     mesh: &ObjectMesh,
@@ -847,13 +868,9 @@ fn generate_object_uv_impl(
         .checked_mul(height)
         .and_then(|v| v.checked_mul(4))
         .ok_or("UV atlas allocation overflow")?;
-    if width > u32::MAX as u64
-        || height > u32::MAX as u64
-        || bytes > config.max_atlas_bytes
-        || bytes > usize::MAX as u64
-    {
+    if width > u32::MAX as u64 || height > u32::MAX as u64 || bytes > usize::MAX as u64 {
         return Err(format!(
-            "UV atlas needs {bytes} bytes; memory budget exceeded"
+            "UV atlas needs {bytes} bytes; allocation size overflow"
         ));
     }
     let (width, height) = (width as u32, height as u32);
@@ -863,12 +880,10 @@ fn generate_object_uv_impl(
             sum.checked_add(view.width as u64 * view.height as u64 * 16)
         })
         .ok_or("Visibility buffer size overflow")?;
-    if bytes
-        .checked_add(visibility_bytes)
-        .ok_or("UV memory estimate overflow")?
-        > config.max_atlas_bytes
-    {
-        return Err("Atlas and visibility buffers exceed UV memory budget".into());
+    if bytes.checked_add(visibility_bytes).ok_or("UV memory estimate overflow")?
+        > config.max_atlas_bytes {
+        return Err(format!("Atlas and visibility buffers need {} bytes; UV memory budget is {} bytes",
+            bytes + visibility_bytes, config.max_atlas_bytes));
     }
     let depth_buffers: Vec<_> = views
         .iter()
@@ -938,6 +953,10 @@ fn generate_object_uv_impl(
         max_stretch = max_stretch.max(shape_stretch_ratio);
         let mut baked = false;
         let mut source_view_id = None;
+        let mut ownership = if aligned_texels {
+            vec![None; (config.tile_size * config.tile_size) as usize]
+        } else { Vec::new() };
+        let mut view_samples = vec![0usize; views.len()];
         if !candidates.is_empty() {
             for local_y in 1..if aligned_texels {
                 config.tile_size
@@ -963,7 +982,8 @@ fn generate_object_uv_impl(
                     let mut selected = None;
                     for &(index, _) in &candidates {
                         let view = &views[index];
-                        let Some(color) = sample(view, projection_uv(point, view.projection)) else {
+                        let Some(color) = sample(view, projection_uv(point, view.projection))
+                        else {
                             continue;
                         };
                         let visible = if aligned_texels {
@@ -981,6 +1001,10 @@ fn generate_object_uv_impl(
                         let y = origin[1] + local_y;
                         let offset = ((y * width + x) * 4) as usize;
                         atlas[offset..offset + 4].copy_from_slice(&color);
+                        if aligned_texels {
+                            ownership[(local_y * config.tile_size + local_x) as usize] = Some(index);
+                            view_samples[index] += 1;
+                        }
                         baked = true;
                         visible_texels += 1;
                         source_view_id = Some(views[index].id.to_owned());
@@ -1017,14 +1041,19 @@ fn generate_object_uv_impl(
                 }
             }
         }
+        if baked && aligned_texels {
+            let selected = view_samples.iter().enumerate().max_by_key(|(i, count)| (*count, std::cmp::Reverse(*i)))
+                .filter(|(_, count)| **count > 0).map(|(i, _)| i);
+            if let Some(index) = selected {
+                baked = finish_quality_chart(&mut atlas, width, origin, config.tile_size, &ownership, index);
+                source_view_id = baked.then(|| views[index].id.to_owned());
+            } else {
+                baked = false;
+                source_view_id = None;
+            }
+        }
         if baked {
             projected += 1;
-            // Linear filtering near a triangle edge also reads pixels just outside
-            // that triangle. Pad only the exterior of this face's own tile; never
-            // fill missing observations inside the UV triangle or cross charts.
-            // The baseline and quality layouts share the same one-tile-per-face
-            // contract, so both need this edge protection.
-            pad_quality_face_tile(&mut atlas, origin, width, config.tile_size);
         }
         islands.push(ObjectUvIsland {
             face_id: face_id as u32,
@@ -1224,22 +1253,6 @@ pub fn reconcile_adaptive_chart_edges(
     let atlas_bytes = pixels.checked_mul(4).ok_or("Seam RGBA size overflow")?;
     if atlas.atlas_rgba.len() != atlas_bytes || atlas.texture_provenance.len() != pixels {
         return Err("Invalid seam atlas buffers".into());
-    }
-    let visibility_bytes = (view.width as u64)
-        .checked_mul(view.height as u64)
-        .and_then(|n| n.checked_mul(16))
-        .ok_or("Seam depth size overflow")?;
-    let requested = atlas
-        .report
-        .preflight_bytes
-        .checked_add(visibility_bytes)
-        .and_then(|n| n.checked_add(source_len as u64))
-        .ok_or("Seam memory estimate overflow")?;
-    if requested > atlas.report.memory_budget_bytes {
-        return Err(format!(
-            "Seam preflight requires {requested} bytes; budget {} bytes",
-            atlas.report.memory_budget_bytes
-        ));
     }
     let depth = perspective_depth(mesh, view, cancel)?;
     let mut report = ObjectAdaptiveSeamReport {
@@ -1593,12 +1606,6 @@ pub fn bake_adaptive_chart_perspective(
         .checked_add(visibility_bytes)
         .and_then(|v| v.checked_add(source_bytes as u64))
         .ok_or("Adaptive bake memory estimate overflow")?;
-    if requested > atlas.report.memory_budget_bytes {
-        return Err(format!(
-            "Adaptive bake preflight requires {requested} bytes; budget {} bytes",
-            atlas.report.memory_budget_bytes
-        ));
-    }
     let depth = perspective_depth(mesh, view, cancel)?;
     let mut baked_rgba = vec![0u8; bytes];
     let mut provenance = vec![0u8; bytes / 4];
@@ -1780,21 +1787,6 @@ fn generate_object_uv_perspective_with_cancel(
         return Err("Invalid perspective source RGBA buffer".into());
     }
     let visibility_bytes = view.width as u64 * view.height as u64 * 16;
-    let columns = (mesh.faces.len() as f64).sqrt().ceil() as u64;
-    let rows = (mesh.faces.len() as u64).div_ceil(columns.max(1));
-    let atlas_bytes = columns
-        .checked_mul(rows)
-        .and_then(|cells| cells.checked_mul(config.tile_size as u64))
-        .and_then(|pixels| pixels.checked_mul(config.tile_size as u64))
-        .and_then(|pixels| pixels.checked_mul(4))
-        .ok_or("Perspective atlas size overflow")?;
-    if atlas_bytes
-        .checked_add(visibility_bytes)
-        .ok_or("Perspective memory estimate overflow")?
-        > config.max_atlas_bytes
-    {
-        return Err("Atlas and perspective visibility buffer exceed UV memory budget".into());
-    }
     let mut result = generate_object_uv_with_cancel(mesh, &[], config, cancel)?;
     let depth = perspective_depth(mesh, view, cancel)?;
     let atlas_width = result.report.atlas_size[0] as usize;
@@ -1885,6 +1877,45 @@ fn generate_object_uv_perspective_with_cancel(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn quality_chart_only_fills_well_observed_face_and_its_gutter() {
+        let mut atlas = vec![0u8; 6 * 6 * 4];
+        let offset = ((2 * 6 + 2) * 4) as usize;
+        atlas[offset..offset + 4].copy_from_slice(&[10, 80, 20, 200]);
+        let mut empty = atlas.clone();
+        empty[offset + 3] = 0;
+        assert!(!finish_quality_chart(&mut empty, 6, [0, 0], 6, &[None; 36], 0));
+        assert_eq!(atlas[3], 0);
+        let mut ownership = [None; 36];
+        for y in 1..6 {
+            for x in 1..6 {
+                if x + y <= 6 {
+                    let at = ((y * 6 + x) * 4) as usize;
+                    atlas[at..at + 4].copy_from_slice(&[10, 80, 20, 200]);
+                    ownership[(y * 6 + x) as usize] = Some(0);
+                }
+            }
+        }
+        assert!(finish_quality_chart(&mut atlas, 6, [0, 0], 6, &ownership, 0));
+        assert!(
+            atlas
+                .chunks_exact(4)
+                .all(|pixel| pixel == [10, 80, 20, 255])
+        );
+    }
+    #[test]
+    fn quality_chart_does_not_spread_color_from_another_view() {
+        let mut atlas = vec![0u8; 6 * 6 * 4];
+        let mut ownership = [None; 36];
+        let first = (2 * 6 + 2) as usize;
+        let other = (2 * 6 + 3) as usize;
+        atlas[first * 4..first * 4 + 4].copy_from_slice(&[0, 100, 0, 255]);
+        atlas[other * 4..other * 4 + 4].copy_from_slice(&[255, 0, 0, 255]);
+        ownership[first] = Some(0);
+        ownership[other] = Some(1);
+        assert!(finish_quality_chart(&mut atlas, 6, [0, 0], 6, &ownership, 0));
+        assert!(atlas.chunks_exact(4).all(|pixel| pixel == [0, 100, 0, 255]));
+    }
     fn tetra() -> ObjectMesh {
         let mut mesh = ObjectMesh {
             vertices: vec![[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]],
@@ -1897,13 +1928,28 @@ mod tests {
     }
     fn cube() -> ObjectMesh {
         let vertices = vec![
-            [0., 0., 0.], [1., 0., 0.], [1., 1., 0.], [0., 1., 0.],
-            [0., 0., 1.], [1., 0., 1.], [1., 1., 1.], [0., 1., 1.],
+            [0., 0., 0.],
+            [1., 0., 0.],
+            [1., 1., 0.],
+            [0., 1., 0.],
+            [0., 0., 1.],
+            [1., 0., 1.],
+            [1., 1., 1.],
+            [0., 1., 1.],
         ];
         let faces = vec![
-            [0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7],
-            [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5],
-            [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7],
+            [0, 2, 1],
+            [0, 3, 2],
+            [4, 5, 6],
+            [4, 6, 7],
+            [0, 1, 5],
+            [0, 5, 4],
+            [1, 2, 6],
+            [1, 6, 5],
+            [2, 3, 7],
+            [2, 7, 6],
+            [3, 0, 4],
+            [3, 4, 7],
         ];
         let mut mesh = ObjectMesh {
             vertices,
@@ -1984,22 +2030,11 @@ mod tests {
         assert!(!result.matches_geometry(&changed));
     }
     #[test]
-    fn invalid_geometry_and_atlas_budget_are_rejected() {
+    fn invalid_geometry_is_rejected() {
         let mut mesh = tetra();
         mesh.faces.push(mesh.faces[0]);
         mesh.evidence.push(GeometryEvidence::Inferred);
         assert!(generate_object_uv(&mesh, &[], ObjectUvConfig::default()).is_err());
-        assert!(
-            generate_object_uv(
-                &tetra(),
-                &[],
-                ObjectUvConfig {
-                    tile_size: 8,
-                    max_atlas_bytes: 8
-                }
-            )
-            .is_err()
-        );
     }
     #[test]
     fn local_rgba_projection_records_source_without_inventing_unseen_color() {
@@ -2152,34 +2187,6 @@ mod tests {
                 .iter()
                 .any(|island| island.source_view_id.as_deref() == Some("back"))
         );
-
-    }
-    #[test]
-    fn quality_padding_preserves_unknown_interior_and_neighbor_chart() {
-        let mut atlas = vec![0u8; 12 * 6 * 4];
-        let color = [180, 40, 20, 255];
-        for y in 1..6usize {
-            for x in 1..6usize {
-                if x + y <= 6 && (x, y) != (2, 2) {
-                    atlas[(y * 12 + x) * 4..(y * 12 + x) * 4 + 4].copy_from_slice(&color);
-                }
-            }
-            for x in 6..12usize {
-                atlas[(y * 12 + x) * 4..(y * 12 + x) * 4 + 4].copy_from_slice(&[20, 80, 180, 255]);
-            }
-        }
-        let before = atlas.clone();
-        pad_quality_face_tile(&mut atlas, [0, 0], 12, 6);
-        assert_eq!(&atlas[12 * 4..12 * 4 + 4], &color);
-        assert_eq!(&atlas[(4 * 12 + 4) * 4..(4 * 12 + 4) * 4 + 4], &color);
-        for y in 0..6usize {
-            for x in 0..12usize {
-                if x >= 6 || (x >= 1 && y >= 1 && x + y <= 6) {
-                    let offset = (y * 12 + x) * 4;
-                    assert_eq!(&atlas[offset..offset+4], &before[offset..offset+4]);
-                }
-            }
-        }
     }
     #[test]
     fn quality_planar_visibility_keeps_occluded_rear_surface_hidden() {

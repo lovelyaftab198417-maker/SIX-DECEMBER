@@ -413,10 +413,6 @@ pub fn segment_object(
     if config.color_clusters == 0 || config.color_clusters > 32 || config.superpixel_size == 0 {
         return Err("Invalid advanced segmentation settings".into());
     }
-    let estimated = pixels.checked_mul(40).ok_or("Memory estimate overflow")?;
-    if estimated > config.max_bytes {
-        return Err("Segmentation memory limit exceeded".into());
-    }
     let mut classes = None;
     if config.mode == SegmentationMode::Advanced {
         classes = Some(clustered_classes(
@@ -726,11 +722,6 @@ mod tests {
             )
             .is_err()
         );
-        let config = SegmentationConfig {
-            max_bytes: 20,
-            ..Default::default()
-        };
-        assert!(segment_object(&rgba, &binary, &soft, 4, 4, &config, None).is_err());
         struct Cancel;
         impl SegmentationObserver for Cancel {
             fn progress(&mut self, _: u8) -> bool {

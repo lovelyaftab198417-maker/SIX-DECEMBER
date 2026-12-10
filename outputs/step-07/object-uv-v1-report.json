@@ -1,0 +1,47 @@
+{
+  "atlas_png_bytes": 54883,
+  "limitations": [
+    "No source RGBA views supplied; atlas remains transparent and unobserved.",
+    "One island per face is a baseline, not optimized production unwrapping."
+  ],
+  "mesh_faces": 754180,
+  "mesh_validation": {
+    "boundary_edges": 0,
+    "connected_components": 1,
+    "consistent_winding": true,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "finite_positions_normals": true,
+    "indices_in_bounds": true,
+    "nonmanifold_edges": 0,
+    "nonmanifold_vertices": 0,
+    "outward_orientation": true,
+    "signed_volume": 0.6383818601742587,
+    "valid": true,
+    "watertight": true
+  },
+  "mesh_vertices": 377092,
+  "native_peak_process_rss_bytes": 127737856,
+  "source": "saved_validated_step_07_v1_mesh",
+  "uv_processing_ms": 2349.3941,
+  "uv_report": {
+    "atlas_bytes": 48274688,
+    "atlas_size": [
+      3476,
+      3472
+    ],
+    "degenerate_uv_faces": 0,
+    "face_count": 754180,
+    "geometry_fingerprint": 16728698957853633988,
+    "limitations": [
+      "One triangle per island is a bounded-overlap baseline, not optimized seams or distortion.",
+      "Projected color is unoccluded image evidence, not confirmed visibility or measured surface color.",
+      "Unobserved atlas texels remain transparent; no color is invented."
+    ],
+    "maximum_area_distortion": 0.03258204460144043,
+    "overlap_cells": 0,
+    "projected_faces": 0,
+    "seam_edges": 1131270,
+    "unobserved_faces": 754180
+  }
+}

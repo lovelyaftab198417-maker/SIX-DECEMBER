@@ -1,0 +1,50 @@
+{
+  "source": "96-layer production V1",
+  "vertices": 377092,
+  "triangles": 754180,
+  "axis_order": "YXZ",
+  "spacing_xyz": [
+    0.0078125,
+    0.005208333333333333,
+    0.020833333333333332
+  ],
+  "anisotropy_z_to_x": 2.6666666666666665,
+  "anisotropy_z_to_y": 4.0,
+  "face_normal_discontinuity": {
+    "mean_deg": 17.931106567382812,
+    "p50_deg": 0.0,
+    "p95_deg": 90.0,
+    "p99_deg": 90.0,
+    "max_deg": 156.49887084960938,
+    "edges": 1131270
+  },
+  "frontmost_z_roughness": {
+    "x": {
+      "adjacent_pairs": 29144,
+      "flat_pair_fraction": 0.14816085643700247,
+      "nonzero_step_median_world": 0.02083333333333326,
+      "mean_abs_slope": 2.271571049501326
+    },
+    "y": {
+      "adjacent_pairs": 29664,
+      "flat_pair_fraction": 0.69457928802589,
+      "nonzero_step_median_world": 0.02083333333333326,
+      "mean_abs_slope": 1.2216828478964399
+    },
+    "horizontal_runs": {
+      "max_equal_row_median_run": 27,
+      "p95_run": 6.0,
+      "distinct_frontmost_z_layers": 44
+    }
+  },
+  "slice_positions": {
+    "xy_z_index": 48,
+    "yz_x_index": 128,
+    "xz_y_index": 192
+  },
+  "elapsed_ms": 249876.25530001242,
+  "limitations": [
+    "Frontmost voxel index is a quantized proxy, not a measured physical surface.",
+    "Normal shading comparison uses the same geometry and fixed camera; it cannot prove hidden shape accuracy."
+  ]
+}

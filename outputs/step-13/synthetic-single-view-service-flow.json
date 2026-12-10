@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "fixture": "synthetic circular RGBA PNG, 1 orthographic view(s)",
+  "endpoint": "/api/objects/reconstruct",
+  "faces": 11320,
+  "glb_bytes": 1089284,
+  "image_count": 1,
+  "observed_faces": 0,
+  "inferred_faces": 11320,
+  "limitation": "Legacy service path; does not prove all Step 02-12 workbenches are chained."
+}

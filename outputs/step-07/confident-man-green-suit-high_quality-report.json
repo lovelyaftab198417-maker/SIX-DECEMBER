@@ -1,0 +1,60 @@
+{
+  "method": "consistent_marching_tetrahedra_level_0",
+  "quality": "high_quality",
+  "source_method": "SingleView",
+  "source_axis_order": "YXZ",
+  "dimensions": [
+    256,
+    384,
+    96
+  ],
+  "bounds_min": [
+    -1,
+    -1,
+    -1
+  ],
+  "bounds_max": [
+    1,
+    1,
+    1
+  ],
+  "vertices": 292482,
+  "faces": 584972,
+  "mesh_bounds_min": [
+    -0.45324332,
+    -0.9842591,
+    -0.47342935
+  ],
+  "mesh_bounds_max": [
+    0.4997854,
+    0.98943746,
+    0.47343618
+  ],
+  "normals": true,
+  "uv": false,
+  "index_bits": 32,
+  "inferred_faces": 584972,
+  "observed_faces": 0,
+  "front_volume_projection_iou": 1,
+  "estimated_peak_bytes": 115723904,
+  "processing_ms": 0,
+  "validation": {
+    "valid": true,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "nonmanifold_vertices": 0,
+    "connected_components": 1,
+    "consistent_winding": true,
+    "watertight": true,
+    "signed_volume": 0.35690614004791077,
+    "outward_orientation": true,
+    "finite_positions_normals": true,
+    "indices_in_bounds": true
+  },
+  "limitations": [
+    "All geometry from silhouette-derived occupancy is inferred, not measured physical shape.",
+    "Marching tetrahedra yields a valid alternative triangulation to Python Marching Cubes when topology checks pass."
+  ]
+}

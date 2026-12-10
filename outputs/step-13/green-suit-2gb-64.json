@@ -1,0 +1,191 @@
+{
+  "faces": 142876,
+  "glb_bytes": 17277444,
+  "mode": "enhanced",
+  "occluded_texels": 777427,
+  "projected_faces": 96584,
+  "resolution": [
+    64,
+    64,
+    96
+  ],
+  "source_folder": "outputs/rear-test",
+  "stage_metrics": [
+    {
+      "ms": 60.071600000000004,
+      "private_commit_bytes": 14110720,
+      "stage": "mask",
+      "working_set_bytes": 19148800
+    },
+    {
+      "ms": 172.686,
+      "private_commit_bytes": 15761408,
+      "stage": "segmentation",
+      "working_set_bytes": 21151744
+    },
+    {
+      "ms": 1988.1951,
+      "private_commit_bytes": 16191488,
+      "stage": "boundary",
+      "working_set_bytes": 21852160
+    },
+    {
+      "ms": 545.4246,
+      "private_commit_bytes": 18518016,
+      "stage": "relative_depth",
+      "working_set_bytes": 24170496
+    },
+    {
+      "ms": 65.57169999999999,
+      "private_commit_bytes": 15536128,
+      "stage": "mask",
+      "working_set_bytes": 21037056
+    },
+    {
+      "ms": 154.1666,
+      "private_commit_bytes": 17182720,
+      "stage": "segmentation",
+      "working_set_bytes": 22679552
+    },
+    {
+      "ms": 25228.1459,
+      "private_commit_bytes": 16896000,
+      "stage": "boundary",
+      "working_set_bytes": 20914176
+    },
+    {
+      "ms": 628.8791,
+      "private_commit_bytes": 19259392,
+      "stage": "relative_depth",
+      "working_set_bytes": 23228416
+    },
+    {
+      "ms": 178.3924,
+      "private_commit_bytes": 16191488,
+      "stage": "mask",
+      "working_set_bytes": 20008960
+    },
+    {
+      "ms": 602.3701,
+      "private_commit_bytes": 17735680,
+      "stage": "segmentation",
+      "working_set_bytes": 21655552
+    },
+    {
+      "ms": 826.6913999999999,
+      "private_commit_bytes": 17108992,
+      "stage": "boundary",
+      "working_set_bytes": 21295104
+    },
+    {
+      "ms": 562.7618,
+      "private_commit_bytes": 19181568,
+      "stage": "relative_depth",
+      "working_set_bytes": 23371776
+    },
+    {
+      "ms": 181.38750000000002,
+      "private_commit_bytes": 16318464,
+      "stage": "mask",
+      "working_set_bytes": 20475904
+    },
+    {
+      "ms": 620.0061000000001,
+      "private_commit_bytes": 17965056,
+      "stage": "segmentation",
+      "working_set_bytes": 22118400
+    },
+    {
+      "ms": 779.5461,
+      "private_commit_bytes": 17518592,
+      "stage": "boundary",
+      "working_set_bytes": 21729280
+    },
+    {
+      "ms": 561.6919,
+      "private_commit_bytes": 19595264,
+      "stage": "relative_depth",
+      "working_set_bytes": 23797760
+    },
+    {
+      "ms": 60.7098,
+      "private_commit_bytes": 16277504,
+      "stage": "mask",
+      "working_set_bytes": 20492288
+    },
+    {
+      "ms": 136.1703,
+      "private_commit_bytes": 17928192,
+      "stage": "segmentation",
+      "working_set_bytes": 22138880
+    },
+    {
+      "ms": 354.15639999999996,
+      "private_commit_bytes": 17960960,
+      "stage": "boundary",
+      "working_set_bytes": 22175744
+    },
+    {
+      "ms": 389.1454,
+      "private_commit_bytes": 20029440,
+      "stage": "relative_depth",
+      "working_set_bytes": 24236032
+    },
+    {
+      "ms": 80.2157,
+      "private_commit_bytes": 16711680,
+      "stage": "mask",
+      "working_set_bytes": 20926464
+    },
+    {
+      "ms": 252.6615,
+      "private_commit_bytes": 18358272,
+      "stage": "segmentation",
+      "working_set_bytes": 22568960
+    },
+    {
+      "ms": 302.69649999999996,
+      "private_commit_bytes": 18329600,
+      "stage": "boundary",
+      "working_set_bytes": 22544384
+    },
+    {
+      "ms": 379.19190000000003,
+      "private_commit_bytes": 20398080,
+      "stage": "relative_depth",
+      "working_set_bytes": 24604672
+    },
+    {
+      "ms": 211.4118,
+      "private_commit_bytes": 16707584,
+      "stage": "volume",
+      "working_set_bytes": 20992000
+    },
+    {
+      "ms": 3503.9928,
+      "private_commit_bytes": 18980864,
+      "stage": "geometry_v1",
+      "working_set_bytes": 22118400
+    },
+    {
+      "ms": 13977.0573,
+      "private_commit_bytes": 55328768,
+      "stage": "uv_texture",
+      "working_set_bytes": 55439360
+    },
+    {
+      "ms": 2483.3534999999997,
+      "private_commit_bytes": 75612160,
+      "stage": "lossless_index_optimization",
+      "working_set_bytes": 73285632
+    },
+    {
+      "ms": 10703.75,
+      "private_commit_bytes": 54841344,
+      "stage": "glb_export",
+      "working_set_bytes": 52293632
+    }
+  ],
+  "vertices": 71442,
+  "visible_texels": 1365713
+}

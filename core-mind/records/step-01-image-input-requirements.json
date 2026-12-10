@@ -1,0 +1,24 @@
+{
+  "record_id": "step-01-image-input-requirements",
+  "step_id": "01",
+  "module": "object_image_input",
+  "kind": "requirement",
+  "observed": [
+    "The Angular image workflow has a text-to-image reference action backed by the optional AI lab service.",
+    "The object-view selector accepts JPG and WebP and converts them to PNG in the browser, and can select a generated image for the front view."
+  ],
+  "inferred": [
+    "Generated images represent synthetic references and do not prove the hidden geometry of a photographed object."
+  ],
+  "limitations": [
+    "Opaque JPG and generated PNG inputs require an aligned mask where the reconstruction mode requires one.",
+    "The image-generation provider requires a separately configured and running AI lab service."
+  ],
+  "artifacts": [
+    { "path": "web/src/app/app.ts", "role": "source" },
+    { "path": "web/src/app/app.html", "role": "source" },
+    { "path": "lab/ai_service.py", "role": "source" }
+  ],
+  "evidence": [],
+  "model_training": false
+}

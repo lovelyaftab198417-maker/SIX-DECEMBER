@@ -1,0 +1,15 @@
+{
+  "export_ms": 607.816,
+  "exported_triangles": 754180,
+  "exported_vertices": 2262540,
+  "glb_bytes": 81797788,
+  "mode": "texture_synthetic_stream",
+  "path": "outputs/step-12/v1-streamed-synthetic-texture.glb",
+  "peak_commit_bytes": 166973440,
+  "peak_working_set_bytes": 157470720,
+  "source": "saved_production_v1",
+  "source_triangles": 754180,
+  "source_vertices": 377092,
+  "status": "exported",
+  "texture_note": "Synthetic checkerboard source; not original photo."
+}

@@ -1,0 +1,55 @@
+{
+  "record_id": "step-06-release-gates-2026-12-10",
+  "step_id": "06",
+  "module": "object_volume",
+  "status": "partial_release_gates_open",
+  "recorded_at": "2026-12-10",
+  "observed": [
+    "Desktop .git lacks HEAD and index; Git status, branches and tracked files could not be read there. Desktop backup-20261202 ZIP failed to open: End of Central Directory record could not be found.",
+    "Downloads original has main at bd585d7 and a dirty working tree. Copied 54 tracked missing web/, volume-wasm/ and root manifest files into Desktop without overwriting existing files. Key source and destination hashes matched.",
+    "Compiled real volume WASM from Rust source and installed its artifact. Direct WASM validator passed single-view, visual-hull, projections, evidence, RLE and metadata.",
+    "Angular production build passed after removing duplicate model asset configuration; public/**/* already includes the ONNX model. The app.scss warning exceeds the 4 kB warning budget by 332 bytes.",
+    "Live browser flow: 512x768 green-suit cutout PNG -> mathematical distance-transform depth -> Float32 export -> aligned 512x768 PNG mask -> Step 06 volume -> six 2D projections -> volume exports. Occupied 424480 voxels; front silhouette IoU 0.9840148.",
+    "Rust volume tests passed 10/10 and Python reference volume tests passed 7/7, including reflected-camera rejection."
+  ],
+  "evidence": [
+    {"command": "git status --short --branch; git branch -avv; git ls-files", "result": "Desktop checkout failed: not a git repository"},
+    {"command": "[IO.Compression.ZipFile]::OpenRead(Desktop backup-20261202-before-agent.zip)", "result": "failed: End of Central Directory record could not be found"},
+    {"command": "git -C Downloads/object-reconstruction-engine status --short --branch; branch -avv; ls-files web volume-wasm", "result": "main bd585d7, source dirty, tracked files present"},
+    {"command": "cargo build --manifest-path volume-wasm/Cargo.toml --target wasm32-unknown-unknown --release --offline", "result": "pass"},
+    {"command": "node scripts/validate-volume-wasm.mjs", "result": "pass"},
+    {"command": "npm --prefix web ci --offline --ignore-scripts", "result": "pass: 320 packages added"},
+    {"command": "npm --prefix web run build", "result": "first failed EBUSY on duplicate ONNX asset; after duplicate entry removed passed with stylesheet warning"},
+    {"command": "cargo build --target wasm32-unknown-unknown --release --offline -p object-mask-wasm -p object-segment-wasm -p object-depth-wasm; wasm-bindgen --target web", "result": "pass: actual browser dependencies generated"},
+    {"command": "node scripts/validate_step06_volume_edge.mjs outputs/step-02/confident-man-green-suit-edge-wasm-binary.png outputs/step-05/confident-man-green-suit-depth-f32le.bin", "result": "pass: existing depth to volume, 421548 occupied, front IoU 0.98522043"},
+    {"command": "node scripts/validate_step06_volume_edge.mjs outputs/step-02/confident-man-green-suit-edge-wasm-binary.png - outputs/step-01/confident-man-green-suit-browser-cutout.png", "result": "failed: 683x1024 source exceeds mask MAX_PIXELS 589824"},
+    {"command": "node scripts/validate_step06_volume_edge.mjs outputs/step-02/green-suit-768-edge-wasm-binary.png - outputs/step-01/green-suit-768-browser-cutout.png", "result": "pass: fresh 512x768 PNG-depth-volume-projection-export flow, 424480 occupied, IoU 0.9840148"},
+    {"command": "cargo test --manifest-path engine/Cargo.toml --offline object_volume", "result": "10 passed, 0 failed"},
+    {"command": "Push-Location scripts; ..\\.venv-step6\\Scripts\\python.exe -m unittest test_object_volume_reference -v; Pop-Location", "result": "7 passed, 0 failed"}
+  ],
+  "artifacts": [
+    "web/public/object-volume-wasm/object_volume_wasm.wasm",
+    "outputs/step-06/browser-evidence/live-depth-f32le.bin",
+    "outputs/step-06/browser-evidence/confident-man-green-suit-metadata.json",
+    "outputs/step-06/browser-evidence/confident-man-green-suit-bitpacked.bin",
+    "outputs/step-06/browser-evidence/confident-man-green-suit-front.png",
+    "outputs/step-06/browser-evidence/confident-man-green-suit-back.png",
+    "outputs/step-06/browser-evidence/confident-man-green-suit-right.png"
+  ],
+  "release_gates": {
+    "volume_wasm": "pass",
+    "angular_production_build": "pass_with_nonfatal_warning",
+    "browser_png_depth_volume_export": "pass_mathematical_depth_single_view",
+    "physical_dimensions": "open_no_measured_reference_or_calibrated_real_views",
+    "reflected_camera_geometry": "pass_synthetic_rust_and_python_rejection_only",
+    "hidden_surface_correctness": "open_single_view_side_and_back_are_inferred",
+    "three_dimensional_preview": "open_requires_Step_07_geometry_control_not_started"
+  },
+  "limitations": [
+    "Bounds [-1,1] are arbitrary object units; front IoU measures silhouette only.",
+    "Intelligent ONNX depth was not used in the passing browser flow.",
+    "Desktop Git metadata remains incomplete; no commit or branch claim is made for it."
+  ],
+  "model_training": false,
+  "release_decision": "REJECT: physical scale, hidden-surface and 3D preview gates remain open"
+}

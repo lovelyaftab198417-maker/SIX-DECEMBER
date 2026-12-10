@@ -1,0 +1,31 @@
+{
+  "atlas_size": [
+    4096,
+    3306
+  ],
+  "boundary_clamp_errors": 0,
+  "boundary_clamp_samples": 87316,
+  "charts": 87316,
+  "elapsed_ms": 613.7293000000001,
+  "fixture": "saved_v1_gradient_atlas",
+  "limitations": [
+    "CPU virtual mip sampler; not a GPU or GLB filtering test",
+    "Three locations per chart do not establish full texture continuity"
+  ],
+  "peak_process_commit_bytes": 57917440,
+  "peak_working_set_bytes": 61677568,
+  "persistent_mip_bytes": 0,
+  "samples": 1833636,
+  "transparent_samples": 1429735,
+  "virtual_mip_lods_tested": [
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0
+  ],
+  "working_set_after_bytes": 61677568,
+  "working_set_before_bytes": 61661184
+}

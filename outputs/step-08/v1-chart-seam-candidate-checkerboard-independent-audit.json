@@ -1,0 +1,67 @@
+{
+  "fixture": "saved_v1_synthetic_checkerboard",
+  "mesh_faces": 754180,
+  "cross_chart_edge_pairs": 294858,
+  "direct_pairs": 18936,
+  "baseline_mismatches": 20,
+  "candidate_mismatches": 1,
+  "resolved_mismatches": 19,
+  "new_mismatches": 0,
+  "remaining_baseline_examples": [
+    {
+      "faces": [
+        71579,
+        71578
+      ],
+      "edge_vertices": [
+        36266,
+        36267
+      ],
+      "atlas_xy": [
+        [
+          420,
+          3222
+        ],
+        [
+          1532,
+          2374
+        ]
+      ],
+      "before_rgb": [
+        [
+          220,
+          100,
+          35
+        ],
+        [
+          40,
+          100,
+          215
+        ]
+      ],
+      "after_rgb": [
+        [
+          220,
+          100,
+          35
+        ],
+        [
+          40,
+          100,
+          215
+        ]
+      ]
+    }
+  ],
+  "new_mismatch_examples": [],
+  "changed_direct_texels": 19,
+  "changed_padding_texels": 96,
+  "changed_unobserved_texels": 0,
+  "provenance_changed_pixels": 0,
+  "alpha_changed_pixels": 0,
+  "changed_pixels_outside_chart_rects": 0,
+  "limitations": [
+    "Checks all two-face cross-chart mesh edges; non-manifold edges need separate classification.",
+    "This is a synthetic checkerboard audit, not actual-photo validation."
+  ]
+}

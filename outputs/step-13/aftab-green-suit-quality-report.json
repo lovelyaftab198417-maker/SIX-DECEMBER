@@ -1,0 +1,93 @@
+{
+  "source_dimensions": [
+    1024,
+    1536
+  ],
+  "source_alpha": "non-opaque",
+  "volume_resolution": [
+    256,
+    384,
+    96
+  ],
+  "glb": "outputs\\step-13\\aftab-green-suit-quality.glb",
+  "glb_bytes": 87401716,
+  "faces": "786404",
+  "vertices": "393198",
+  "projected_faces": "208122",
+  "visible_texels": "763522",
+  "stage_metrics": [
+    {
+      "live_owned_bytes_estimate": 9437184,
+      "ms": 160.1459,
+      "private_commit_bytes": 14864384,
+      "process_peak_working_set_bytes": 28512256,
+      "stage": "mask",
+      "working_set_bytes": 23384064
+    },
+    {
+      "live_owned_bytes_estimate": 15728640,
+      "ms": 431.2142,
+      "private_commit_bytes": 21172224,
+      "process_peak_working_set_bytes": 30011392,
+      "stage": "segmentation",
+      "working_set_bytes": 30011392
+    },
+    {
+      "live_owned_bytes_estimate": 15852912,
+      "ms": 8914.6015,
+      "private_commit_bytes": 20418560,
+      "process_peak_working_set_bytes": 33787904,
+      "stage": "boundary",
+      "working_set_bytes": 29831168
+    },
+    {
+      "live_owned_bytes_estimate": 23717232,
+      "ms": 850.4793000000001,
+      "private_commit_bytes": 28758016,
+      "process_peak_working_set_bytes": 50520064,
+      "stage": "relative_depth",
+      "working_set_bytes": 37986304
+    },
+    {
+      "live_owned_bytes_estimate": 18481152,
+      "ms": 1737.0725,
+      "private_commit_bytes": 23449600,
+      "process_peak_working_set_bytes": 50520064,
+      "stage": "volume",
+      "working_set_bytes": 32768000
+    },
+    {
+      "live_owned_bytes_estimate": 25951460,
+      "ms": 14278.0563,
+      "private_commit_bytes": 34979840,
+      "process_peak_working_set_bytes": 142454784,
+      "stage": "geometry_v1",
+      "working_set_bytes": 40968192
+    },
+    {
+      "live_owned_bytes_estimate": 95178372,
+      "ms": 10132.971899999999,
+      "private_commit_bytes": 152395776,
+      "process_peak_working_set_bytes": 146345984,
+      "stage": "uv_texture",
+      "working_set_bytes": 121176064
+    },
+    {
+      "live_owned_bytes_estimate": 95178372,
+      "ms": 2211.0661,
+      "private_commit_bytes": 152154112,
+      "process_peak_working_set_bytes": 146345984,
+      "stage": "lossless_streaming_corner_mapping",
+      "working_set_bytes": 121708544
+    },
+    {
+      "live_owned_bytes_estimate": 95178372,
+      "ms": 12010.766500000002,
+      "private_commit_bytes": 152797184,
+      "process_peak_working_set_bytes": 165748736,
+      "stage": "glb_export",
+      "working_set_bytes": 158625792
+    }
+  ],
+  "limitations": "Single front view; unseen depth and rear geometry are inferred."
+}

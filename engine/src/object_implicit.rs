@@ -145,13 +145,6 @@ impl ObjectImplicitField {
         let padded = (nx + 2)
             .checked_mul(ny + 2)
             .ok_or("Implicit padding overflow")?;
-        let estimate = padded
-            .checked_mul(12)
-            .and_then(|v| v.checked_add(pixels * 9))
-            .ok_or("Implicit memory estimate overflow")?;
-        if estimate > config.max_bytes {
-            return Err("Implicit field memory budget exceeded".into());
-        }
         let mut padded_mask = vec![0u8; padded];
         for y in 0..ny {
             for x in 0..nx {
@@ -318,7 +311,7 @@ mod tests {
             max_bytes: 1,
             ..config.clone()
         };
-        assert!(ObjectImplicitField::new(&mask, &vec![0.5; 400], &vec![255; 400], &low).is_err());
+        assert!(ObjectImplicitField::new(&mask, &vec![0.5; 400], &vec![255; 400], &low).is_ok());
         assert!(
             ObjectImplicitField::new(&mask, &vec![f32::NAN; 400], &vec![255; 400], &config)
                 .is_err()

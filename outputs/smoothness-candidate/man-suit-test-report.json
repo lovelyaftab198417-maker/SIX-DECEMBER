@@ -1,0 +1,91 @@
+{
+  "fixture": "man in suit 640x960 image",
+  "results": [
+    {
+      "case": "front-view",
+      "status": 200,
+      "faces": 91632,
+      "glb_bytes": 11203588,
+      "projected_faces": 27918,
+      "unobserved_faces": 63714,
+      "visible_texels": 329818,
+      "occluded_texels": 95597,
+      "indexing_method": "deduplicated_index_buffers",
+      "stage_metrics": [
+        {
+          "live_owned_bytes_estimate": 3686400,
+          "ms": 129.2216,
+          "private_commit_bytes": 6746112,
+          "process_peak_working_set_bytes": 16617472,
+          "stage": "mask",
+          "working_set_bytes": 15679488
+        },
+        {
+          "live_owned_bytes_estimate": 6144000,
+          "ms": 345.65930000000003,
+          "private_commit_bytes": 9248768,
+          "process_peak_working_set_bytes": 18579456,
+          "stage": "segmentation",
+          "working_set_bytes": 18579456
+        },
+        {
+          "live_owned_bytes_estimate": 6358848,
+          "ms": 53296.1186,
+          "private_commit_bytes": 9715712,
+          "process_peak_working_set_bytes": 20930560,
+          "stage": "boundary",
+          "working_set_bytes": 19197952
+        },
+        {
+          "live_owned_bytes_estimate": 9430848,
+          "ms": 447.9037,
+          "private_commit_bytes": 13598720,
+          "process_peak_working_set_bytes": 27746304,
+          "stage": "relative_depth",
+          "working_set_bytes": 22851584
+        },
+        {
+          "live_owned_bytes_estimate": 3366912,
+          "ms": 86.2877,
+          "private_commit_bytes": 6483968,
+          "process_peak_working_set_bytes": 27746304,
+          "stage": "volume",
+          "working_set_bytes": 16179200
+        },
+        {
+          "live_owned_bytes_estimate": 4748304,
+          "ms": 1824.6845,
+          "private_commit_bytes": 8601600,
+          "process_peak_working_set_bytes": 29683712,
+          "stage": "geometry_v1",
+          "working_set_bytes": 18014208
+        },
+        {
+          "live_owned_bytes_estimate": 20167968,
+          "ms": 2467.4589,
+          "private_commit_bytes": 29704192,
+          "process_peak_working_set_bytes": 41705472,
+          "stage": "uv_texture",
+          "working_set_bytes": 31870976
+        },
+        {
+          "live_owned_bytes_estimate": 30064224,
+          "ms": 1409.6776,
+          "private_commit_bytes": 50110464,
+          "process_peak_working_set_bytes": 80142336,
+          "stage": "lossless_index_optimization",
+          "working_set_bytes": 43528192
+        },
+        {
+          "live_owned_bytes_estimate": 20167968,
+          "ms": 3690.0454,
+          "private_commit_bytes": 30347264,
+          "process_peak_working_set_bytes": 80142336,
+          "stage": "glb_export",
+          "working_set_bytes": 39911424
+        }
+      ],
+      "asset": "outputs\\smoothness-candidate\\man-suit-front-view.glb"
+    }
+  ]
+}

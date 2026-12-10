@@ -1,0 +1,18 @@
+{
+  "outputs\\man-suit-fast\\man-suit-fast-32.glb": {
+    "valid": false,
+    "error": "Invalid JSON chunk type"
+  },
+  "outputs\\man-suit-fast\\man-suit-fast-48.glb": {
+    "valid": false,
+    "error": "Invalid JSON chunk type"
+  },
+  "outputs\\quality-test\\quality-quality-48.glb": {
+    "valid": false,
+    "error": "Invalid JSON chunk type"
+  },
+  "outputs\\enhanced-test\\enhanced-enhanced-48.glb": {
+    "valid": false,
+    "error": "Invalid JSON chunk type"
+  }
+}

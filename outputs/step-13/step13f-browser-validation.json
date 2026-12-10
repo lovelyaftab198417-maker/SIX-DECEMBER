@@ -1,0 +1,169 @@
+{
+  "fixture": "synthetic local RGBA circular PNG",
+  "steps": [
+    {
+      "action": "generate",
+      "summary": "66,760 triangles · 0 observed · 66,760 inferred · 6.11 MB"
+    },
+    {
+      "action": "load",
+      "status": "GLB loaded. Geometry provenance read from GLB.",
+      "stats": "200,280 vertices · 66,760 triangles · 2 meshes · 2 materials · textures: 32×32 · 6.11 MiB GLB · 28.6 ms load · 0 observed faces · 66760 inferred faces",
+      "canvas": {
+        "x": 123.5,
+        "y": 132.875,
+        "width": 1018,
+        "height": 620,
+        "top": 132.875,
+        "right": 1141.5,
+        "bottom": 752.875,
+        "left": 123.5
+      }
+    },
+    {
+      "action": "rotate_zoom",
+      "status": "GLB loaded. Geometry provenance read from GLB."
+    },
+    {
+      "action": "wireframe"
+    },
+    {
+      "action": "solid_pan_reset"
+    },
+    {
+      "action": "duplicate_load",
+      "skipped": true
+    },
+    {
+      "action": "close"
+    },
+    {
+      "action": "reopen",
+      "status": "GLB loaded. Geometry provenance read from GLB.",
+      "stats": "200,280 vertices · 66,760 triangles · 2 meshes · 2 materials · textures: 32×32 · 6.11 MiB GLB · 27.7 ms load · 0 observed faces · 66760 inferred faces",
+      "canvas": {
+        "x": 123.5,
+        "y": 132.875,
+        "width": 1018,
+        "height": 620,
+        "top": 132.875,
+        "right": 1141.5,
+        "bottom": 752.875,
+        "left": 123.5
+      }
+    },
+    {
+      "action": "three_additional_open_close_cycles",
+      "count": 3
+    }
+  ],
+  "experimentalAssets": [
+    {
+      "name": "fractional-surface-v1-aligned-experimental.glb",
+      "status": "GLB loaded. Geometry provenance read from GLB.",
+      "stats": "377,092 vertices · 754,180 triangles · 1 meshes · 1 materials · textures: none · 20.14 MiB GLB · 71.9 ms load · 0 observed faces · 754180 inferred faces",
+      "canvas": {
+        "x": 123.5,
+        "y": 132.875,
+        "width": 1018,
+        "height": 620,
+        "top": 132.875,
+        "right": 1141.5,
+        "bottom": 752.875,
+        "left": 123.5
+      }
+    },
+    {
+      "name": "fractional-surface-synthetic-texture-experimental.glb",
+      "status": "GLB loaded. Geometry provenance read from GLB.",
+      "stats": "2,262,540 vertices · 754,180 triangles · 1 meshes · 1 materials · textures: 3476×3472 · 78.02 MiB GLB · 333.5 ms load · 0 observed faces · 754180 inferred faces",
+      "canvas": {
+        "x": 123.5,
+        "y": 132.875,
+        "width": 1018,
+        "height": 620,
+        "top": 132.875,
+        "right": 1141.5,
+        "bottom": 752.875,
+        "left": 123.5
+      }
+    },
+    {
+      "name": "fractional-surface-material-experimental.glb",
+      "status": "GLB loaded. Geometry provenance read from GLB.",
+      "stats": "377,092 vertices · 754,180 triangles · 1 meshes · 1 materials · textures: none · 20.14 MiB GLB · 35.4 ms load · 0 observed faces · 754180 inferred faces",
+      "canvas": {
+        "x": 123.5,
+        "y": 132.875,
+        "width": 1018,
+        "height": 620,
+        "top": 132.875,
+        "right": 1141.5,
+        "bottom": 752.875,
+        "left": 123.5
+      }
+    },
+    {
+      "name": "fractional-surface-rig-fixture-experimental.glb",
+      "status": "GLB loaded. Geometry provenance read from GLB.",
+      "stats": "377,092 vertices · 754,180 triangles · 1 meshes · 1 materials · textures: none · 28.77 MiB GLB · 72.2 ms load · 0 observed faces · 754180 inferred faces",
+      "canvas": {
+        "x": 123.5,
+        "y": 132.875,
+        "width": 1018,
+        "height": 620,
+        "top": 132.875,
+        "right": 1141.5,
+        "bottom": 752.875,
+        "left": 123.5
+      }
+    },
+    {
+      "name": "fractional-surface-weighted-bind-experimental.glb",
+      "status": "GLB loaded. Geometry provenance read from GLB.",
+      "stats": "377,092 vertices · 754,180 triangles · 1 meshes · 1 materials · textures: none · 28.77 MiB GLB · 58.1 ms load · 0 observed faces · 754180 inferred faces",
+      "canvas": {
+        "x": 123.5,
+        "y": 132.875,
+        "width": 1018,
+        "height": 620,
+        "top": 132.875,
+        "right": 1141.5,
+        "bottom": 752.875,
+        "left": 123.5
+      }
+    },
+    {
+      "name": "fractional-surface-weighted-pose-experimental.glb",
+      "status": "GLB loaded. Geometry provenance read from GLB.",
+      "stats": "377,092 vertices · 754,180 triangles · 1 meshes · 1 materials · textures: none · 28.77 MiB GLB · 55.1 ms load · 0 observed faces · 754180 inferred faces",
+      "canvas": {
+        "x": 123.5,
+        "y": 132.875,
+        "width": 1018,
+        "height": 620,
+        "top": 132.875,
+        "right": 1141.5,
+        "bottom": 752.875,
+        "left": 123.5
+      }
+    }
+  ],
+  "errors": [],
+  "idle": {
+    "durationMs": 2200,
+    "rafCalls": 0,
+    "taskDurationDelta": 0.001350999999999991
+  },
+  "closeCycleHeapBytes": [
+    8072876,
+    8218812,
+    8235732
+  ],
+  "chromeMetrics": {
+    "jsHeapBefore": 7580784,
+    "jsHeapAfter": 9358604,
+    "taskDurationBefore": 0.197695,
+    "taskDurationAfter": 1.823616
+  }
+}

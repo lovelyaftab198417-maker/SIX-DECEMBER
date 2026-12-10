@@ -1,0 +1,337 @@
+{
+  "fixtures": [
+    {
+      "seed": 2,
+      "shape": 0,
+      "field_shape_xyz": [
+        6,
+        6,
+        6
+      ],
+      "zero_vertices": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "node_id": 86,
+          "world_xyz": [
+            -0.5,
+            -0.5,
+            -0.5
+          ],
+          "mesh_vertex_ids": [
+            21
+          ],
+          "vertex_links": [
+            {
+              "vertex_id": 21,
+              "link_components": 2,
+              "link_degrees": {
+                "2": 15
+              }
+            }
+          ]
+        }
+      ],
+      "bad_edges": [],
+      "bad_edge_count": 0,
+      "sampled_sphere_link": {
+        "radius_grid_units": 0.05,
+        "positive_patch_sizes": [
+          1742
+        ],
+        "negative_patch_sizes": [
+          3445,
+          3005
+        ],
+        "samples": 8192
+      },
+      "sampled_edge_cross_section": null,
+      "limitations": "Finite angular sampling is not a certified topological proof."
+    },
+    {
+      "seed": 2,
+      "shape": 1,
+      "field_shape_xyz": [
+        6,
+        6,
+        6
+      ],
+      "zero_vertices": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "node_id": 86,
+          "world_xyz": [
+            -0.5,
+            -0.5,
+            -0.5
+          ],
+          "mesh_vertex_ids": [
+            21
+          ],
+          "vertex_links": [
+            {
+              "vertex_id": 21,
+              "link_components": 1,
+              "link_degrees": {
+                "2": 9,
+                "4": 1
+              }
+            }
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "node_id": 87,
+          "world_xyz": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "mesh_vertex_ids": [
+            22
+          ],
+          "vertex_links": [
+            {
+              "vertex_id": 22,
+              "link_components": 1,
+              "link_degrees": {
+                "2": 10,
+                "4": 1
+              }
+            }
+          ]
+        }
+      ],
+      "bad_edges": [
+        {
+          "vertices": [
+            21,
+            22
+          ],
+          "count": 4,
+          "sampled_midpoint_scalar": 0.0,
+          "sampled_circle_sign_transitions": 4,
+          "sampled_circle_positive": 148
+        }
+      ],
+      "bad_edge_count": 1,
+      "sampled_sphere_link": null,
+      "sampled_edge_cross_section": {
+        "radius_grid_units": 0.05,
+        "sign_transitions": 4,
+        "positive_samples": 141,
+        "samples": 720
+      },
+      "limitations": "Finite angular sampling is not a certified topological proof."
+    },
+    {
+      "seed": 7,
+      "shape": 3,
+      "field_shape_xyz": [
+        6,
+        6,
+        6
+      ],
+      "zero_vertices": [
+        {
+          "grid_xyz": [
+            2,
+            2,
+            2
+          ],
+          "node_id": 86,
+          "world_xyz": [
+            -0.5,
+            -0.5,
+            -0.5
+          ],
+          "mesh_vertex_ids": [
+            24
+          ],
+          "vertex_links": [
+            {
+              "vertex_id": 24,
+              "link_components": 1,
+              "link_degrees": {
+                "2": 8
+              }
+            }
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            2
+          ],
+          "node_id": 87,
+          "world_xyz": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "mesh_vertex_ids": [
+            25
+          ],
+          "vertex_links": [
+            {
+              "vertex_id": 25,
+              "link_components": 1,
+              "link_degrees": {
+                "2": 7,
+                "4": 1
+              }
+            }
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            2
+          ],
+          "node_id": 92,
+          "world_xyz": [
+            -0.5,
+            0.0,
+            -0.5
+          ],
+          "mesh_vertex_ids": [],
+          "vertex_links": []
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            2
+          ],
+          "node_id": 93,
+          "world_xyz": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "mesh_vertex_ids": [
+            32
+          ],
+          "vertex_links": [
+            {
+              "vertex_id": 32,
+              "link_components": 1,
+              "link_degrees": {
+                "2": 5
+              }
+            }
+          ]
+        },
+        {
+          "grid_xyz": [
+            2,
+            2,
+            3
+          ],
+          "node_id": 122,
+          "world_xyz": [
+            -0.5,
+            -0.5,
+            0.0
+          ],
+          "mesh_vertex_ids": [
+            56
+          ],
+          "vertex_links": [
+            {
+              "vertex_id": 56,
+              "link_components": 1,
+              "link_degrees": {
+                "2": 6
+              }
+            }
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            2,
+            3
+          ],
+          "node_id": 123,
+          "world_xyz": [
+            0.0,
+            -0.5,
+            0.0
+          ],
+          "mesh_vertex_ids": [],
+          "vertex_links": []
+        },
+        {
+          "grid_xyz": [
+            2,
+            3,
+            3
+          ],
+          "node_id": 128,
+          "world_xyz": [
+            -0.5,
+            0.0,
+            0.0
+          ],
+          "mesh_vertex_ids": [
+            43
+          ],
+          "vertex_links": [
+            {
+              "vertex_id": 43,
+              "link_components": 1,
+              "link_degrees": {
+                "2": 6
+              }
+            }
+          ]
+        },
+        {
+          "grid_xyz": [
+            3,
+            3,
+            3
+          ],
+          "node_id": 129,
+          "world_xyz": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mesh_vertex_ids": [],
+          "vertex_links": []
+        }
+      ],
+      "bad_edges": [
+        {
+          "vertices": [
+            23,
+            25
+          ],
+          "count": 4,
+          "sampled_midpoint_scalar": 0.10259362096354963,
+          "sampled_circle_sign_transitions": 0,
+          "sampled_circle_positive": 720
+        }
+      ],
+      "bad_edge_count": 1,
+      "sampled_sphere_link": null,
+      "sampled_edge_cross_section": null,
+      "limitations": "Finite angular sampling is not a certified topological proof."
+    }
+  ]
+}

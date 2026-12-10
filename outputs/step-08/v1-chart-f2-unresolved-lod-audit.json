@@ -1,0 +1,281 @@
+{
+  "fixture": "seven_remaining_f2_seams",
+  "results": {
+    "checkerboard": [
+      {
+        "faces": [
+          71579,
+          71578
+        ],
+        "lods": [
+          {
+            "lod": 0,
+            "baseline_rgb_max_delta": 180.0,
+            "candidate_rgb_max_delta": 180.0
+          },
+          {
+            "lod": 0.5,
+            "baseline_rgb_max_delta": 180.0,
+            "candidate_rgb_max_delta": 180.0
+          },
+          {
+            "lod": 1,
+            "baseline_rgb_max_delta": 180.0,
+            "candidate_rgb_max_delta": 180.0
+          },
+          {
+            "lod": 1.5,
+            "baseline_rgb_max_delta": 180.0,
+            "candidate_rgb_max_delta": 180.0
+          },
+          {
+            "lod": 2,
+            "baseline_rgb_max_delta": 180.0,
+            "candidate_rgb_max_delta": 180.0
+          },
+          {
+            "lod": 3,
+            "baseline_rgb_max_delta": 180.0,
+            "candidate_rgb_max_delta": 180.0
+          }
+        ]
+      }
+    ],
+    "checkerboard-offset": [
+      {
+        "faces": [
+          47319,
+          47317
+        ],
+        "lods": [
+          {
+            "lod": 0,
+            "baseline_rgb_max_delta": 180.0,
+            "candidate_rgb_max_delta": 180.0
+          },
+          {
+            "lod": 0.5,
+            "baseline_rgb_max_delta": 134.27359008789062,
+            "candidate_rgb_max_delta": 134.27359008789062
+          },
+          {
+            "lod": 1,
+            "baseline_rgb_max_delta": 88.54719543457031,
+            "candidate_rgb_max_delta": 88.54719543457031
+          },
+          {
+            "lod": 1.5,
+            "baseline_rgb_max_delta": 84.90313720703125,
+            "candidate_rgb_max_delta": 84.90313720703125
+          },
+          {
+            "lod": 2,
+            "baseline_rgb_max_delta": 81.25908660888672,
+            "candidate_rgb_max_delta": 81.25908660888672
+          },
+          {
+            "lod": 3,
+            "baseline_rgb_max_delta": 56.47676086425781,
+            "candidate_rgb_max_delta": 56.47676086425781
+          }
+        ]
+      },
+      {
+        "faces": [
+          72007,
+          72005
+        ],
+        "lods": [
+          {
+            "lod": 0,
+            "baseline_rgb_max_delta": 180.0,
+            "candidate_rgb_max_delta": 180.0
+          },
+          {
+            "lod": 0.5,
+            "baseline_rgb_max_delta": 134.27359008789062,
+            "candidate_rgb_max_delta": 134.27359008789062
+          },
+          {
+            "lod": 1,
+            "baseline_rgb_max_delta": 88.54719543457031,
+            "candidate_rgb_max_delta": 88.54719543457031
+          },
+          {
+            "lod": 1.5,
+            "baseline_rgb_max_delta": 82.80538940429688,
+            "candidate_rgb_max_delta": 82.80538940429688
+          },
+          {
+            "lod": 2,
+            "baseline_rgb_max_delta": 77.06356048583984,
+            "candidate_rgb_max_delta": 77.06356048583984
+          },
+          {
+            "lod": 3,
+            "baseline_rgb_max_delta": 55.39991760253906,
+            "candidate_rgb_max_delta": 55.39991760253906
+          }
+        ]
+      },
+      {
+        "faces": [
+          327655,
+          327653
+        ],
+        "lods": [
+          {
+            "lod": 0,
+            "baseline_rgb_max_delta": 180.0,
+            "candidate_rgb_max_delta": 180.0
+          },
+          {
+            "lod": 0.5,
+            "baseline_rgb_max_delta": 123.31964874267578,
+            "candidate_rgb_max_delta": 123.31964874267578
+          },
+          {
+            "lod": 1,
+            "baseline_rgb_max_delta": 66.63929748535156,
+            "candidate_rgb_max_delta": 66.63929748535156
+          },
+          {
+            "lod": 1.5,
+            "baseline_rgb_max_delta": 60.89152526855469,
+            "candidate_rgb_max_delta": 60.89152526855469
+          },
+          {
+            "lod": 2,
+            "baseline_rgb_max_delta": 55.14374542236328,
+            "candidate_rgb_max_delta": 55.14374542236328
+          },
+          {
+            "lod": 3,
+            "baseline_rgb_max_delta": 32.311859130859375,
+            "candidate_rgb_max_delta": 32.311859130859375
+          }
+        ]
+      }
+    ],
+    "checkerboard-diagonal": [
+      {
+        "faces": [
+          72007,
+          72005
+        ],
+        "lods": [
+          {
+            "lod": 0,
+            "baseline_rgb_max_delta": 180.0,
+            "candidate_rgb_max_delta": 180.0
+          },
+          {
+            "lod": 0.5,
+            "baseline_rgb_max_delta": 134.27359008789062,
+            "candidate_rgb_max_delta": 134.27359008789062
+          },
+          {
+            "lod": 1,
+            "baseline_rgb_max_delta": 88.54719543457031,
+            "candidate_rgb_max_delta": 88.54719543457031
+          },
+          {
+            "lod": 1.5,
+            "baseline_rgb_max_delta": 82.80538940429688,
+            "candidate_rgb_max_delta": 82.80538940429688
+          },
+          {
+            "lod": 2,
+            "baseline_rgb_max_delta": 77.06356048583984,
+            "candidate_rgb_max_delta": 77.06356048583984
+          },
+          {
+            "lod": 3,
+            "baseline_rgb_max_delta": 55.39991760253906,
+            "candidate_rgb_max_delta": 55.39991760253906
+          }
+        ]
+      },
+      {
+        "faces": [
+          227841,
+          227839
+        ],
+        "lods": [
+          {
+            "lod": 0,
+            "baseline_rgb_max_delta": 180.0,
+            "candidate_rgb_max_delta": 180.0
+          },
+          {
+            "lod": 0.5,
+            "baseline_rgb_max_delta": 131.19464111328125,
+            "candidate_rgb_max_delta": 131.19464111328125
+          },
+          {
+            "lod": 1,
+            "baseline_rgb_max_delta": 82.38929748535156,
+            "candidate_rgb_max_delta": 82.38929748535156
+          },
+          {
+            "lod": 1.5,
+            "baseline_rgb_max_delta": 77.92950439453125,
+            "candidate_rgb_max_delta": 77.92950439453125
+          },
+          {
+            "lod": 2,
+            "baseline_rgb_max_delta": 73.4697036743164,
+            "candidate_rgb_max_delta": 73.4697036743164
+          },
+          {
+            "lod": 3,
+            "baseline_rgb_max_delta": 53.803741455078125,
+            "candidate_rgb_max_delta": 53.803741455078125
+          }
+        ]
+      },
+      {
+        "faces": [
+          368155,
+          368153
+        ],
+        "lods": [
+          {
+            "lod": 0,
+            "baseline_rgb_max_delta": 180.0,
+            "candidate_rgb_max_delta": 180.0
+          },
+          {
+            "lod": 0.5,
+            "baseline_rgb_max_delta": 139.36557006835938,
+            "candidate_rgb_max_delta": 139.36557006835938
+          },
+          {
+            "lod": 1,
+            "baseline_rgb_max_delta": 98.73114776611328,
+            "candidate_rgb_max_delta": 98.73114776611328
+          },
+          {
+            "lod": 1.5,
+            "baseline_rgb_max_delta": 97.82637023925781,
+            "candidate_rgb_max_delta": 97.82637023925781
+          },
+          {
+            "lod": 2,
+            "baseline_rgb_max_delta": 96.92158508300781,
+            "candidate_rgb_max_delta": 96.92158508300781
+          },
+          {
+            "lod": 3,
+            "baseline_rgb_max_delta": 81.4883041381836,
+            "candidate_rgb_max_delta": 81.4883041381836
+          }
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "Python numerical replica of chart-local virtual mip sampling; this does not exercise the Rust sampler API.",
+    "Tests only seven unresolved seam midpoints, not every dependent previously matching seam."
+  ]
+}

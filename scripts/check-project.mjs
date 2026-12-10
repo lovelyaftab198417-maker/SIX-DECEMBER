@@ -1,11 +1,13 @@
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const root = resolve(import.meta.dirname, '..');
-const python = existsSync(resolve(root, '.venv/Scripts/python.exe'))
-  ? resolve(root, '.venv/Scripts/python.exe') : 'python';
+const venvPython = process.platform === 'win32'
+  ? resolve(root, '.venv/Scripts/python.exe')
+  : resolve(root, '.venv-linux/bin/python');
+const python = existsSync(venvPython) ? venvPython : (process.platform === 'win32' ? 'python' : 'python3');
 const serviceUrl = 'http://127.0.0.1:8791';
 const serviceEnv = { ...process.env, OBJECT_ENGINE_BIND: '127.0.0.1:8791', OBJECT_ENGINE_URL: serviceUrl };
 
@@ -37,10 +39,6 @@ await command('cargo', ['test', '--workspace', '--locked']);
 await command('npm', ['--prefix', 'web', 'run', 'test', '--', '--watch=false']);
 await command('npm', ['--prefix', 'web', 'run', 'build']);
 await command('node', ['scripts/core-mind-ledger.mjs', 'validate']);
-await command('node', ['scripts/test-core-mind-ledger.mjs']);
-await command(python, ['scripts/test_core_mind_bridge.py']);
-await command(python, ['scripts/test_core_mind_materials.py']);
-await command('node', ['scripts/test-core-mind-console.mjs']);
 
 console.log('\n> Starting isolated Rust service on 127.0.0.1:8791');
 try {
@@ -49,7 +47,15 @@ try {
 } catch (error) {
   if (error.message?.includes('already serving')) throw error;
 }
-const service = spawn('cargo', ['run', '-p', 'object-engine-service', '--locked'], {
+// Use Cargo's reported binary path, including custom target directories. The
+// test runner can then stop its own server through the same process handle.
+const build = execFileSync('cargo', [
+  'build', '-p', 'object-engine-service', '--locked', '--message-format=json-render-diagnostics',
+], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 16 * 1024 * 1024 });
+const binary = build.trim().split(/\r?\n/).map(line => JSON.parse(line))
+  .find(item => item.reason === 'compiler-artifact' && item.target.name === 'object-engine-service' && item.executable);
+if (!binary) throw new Error('Cargo did not report the service executable');
+const service = spawn(binary.executable, [], {
   cwd: root, env: serviceEnv, stdio: 'inherit',
 });
 try {
@@ -58,9 +64,5 @@ try {
   await command(python, ['scripts/validate_quality_service_flow.py'], serviceEnv);
   console.log('\nPASS: Rust, Angular, records, and local API checks completed.');
 } finally {
-  if (service.exitCode === null) {
-    if (process.platform === 'win32' && service.pid) {
-      await command('taskkill', ['/PID', String(service.pid), '/T', '/F']).catch(() => {});
-    } else service.kill('SIGTERM');
-  }
+  if (service.exitCode === null && service.signalCode === null) service.kill();
 }

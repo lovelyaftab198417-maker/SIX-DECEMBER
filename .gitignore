@@ -1,11 +1,26 @@
-/target/
-/.venv*/
-/PowerShell/
-.env
-.env.*
-!.env.example
+# Build and dependency outputs
+target/
+**/target/
+web/node_modules/
+.venv/
+.venv-step6/
+__pycache__/
 **/__pycache__/
-*.py[cod]
-/web/node_modules/
-/web/dist/
-/outputs/
+
+# Local logs and browser/cache state
+*.log
+outputs/**/chrome-*/
+outputs/**/Cache/
+outputs/**/Code Cache/
+outputs/**/GPUCache/
+outputs/**/Cache/**
+outputs/**/Code Cache/**
+outputs/**/GPUCache/**
+outputs/**/firefox-profile/
+outputs/**/firefox-profile/**
+
+# Temporary Git recovery metadata; the original .git is preserved separately
+.git-repair/
+
+# Windows placeholder file accidentally created by tooling
+nul

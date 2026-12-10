@@ -1,0 +1,640 @@
+Index: engine/src/field.rs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>use crate::{ObjectBounds, ObjectRequest, ObjectView};\r\n\r\n#[derive(Clone, Debug)]\r\npub struct ObjectField {\r\n    pub values: Vec<f32>,\r\n    pub shape: [usize; 3],\r\n    pub bounds: ObjectBounds,\r\n    pub resolution: [usize; 3],\r\n}\r\n\r\nimpl ObjectField {\r\n    pub fn index(&self, x: usize, y: usize, z: usize) -> usize {\r\n        (z * self.shape[1] + y) * self.shape[0] + x\r\n    }\r\n    pub fn position(&self, x: usize, y: usize, z: usize) -> [f32; 3] {\r\n        let cell = [x, y, z];\r\n        std::array::from_fn(|axis| {\r\n            let step =\r\n                (self.bounds.max[axis] - self.bounds.min[axis]) / self.resolution[axis] as f32;\r\n            self.bounds.min[axis] + (cell[axis] as f32 - 1.0) * step\r\n        })\r\n    }\r\n}\r\n\r\npub(crate) fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {\r\n    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]\r\n}\r\n\r\npub(crate) fn projected_uv(point: [f32; 3], view: &ObjectView) -> [f32; 2] {\r\n    let projection = &view.projection;\r\n    let horizontal = (dot(point, projection.horizontal) - projection.horizontal_range[0])\r\n        / (projection.horizontal_range[1] - projection.horizontal_range[0]);\r\n    let vertical = (dot(point, projection.vertical) - projection.vertical_range[0])\r\n        / (projection.vertical_range[1] - projection.vertical_range[0]);\r\n    [horizontal, 1.0 - vertical]\r\n}\r\n\r\nfn sample_alpha(view: &ObjectView, uv: [f32; 2]) -> f32 {\r\n    if !uv[0].is_finite()\r\n        || !uv[1].is_finite()\r\n        || uv[0] < 0.0\r\n        || uv[0] > 1.0\r\n        || uv[1] < 0.0\r\n        || uv[1] > 1.0\r\n    {\r\n        return 0.0;\r\n    }\r\n    let x = uv[0] * (view.width - 1) as f32;\r\n    let y = uv[1] * (view.height - 1) as f32;\r\n    let x0 = x.floor() as usize;\r\n    let y0 = y.floor() as usize;\r\n    let x1 = (x0 + 1).min(view.width - 1);\r\n    let y1 = (y0 + 1).min(view.height - 1);\r\n    let tx = x - x0 as f32;\r\n    let ty = y - y0 as f32;\r\n    let at = |px: usize, py: usize| view.alpha[py * view.width + px] as f32 / 255.0;\r\n    let top = at(x0, y0) * (1.0 - tx) + at(x1, y0) * tx;\r\n    let bottom = at(x0, y1) * (1.0 - tx) + at(x1, y1) * tx;\r\n    top * (1.0 - ty) + bottom * ty\r\n}\r\n\r\npub fn build_object_field(request: &ObjectRequest) -> Result<ObjectField, String> {\r\n    request.validate()?;\r\n    let shape = request.resolution.map(|cells| cells + 3);\r\n    let mut field = ObjectField {\r\n        values: vec![-1.0; shape.iter().product()],\r\n        shape,\r\n        bounds: request.bounds.clone(),\r\n        resolution: request.resolution,\r\n    };\r\n    for z in 1..shape[2] - 1 {\r\n        for y in 1..shape[1] - 1 {\r\n            for x in 1..shape[0] - 1 {\r\n                let point = field.position(x, y, z);\r\n                let confidence = request\r\n                    .views\r\n                    .iter()\r\n                    .map(|view| sample_alpha(view, projected_uv(point, view)) - 0.5)\r\n                    .fold(f32::INFINITY, f32::min);\r\n                let index = field.index(x, y, z);\r\n                field.values[index] = confidence;\r\n            }\r\n        }\r\n    }\r\n    Ok(field)\r\n}\r\n\r\n#[cfg(test)]\r\nmod tests {\r\n    use super::*;\r\n    use crate::{ObjectMaterial, ObjectProjection, ScaleMethod};\r\n\r\n    #[test]\r\n    fn orthographic_field_respects_object_bounds_and_masks() {\r\n        let view = ObjectView {\r\n            id: \"camera_a\".into(),\r\n            width: 8,\r\n            height: 8,\r\n            alpha: vec![255; 64],\r\n            png: None,\r\n            projection: ObjectProjection {\r\n                horizontal: [1.0, 0.0, 0.0],\r\n                vertical: [0.0, 1.0, 0.0],\r\n                outward: [0.0, 0.0, 1.0],\r\n                horizontal_range: [-1.0, 1.0],\r\n                vertical_range: [-1.0, 1.0],\r\n            },\r\n            source_hash: None,\r\n            scale_method: ScaleMethod::Unknown,\r\n            scale_uncertainty: None,\r\n            reference_measurement: None,\r\n        };\r\n        let request = ObjectRequest {\r\n            bounds: ObjectBounds {\r\n                min: [-1.0; 3],\r\n                max: [1.0; 3],\r\n            },\r\n            resolution: [8; 3],\r\n            views: vec![\r\n                view.clone(),\r\n                ObjectView {\r\n                    id: \"camera_b\".into(),\r\n                    ..view\r\n                },\r\n            ],\r\n            material: ObjectMaterial::default(),\r\n            observations: vec![],\r\n        };\r\n        let field = build_object_field(&request).unwrap();\r\n        assert!(field.values[field.index(5, 5, 5)] > 0.0);\r\n        assert!(field.values[field.index(0, 5, 5)] < 0.0);\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/engine/src/field.rs b/engine/src/field.rs
+--- a/engine/src/field.rs	(revision e5243b1b9ab1a63b3121275c4e89b0acc4eae9c7)
++++ b/engine/src/field.rs	(date 1796220047837)
+@@ -59,6 +59,36 @@
+     top * (1.0 - ty) + bottom * ty
+ }
+ 
++// Estimate a rounded cross-section from the distance to the silhouette edge.
++// Steps use projection units so non-square pixels retain their physical aspect.
++fn silhouette_radius(view: &ObjectView) -> Vec<f32> {
++    let projection = &view.projection;
++    let dx = (projection.horizontal_range[1] - projection.horizontal_range[0]).abs()
++        / (view.width - 1).max(1) as f32;
++    let dy = (projection.vertical_range[1] - projection.vertical_range[0]).abs()
++        / (view.height - 1).max(1) as f32;
++    let mut radius = vec![0.0; view.alpha.len()];
++    for y in 0..view.height {
++        for x in 0..view.width {
++            let i = y * view.width + x;
++            if view.alpha[i] >= 128 {
++                let left = if x == 0 { 0.0 } else { radius[i - 1] };
++                let up = if y == 0 { 0.0 } else { radius[i - view.width] };
++                radius[i] = (left + dx).min(up + dy);
++            }
++        }
++    }
++    for y in (0..view.height).rev() {
++        for x in (0..view.width).rev() {
++            let i = y * view.width + x;
++            let right = if x + 1 == view.width { 0.0 } else { radius[i + 1] };
++            let down = if y + 1 == view.height { 0.0 } else { radius[i + view.width] };
++            radius[i] = radius[i].min(right + dx).min(down + dy);
++        }
++    }
++    radius
++}
++
+ pub fn build_object_field(request: &ObjectRequest) -> Result<ObjectField, String> {
+     request.validate()?;
+     let shape = request.resolution.map(|cells| cells + 3);
+@@ -68,6 +98,16 @@
+         bounds: request.bounds.clone(),
+         resolution: request.resolution,
+     };
++    let center = std::array::from_fn(|i| (request.bounds.min[i] + request.bounds.max[i]) * 0.5);
++    let single_view = match request.views.as_slice() {
++        [view] => {
++            let normal = view.projection.outward;
++            let step: f32 = (0..3).map(|i| normal[i].abs()
++                * (request.bounds.max[i] - request.bounds.min[i]) / request.resolution[i] as f32).sum();
++            Some((view, silhouette_radius(view), dot(center, normal), step))
++        }
++        _ => None,
++    };
+     for z in 1..shape[2] - 1 {
+         for y in 1..shape[1] - 1 {
+             for x in 1..shape[0] - 1 {
+@@ -78,7 +118,16 @@
+                     .map(|view| sample_alpha(view, projected_uv(point, view)) - 0.5)
+                     .fold(f32::INFINITY, f32::min);
+                 let index = field.index(x, y, z);
+-                field.values[index] = confidence;
++                field.values[index] = if let Some((view, radius, mid, step)) = &single_view {
++                    let uv = projected_uv(point, view);
++                    let px = (uv[0].clamp(0.0, 1.0) * (view.width - 1) as f32).round() as usize;
++                    let py = (uv[1].clamp(0.0, 1.0) * (view.height - 1) as f32).round() as usize;
++                    let half_depth = radius[py * view.width + px].max(step * 0.55);
++                    let offset = (dot(point, view.projection.outward) - mid).abs();
++                    confidence.min((half_depth - offset) / step)
++                } else {
++                    confidence
++                };
+             }
+         }
+     }
+Index: core-mind/records/step-13-i-six-view-model.json
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>{\r\n  \"record_id\": \"step-13-i-six-view-model\",\r\n  \"step_id\": \"13\",\r\n  \"module\": \"object_quality\",\r\n  \"kind\": \"model_generation\",\r\n  \"status\": \"browser_rejected\",\r\n  \"observed\": [\r\n    \"Generated an Enhanced six-view GLB from the saved 640x640 front, back, right, left, top and bottom PNGs.\",\r\n    \"Generated GLB size is 87308328 bytes.\",\r\n    \"Generated GLB has 365314 vertices and 730628 triangles.\",\r\n    \"The UV stage reported 510603 projected faces and 7564325 visible texels.\",\r\n    \"The Rust engine health endpoint responded successfully.\",\r\n    \"Quality and Enhanced modes require both positive_z and negative_z in UI multi-view reconstruction.\",\r\n    \"A browser screenshot showed a sparse/fragmented side or back render with white atlas shards instead of a clean complete suit.\"\r\n  ],\r\n  \"inferred\": [\r\n    \"The six source views should provide independent front, back and side texture ownership.\",\r\n    \"Browser visual acceptance is required before final quality claims.\"\r\n  ],\r\n  \"limitations\": [\r\n    \"The browser view remains unacceptable: sparse texture and white surface shards are visible.\",\r\n    \"The final camera orientation did not establish which exact front/back source owns the sparse region.\",\r\n    \"Real face and suit correspondence remains visually unverified.\"\r\n  ],\r\n  \"artifacts\": [\r\n    {\r\n      \"path\": \"outputs/step-13/man-suit-six-view-enhanced.glb\",\r\n      \"role\": \"generated_model\"\r\n    },\r\n    {\r\n      \"path\": \"outputs/step-13/man-suit-six-view-enhanced-report.json\",\r\n      \"role\": \"generation_report\"\r\n    },\r\n    {\r\n      \"path\": \"scripts/generate_six_view_quality.py\",\r\n      \"role\": \"generator\"\r\n    }\r\n  ],\r\n  \"model_training\": false,\r\n  \"recorded_at\": \"2026-12-02T17:26:56.000Z\"\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/core-mind/records/step-13-i-six-view-model.json b/core-mind/records/step-13-i-six-view-model.json
+--- a/core-mind/records/step-13-i-six-view-model.json	(revision e5243b1b9ab1a63b3121275c4e89b0acc4eae9c7)
++++ b/core-mind/records/step-13-i-six-view-model.json	(date 1796217553107)
+@@ -2,7 +2,7 @@
+   "record_id": "step-13-i-six-view-model",
+   "step_id": "13",
+   "module": "object_quality",
+-  "kind": "model_generation",
++  "kind": "reference",
+   "status": "browser_rejected",
+   "observed": [
+     "Generated an Enhanced six-view GLB from the saved 640x640 front, back, right, left, top and bottom PNGs.",
+@@ -25,17 +25,18 @@
+   "artifacts": [
+     {
+       "path": "outputs/step-13/man-suit-six-view-enhanced.glb",
+-      "role": "generated_model"
++      "role": "output"
+     },
+     {
+       "path": "outputs/step-13/man-suit-six-view-enhanced-report.json",
+-      "role": "generation_report"
++      "role": "report"
+     },
+     {
+       "path": "scripts/generate_six_view_quality.py",
+-      "role": "generator"
++      "role": "source"
+     }
+   ],
++  "evidence": [],
+   "model_training": false,
+   "recorded_at": "2026-12-02T17:26:56.000Z"
+ }
+Index: web/src/app/object-volume-state.ts
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import {Injectable,signal} from '@angular/core';\r\n\r\nexport type SharedObjectVolume={bits:Uint8Array;metadata:string};\r\n@Injectable({providedIn:'root'})\r\nexport class ObjectVolumeState {\r\n  readonly current=signal<SharedObjectVolume|null>(null);\r\n  set(bits:Uint8Array,metadata:string):void{this.current.set({bits,metadata});}\r\n  clear():void{this.current.set(null);}\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/web/src/app/object-volume-state.ts b/web/src/app/object-volume-state.ts
+--- a/web/src/app/object-volume-state.ts	(revision e5243b1b9ab1a63b3121275c4e89b0acc4eae9c7)
++++ b/web/src/app/object-volume-state.ts	(date 1796231369833)
+@@ -1,9 +1,11 @@
+-import {Injectable,signal} from '@angular/core';
++import { Injectable, signal } from '@angular/core';
+ 
+-export type SharedObjectVolume={bits:Uint8Array;metadata:string};
+-@Injectable({providedIn:'root'})
++export type SharedObjectVolume = { bits: Uint8Array; metadata: string };
++export type SharedObjectDepth = { normalized: Float32Array; validity: Uint8Array; width: number; height: number };
++@Injectable({ providedIn: 'root' })
+ export class ObjectVolumeState {
+-  readonly current=signal<SharedObjectVolume|null>(null);
+-  set(bits:Uint8Array,metadata:string):void{this.current.set({bits,metadata});}
+-  clear():void{this.current.set(null);}
++  readonly current = signal<SharedObjectVolume | null>(null);
++  readonly depth = signal<SharedObjectDepth | null>(null);
++  set(bits: Uint8Array, metadata: string): void { this.current.set({ bits, metadata }); }
++  clear(): void { this.current.set(null); }
+ }
+Index: core-mind/records/step-13-i-front-back-face-ownership.json
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>{\r\n  \"record_id\": \"step-13-i-front-back-face-ownership\",\r\n  \"step_id\": \"13\",\r\n  \"module\": \"object_uv\",\r\n  \"kind\": \"implementation_verification\",\r\n  \"status\": \"implemented_pending_real_multiview_visual_review\",\r\n  \"observed\": [\r\n    \"The Quality UV pipeline previously could select one face-level source view and could leave its opposite face without the matching calibrated source.\",\r\n    \"The Quality UV bake now evaluates every texture candidate per UV texel and uses the first source view that is opaque, visible and valid for that texel.\",\r\n    \"The six calibrated views remain independent: front, back, left, right, top and bottom textures can own different visible surfaces.\",\r\n    \"Angular Quality Mode now requires positive_Z and negative_Z files in multi-view mode.\",\r\n    \"A cube projection regression test confirms all six faces receive their matching six views.\",\r\n    \"A tetrahedral front/back test confirms both source IDs can participate.\",\r\n    \"Angular now checks +Z and -Z before generic view-count validation for Quality and Enhanced multi-view mode.\",\r\n    \"Rust workspace passed 101 core tests and 7 service tests.\",\r\n    \"Angular build and 5 Angular tests passed.\"\r\n  ],\r\n  \"inferred\": [\r\n    \"The new fallback should prevent a front-only or back-only source from silently filling unrelated body faces.\",\r\n    \"Visual correctness still depends on calibrated projections, silhouettes and real source-image alignment.\"\r\n  ],\r\n  \"limitations\": [\r\n    \"No real six-view photograph or calibrated face set was used in this verification.\",\r\n    \"No final browser visual acceptance is claimed.\",\r\n    \"Per-texel fallback can expose genuine occlusion or depth gaps instead of inventing a source color.\"\r\n  ],\r\n  \"artifacts\": [\r\n    {\r\n      \"path\": \"engine/src/object_uv.rs\",\r\n      \"role\": \"source\"\r\n    },\r\n    {\r\n      \"path\": \"web/src/app/app.ts\",\r\n      \"role\": \"source\"\r\n    },\r\n    {\r\n      \"path\": \"service/src/main.rs\",\r\n      \"role\": \"service_test_fix\"\r\n    }\r\n  ],\r\n  \"evidence\": [\r\n    {\r\n      \"command\": \"cargo test --workspace --no-fail-fast\",\r\n      \"result\": \"101 core tests and 7 service tests passed\"\r\n    },\r\n    {\r\n      \"command\": \"ng build\",\r\n      \"result\": \"Angular production build passed\"\r\n    },\r\n    {\r\n      \"command\": \"ng test --watch=false\",\r\n      \"result\": \"5 Angular tests passed\"\r\n    }\r\n  ],\r\n  \"model_training\": false,\r\n  \"recorded_at\": \"2026-12-02T16:57:00.000Z\"\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/core-mind/records/step-13-i-front-back-face-ownership.json b/core-mind/records/step-13-i-front-back-face-ownership.json
+--- a/core-mind/records/step-13-i-front-back-face-ownership.json	(revision e5243b1b9ab1a63b3121275c4e89b0acc4eae9c7)
++++ b/core-mind/records/step-13-i-front-back-face-ownership.json	(date 1796217553101)
+@@ -2,7 +2,7 @@
+   "record_id": "step-13-i-front-back-face-ownership",
+   "step_id": "13",
+   "module": "object_uv",
+-  "kind": "implementation_verification",
++  "kind": "verification",
+   "status": "implemented_pending_real_multiview_visual_review",
+   "observed": [
+     "The Quality UV pipeline previously could select one face-level source view and could leave its opposite face without the matching calibrated source.",
+@@ -35,21 +35,24 @@
+     },
+     {
+       "path": "service/src/main.rs",
+-      "role": "service_test_fix"
++      "role": "source"
+     }
+   ],
+   "evidence": [
+     {
+       "command": "cargo test --workspace --no-fail-fast",
+-      "result": "101 core tests and 7 service tests passed"
++      "result": "pass",
++      "detail": "101 core tests and 7 service tests passed"
+     },
+     {
+       "command": "ng build",
+-      "result": "Angular production build passed"
++      "result": "pass",
++      "detail": "Angular production build passed"
+     },
+     {
+       "command": "ng test --watch=false",
+-      "result": "5 Angular tests passed"
++      "result": "pass",
++      "detail": "5 Angular tests passed"
+     }
+   ],
+   "model_training": false,
+Index: web/src/app/object-volume-workbench.ts
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import {Component,OnDestroy,inject,signal} from '@angular/core';\r\nimport {FormsModule} from '@angular/forms';\r\nimport {ObjectVolumeState} from './object-volume-state';\r\n\r\ntype Axis=[number,number,number];\r\ntype Camera={origin:Axis;right:Axis;up:Axis;forward:Axis;projection:'orthographic'|'perspective';\r\n  scale_or_focal:[number,number];principal:[number,number]};\r\ntype InputView={id:string;file?:File;camera:Camera};\r\ntype Result={dimensions:Axis;occupied:number;reprojection:{view_id:string;iou:number}[];method:string;\r\n  inferred_geometry:boolean;elapsed_ms:number;estimated_peak_bytes:number;observed_empty_voxels:number;\r\n  inferred_occupied_voxels:number;unknown_voxels:number};\r\nconst presets:InputView[]=[\r\n  {id:'front',camera:{origin:[0,0,2],right:[1,0,0],up:[0,1,0],forward:[0,0,-1],projection:'orthographic',scale_or_focal:[2,2],principal:[0,0]}},\r\n  {id:'back',camera:{origin:[0,0,-2],right:[-1,0,0],up:[0,1,0],forward:[0,0,1],projection:'orthographic',scale_or_focal:[2,2],principal:[0,0]}},\r\n  {id:'right',camera:{origin:[2,0,0],right:[0,0,-1],up:[0,1,0],forward:[-1,0,0],projection:'orthographic',scale_or_focal:[2,2],principal:[0,0]}},\r\n  {id:'left',camera:{origin:[-2,0,0],right:[0,0,1],up:[0,1,0],forward:[1,0,0],projection:'orthographic',scale_or_focal:[2,2],principal:[0,0]}},\r\n  {id:'top',camera:{origin:[0,2,0],right:[1,0,0],up:[0,0,-1],forward:[0,-1,0],projection:'orthographic',scale_or_focal:[2,2],principal:[0,0]}},\r\n  {id:'bottom',camera:{origin:[0,-2,0],right:[1,0,0],up:[0,0,1],forward:[0,1,0],projection:'orthographic',scale_or_focal:[2,2],principal:[0,0]}}\r\n];\r\n@Component({selector:'app-object-volume-workbench',imports:[FormsModule],template:`\r\n<section class=\"volume-panel\" aria-labelledby=\"volume-title\">\r\n  <p>STEP 06 · LOCAL WASM</p><h2 id=\"volume-title\">Object Volume Engine</h2>\r\n  <p>Single-view output is inferred thickness. Calibrated silhouettes constrain a visual hull; hidden surfaces remain inferred.</p>\r\n  <div class=\"volume-controls\">\r\n    <label>Mode <select [(ngModel)]=\"mode\"><option value=\"single\">Single-view proxy</option><option value=\"hull\">Multi-view visual hull</option>\r\n      <option value=\"tsdf\">Depth fusion (adapter required)</option><option value=\"ai\">Intelligent (adapter required)</option></select></label>\r\n    <label>Width X <input type=\"number\" min=\"1\" max=\"512\" [(ngModel)]=\"width\" /></label>\r\n    <label>Height Y <input type=\"number\" min=\"1\" max=\"512\" [(ngModel)]=\"height\" /></label>\r\n    <label>Depth Z <input type=\"number\" min=\"2\" max=\"512\" [(ngModel)]=\"depth\" /></label>\r\n    <label>Memory budget MiB <input type=\"number\" min=\"4\" max=\"1024\" [(ngModel)]=\"budget\" /></label>\r\n    <label>Thickness <input type=\"number\" min=\"0\" max=\"1\" step=\"0.01\" [(ngModel)]=\"thickness\" /></label>\r\n    <label>Front adjustment <input type=\"number\" min=\"-1\" max=\"1\" step=\"0.05\" [(ngModel)]=\"frontAdjust\" /></label>\r\n    <label>Back adjustment <input type=\"number\" min=\"-1\" max=\"1\" step=\"0.05\" [(ngModel)]=\"backAdjust\" /></label>\r\n  </div>\r\n  <p>Upload separate, aligned masks. A transparent PNG uses alpha ≥128. An opaque grayscale mask uses brightness ≥128.</p>\r\n  <div class=\"volume-views\">@for (view of views; track view.id) {\r\n    <label>{{view.id}} mask <input type=\"file\" accept=\"image/png,.png\" (change)=\"choose(view,$event)\" /></label>\r\n  }</div>\r\n  <label>Camera JSON (optional, per-view calibration) <textarea rows=\"5\" [(ngModel)]=\"cameraJson\" placeholder=\"Paste an array of camera records keyed by id\"></textarea></label>\r\n  @if (mode==='single') {<label>Aligned normalized Float32 depth proxy (optional; defaults to constant 1)\r\n    <input type=\"file\" accept=\".f32,.bin\" (change)=\"chooseDepth($event)\" /></label>}\r\n  <div><button type=\"button\" (click)=\"run()\" [disabled]=\"busy()\">Reconstruct volume</button>\r\n    <button type=\"button\" (click)=\"cancel()\" [disabled]=\"!busy()\">Cancel</button></div>\r\n  <p role=\"status\">{{status()}}</p>\r\n  @if (result()) {<p>Occupied {{result()!.occupied}} voxels · {{result()!.method}} · {{elapsed().toFixed(1)}} ms browser call · estimated {{result()!.estimated_peak_bytes}} bytes</p>\r\n    <p>Geometry inferred: {{result()!.inferred_geometry}}. Silhouette IoU is not physical 3D accuracy.</p>\r\n    <p>Observed empty: {{result()!.observed_empty_voxels}} · Inferred occupied: {{result()!.inferred_occupied_voxels}} · Unknown: {{result()!.unknown_voxels}}</p>\r\n    @for (item of result()!.reprojection; track item.view_id) {<span>{{item.view_id}} IoU {{item.iou.toFixed(3)}} · </span>}\r\n    <div class=\"volume-previews\"><div>Front <canvas></canvas></div><div>Back <canvas></canvas></div>\r\n      <div>Right <canvas></canvas></div><div>Left <canvas></canvas></div>\r\n      <div>Top <canvas></canvas></div><div>Bottom <canvas></canvas></div></div>\r\n    <button type=\"button\" (click)=\"download('rle')\">Download compressed volume</button>\r\n    <button type=\"button\" (click)=\"download('bits')\">Download bit-packed volume</button>\r\n    <button type=\"button\" (click)=\"download('evidence')\">Download evidence map</button>\r\n    <button type=\"button\" (click)=\"download('json')\">Download metadata JSON</button>\r\n  }\r\n</section>`,styles:[`.volume-panel{border:1px solid #355b6b;border-radius:16px;padding:24px;margin:18px 0;background:#102938;color:#e6f5f8}\r\n.volume-panel p{color:#b9d0d8}.volume-controls,.volume-views,.volume-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}\r\n.volume-panel label{display:grid;gap:6px}.volume-panel input,.volume-panel select,.volume-panel textarea{background:#081b27;color:#fff;border:1px solid #5b8492;padding:6px;max-width:100%}\r\n.volume-panel button{margin:8px 8px 8px 0;padding:8px}.volume-previews canvas{max-width:100%;image-rendering:pixelated;background:#000}`]})\r\nexport class ObjectVolumeWorkbench implements OnDestroy {\r\n  private readonly volumeState=inject(ObjectVolumeState);\r\n  protected views=presets.map(v=>({...v}));protected mode:'single'|'hull'|'tsdf'|'ai'='single';\r\n  protected width=256;protected height=384;protected depth=96;protected budget=64;protected thickness=.92;\r\n  protected frontAdjust=0;protected backAdjust=0;protected cameraJson='';\r\n  protected busy=signal(false);protected status=signal('Upload object masks to begin.');protected result=signal<Result|null>(null);\r\n  protected elapsed=signal(0);private worker?:Worker;private bits?:Uint8Array;private rle?:Uint8Array;private evidence?:Uint8Array;private metadata?:string;\r\n  private projections?:{x:Uint8Array;y:Uint8Array;z:Uint8Array};private depthFile?:File;\r\n  private invalidate():void{this.worker?.terminate();this.worker=undefined;this.busy.set(false);this.result.set(null);\r\n    this.bits=undefined;this.rle=undefined;this.evidence=undefined;this.metadata=undefined;this.projections=undefined;this.volumeState.clear();}\r\n  protected choose(view:InputView,event:Event):void{this.invalidate();view.file=(event.target as HTMLInputElement).files?.[0];}\r\n  protected chooseDepth(event:Event):void{this.invalidate();this.depthFile=(event.target as HTMLInputElement).files?.[0];}\r\n  private async mask(file:File):Promise<{width:number;height:number;mask:number[]}>{\r\n    if(file.type!=='image/png'||file.size>8*1024*1024)throw Error('Use a PNG mask under 8 MiB.');\r\n    const bitmap=await createImageBitmap(file);try{if(bitmap.width*bitmap.height>16_777_216)throw Error('Mask dimensions exceed limit.');\r\n      const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;\r\n      const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Canvas unavailable.');\r\n      ctx.drawImage(bitmap,0,0);const rgba=ctx.getImageData(0,0,bitmap.width,bitmap.height).data;\r\n      let opaque=true;for(let i=3;i<rgba.length;i+=4)if(rgba[i]!==255){opaque=false;break;}\r\n      const mask=new Array<number>(bitmap.width*bitmap.height);for(let i=0;i<mask.length;i++)mask[i]=opaque?\r\n        ((rgba[i*4]+rgba[i*4+1]+rgba[i*4+2])/3>=128?255:0):(rgba[i*4+3]>=128?255:0);\r\n      return {width:bitmap.width,height:bitmap.height,mask};\r\n    }finally{bitmap.close();}\r\n  }\r\n  protected async run():Promise<void>{if(this.busy())return;try{\r\n    if(this.mode==='tsdf'||this.mode==='ai')throw Error('This mode requires an independent adapter and calibrated input. No model is loaded.');\r\n    const selected=this.views.filter(v=>v.file);if(selected.length<(this.mode==='single'?1:2))throw Error('Add enough separate view masks.');\r\n    if(![this.width,this.height,this.depth,this.budget].every(Number.isInteger)||this.depth<2||Math.min(this.width,this.height,this.budget)<1)\r\n      throw Error('Invalid dimensions or memory budget.');\r\n    if(this.cameraJson){const configs=JSON.parse(this.cameraJson) as {id:string;camera:Camera}[];\r\n      for(const entry of configs){const view=selected.find(v=>v.id===entry.id);if(view)view.camera=entry.camera;}}\r\n    const views=[];for(const view of selected){const mask=await this.mask(view.file!);views.push({id:view.id,...mask,camera:view.camera});}\r\n    const config={dimensions:[this.width,this.height,this.depth],bounds_min:[-1,-1,-1],bounds_max:[1,1,1],\r\n      max_bytes:this.budget*1048576,chunk_voxels:65536,thickness:this.thickness,front_adjust:this.frontAdjust,back_adjust:this.backAdjust};\r\n    let depth:Float32Array|undefined,validity:Uint8Array|undefined;\r\n    if(this.mode==='single'){const view=views[0];const n=view.width*view.height;\r\n      if(this.depthFile){const bytes=await this.depthFile.arrayBuffer();if(bytes.byteLength!==n*4)throw Error('Depth F32 dimensions mismatch.');\r\n        depth=new Float32Array(bytes);}else depth=new Float32Array(n).fill(1);\r\n      validity=Uint8Array.from(view.mask,v=>v?255:0);}\r\n    this.invalidate();this.busy.set(true);this.status.set('Processing locally…');\r\n    this.worker=new Worker(new URL('./object-volume.worker',import.meta.url),{type:'module'});\r\n    this.worker.onmessage=(event:MessageEvent)=>{const data=event.data;\r\n      if(data.type==='progress')this.status.set(`Voxel processing ${data.percent}%`);\r\n      else if(data.type==='error'){this.status.set(data.message);this.cancel(false);}\r\n      else if(data.type==='result'){this.bits=data.bits;this.rle=data.rle;this.evidence=data.evidence;this.metadata=data.metadata;this.projections={x:data.x,y:data.y,z:data.z};\r\n        this.volumeState.set(data.bits,data.metadata);\r\n        this.result.set(JSON.parse(data.metadata));this.elapsed.set(data.elapsedMs);this.status.set('Volume and projections ready.');\r\n        this.cancel(false);setTimeout(()=>this.draw(),0);}};\r\n    this.worker.postMessage({type:'run',views:JSON.stringify(views),config:JSON.stringify(config),depth,validity},\r\n      depth&&validity?[depth.buffer,validity.buffer]:[]);\r\n  }catch(error){this.status.set(String(error));this.busy.set(false);}}\r\n  protected cancel(user=true):void{this.worker?.terminate();this.worker=undefined;this.busy.set(false);if(user)this.status.set('Cancelled.');}\r\n  private draw():void{if(!this.projections)return;const canvases=document.querySelectorAll<HTMLCanvasElement>('.volume-previews canvas');\r\n    const result=this.result();if(!result)return;const [x,y,z]=result.dimensions;\r\n    [[this.projections.z,x,y,false,false],[this.projections.z,x,y,true,false],\r\n      [this.projections.x,z,y,true,false],[this.projections.x,z,y,false,false],\r\n      [this.projections.y,x,z,false,false],[this.projections.y,x,z,false,true]].forEach(([pixels,w,h,flipX,flipY],index)=>{\r\n      const canvas=canvases[index];if(!canvas)return;canvas.width=Number(w);canvas.height=Number(h);\r\n      const ctx=canvas.getContext('2d');if(!ctx)return;const image=ctx.createImageData(canvas.width,canvas.height);\r\n      for(let row=0;row<canvas.height;row++)for(let column=0;column<canvas.width;column++){\r\n        const sourceRow=flipY?canvas.height-1-row:row,sourceColumn=flipX?canvas.width-1-column:column;\r\n        const value=(pixels as Uint8Array)[sourceRow*canvas.width+sourceColumn];\r\n        image.data.set([value,value,value,255],(row*canvas.width+column)*4);}\r\n      ctx.putImageData(image,0,0);});}\r\n  protected download(kind:'bits'|'rle'|'evidence'|'json'):void{const data=kind==='bits'?this.bits:kind==='rle'?this.rle:kind==='evidence'?this.evidence:this.metadata;if(!data)return;\r\n    const blob=new Blob([kind==='json'?data as string:Uint8Array.from(data as Uint8Array)],\r\n      {type:kind==='json'?'application/json':'application/octet-stream'});\r\n    const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;\r\n    link.download=kind==='bits'?'object-volume-bitpacked.bin':kind==='rle'?'object-volume.rle':\r\n      kind==='evidence'?'object-volume-evidence-u8.bin':'object-volume-metadata.json';\r\n    link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}\r\n  ngOnDestroy():void{this.worker?.terminate();this.worker=undefined;}\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/web/src/app/object-volume-workbench.ts b/web/src/app/object-volume-workbench.ts
+--- a/web/src/app/object-volume-workbench.ts	(revision e5243b1b9ab1a63b3121275c4e89b0acc4eae9c7)
++++ b/web/src/app/object-volume-workbench.ts	(date 1796231433311)
+@@ -1,23 +1,28 @@
+-import {Component,OnDestroy,inject,signal} from '@angular/core';
+-import {FormsModule} from '@angular/forms';
+-import {ObjectVolumeState} from './object-volume-state';
++import { Component, OnDestroy, inject, signal } from '@angular/core';
++import { FormsModule } from '@angular/forms';
++import { ObjectVolumeState } from './object-volume-state';
+ 
+-type Axis=[number,number,number];
+-type Camera={origin:Axis;right:Axis;up:Axis;forward:Axis;projection:'orthographic'|'perspective';
+-  scale_or_focal:[number,number];principal:[number,number]};
+-type InputView={id:string;file?:File;camera:Camera};
+-type Result={dimensions:Axis;occupied:number;reprojection:{view_id:string;iou:number}[];method:string;
+-  inferred_geometry:boolean;elapsed_ms:number;estimated_peak_bytes:number;observed_empty_voxels:number;
+-  inferred_occupied_voxels:number;unknown_voxels:number};
+-const presets:InputView[]=[
+-  {id:'front',camera:{origin:[0,0,2],right:[1,0,0],up:[0,1,0],forward:[0,0,-1],projection:'orthographic',scale_or_focal:[2,2],principal:[0,0]}},
+-  {id:'back',camera:{origin:[0,0,-2],right:[-1,0,0],up:[0,1,0],forward:[0,0,1],projection:'orthographic',scale_or_focal:[2,2],principal:[0,0]}},
+-  {id:'right',camera:{origin:[2,0,0],right:[0,0,-1],up:[0,1,0],forward:[-1,0,0],projection:'orthographic',scale_or_focal:[2,2],principal:[0,0]}},
+-  {id:'left',camera:{origin:[-2,0,0],right:[0,0,1],up:[0,1,0],forward:[1,0,0],projection:'orthographic',scale_or_focal:[2,2],principal:[0,0]}},
+-  {id:'top',camera:{origin:[0,2,0],right:[1,0,0],up:[0,0,-1],forward:[0,-1,0],projection:'orthographic',scale_or_focal:[2,2],principal:[0,0]}},
+-  {id:'bottom',camera:{origin:[0,-2,0],right:[1,0,0],up:[0,0,1],forward:[0,1,0],projection:'orthographic',scale_or_focal:[2,2],principal:[0,0]}}
++type Axis = [number, number, number];
++type Camera = {
++  origin: Axis; right: Axis; up: Axis; forward: Axis; projection: 'orthographic' | 'perspective';
++  scale_or_focal: [number, number]; principal: [number, number]
++};
++type InputView = { id: string; file?: File; camera: Camera };
++type Result = {
++  dimensions: Axis; occupied: number; reprojection: { view_id: string; iou: number }[]; method: string;
++  inferred_geometry: boolean; elapsed_ms: number; estimated_peak_bytes: number; observed_empty_voxels: number;
++  inferred_occupied_voxels: number; unknown_voxels: number
++};
++const presets: InputView[] = [
++  { id: 'front', camera: { origin: [0, 0, 2], right: [1, 0, 0], up: [0, 1, 0], forward: [0, 0, -1], projection: 'orthographic', scale_or_focal: [2, 2], principal: [0, 0] } },
++  { id: 'back', camera: { origin: [0, 0, -2], right: [-1, 0, 0], up: [0, 1, 0], forward: [0, 0, 1], projection: 'orthographic', scale_or_focal: [2, 2], principal: [0, 0] } },
++  { id: 'right', camera: { origin: [2, 0, 0], right: [0, 0, -1], up: [0, 1, 0], forward: [-1, 0, 0], projection: 'orthographic', scale_or_focal: [2, 2], principal: [0, 0] } },
++  { id: 'left', camera: { origin: [-2, 0, 0], right: [0, 0, 1], up: [0, 1, 0], forward: [1, 0, 0], projection: 'orthographic', scale_or_focal: [2, 2], principal: [0, 0] } },
++  { id: 'top', camera: { origin: [0, 2, 0], right: [1, 0, 0], up: [0, 0, -1], forward: [0, -1, 0], projection: 'orthographic', scale_or_focal: [2, 2], principal: [0, 0] } },
++  { id: 'bottom', camera: { origin: [0, -2, 0], right: [1, 0, 0], up: [0, 0, 1], forward: [0, 1, 0], projection: 'orthographic', scale_or_focal: [2, 2], principal: [0, 0] } }
+ ];
+-@Component({selector:'app-object-volume-workbench',imports:[FormsModule],template:`
++@Component({
++  selector: 'app-object-volume-workbench', imports: [FormsModule], template:`
+ <section class="volume-panel" aria-labelledby="volume-title">
+   <p>STEP 06 · LOCAL WASM</p><h2 id="volume-title">Object Volume Engine</h2>
+   <p>Single-view output is inferred thickness. Calibrated silhouettes constrain a visual hull; hidden surfaces remain inferred.</p>
+@@ -54,80 +59,111 @@
+     <button type="button" (click)="download('evidence')">Download evidence map</button>
+     <button type="button" (click)="download('json')">Download metadata JSON</button>
+   }
+-</section>`,styles:[`.volume-panel{border:1px solid #355b6b;border-radius:16px;padding:24px;margin:18px 0;background:#102938;color:#e6f5f8}
++</section>`, styles: [`.volume-panel{border:1px solid #355b6b;border-radius:16px;padding:24px;margin:18px 0;background:#102938;color:#e6f5f8}
+ .volume-panel p{color:#b9d0d8}.volume-controls,.volume-views,.volume-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}
+ .volume-panel label{display:grid;gap:6px}.volume-panel input,.volume-panel select,.volume-panel textarea{background:#081b27;color:#fff;border:1px solid #5b8492;padding:6px;max-width:100%}
+-.volume-panel button{margin:8px 8px 8px 0;padding:8px}.volume-previews canvas{max-width:100%;image-rendering:pixelated;background:#000}`]})
++.volume-panel button{margin:8px 8px 8px 0;padding:8px}.volume-previews canvas{max-width:100%;image-rendering:pixelated;background:#000}`]
++})
+ export class ObjectVolumeWorkbench implements OnDestroy {
+-  private readonly volumeState=inject(ObjectVolumeState);
+-  protected views=presets.map(v=>({...v}));protected mode:'single'|'hull'|'tsdf'|'ai'='single';
+-  protected width=256;protected height=384;protected depth=96;protected budget=64;protected thickness=.92;
+-  protected frontAdjust=0;protected backAdjust=0;protected cameraJson='';
+-  protected busy=signal(false);protected status=signal('Upload object masks to begin.');protected result=signal<Result|null>(null);
+-  protected elapsed=signal(0);private worker?:Worker;private bits?:Uint8Array;private rle?:Uint8Array;private evidence?:Uint8Array;private metadata?:string;
+-  private projections?:{x:Uint8Array;y:Uint8Array;z:Uint8Array};private depthFile?:File;
+-  private invalidate():void{this.worker?.terminate();this.worker=undefined;this.busy.set(false);this.result.set(null);
+-    this.bits=undefined;this.rle=undefined;this.evidence=undefined;this.metadata=undefined;this.projections=undefined;this.volumeState.clear();}
+-  protected choose(view:InputView,event:Event):void{this.invalidate();view.file=(event.target as HTMLInputElement).files?.[0];}
+-  protected chooseDepth(event:Event):void{this.invalidate();this.depthFile=(event.target as HTMLInputElement).files?.[0];}
+-  private async mask(file:File):Promise<{width:number;height:number;mask:number[]}>{
+-    if(file.type!=='image/png'||file.size>8*1024*1024)throw Error('Use a PNG mask under 8 MiB.');
+-    const bitmap=await createImageBitmap(file);try{if(bitmap.width*bitmap.height>16_777_216)throw Error('Mask dimensions exceed limit.');
+-      const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+-      const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Canvas unavailable.');
+-      ctx.drawImage(bitmap,0,0);const rgba=ctx.getImageData(0,0,bitmap.width,bitmap.height).data;
+-      let opaque=true;for(let i=3;i<rgba.length;i+=4)if(rgba[i]!==255){opaque=false;break;}
+-      const mask=new Array<number>(bitmap.width*bitmap.height);for(let i=0;i<mask.length;i++)mask[i]=opaque?
+-        ((rgba[i*4]+rgba[i*4+1]+rgba[i*4+2])/3>=128?255:0):(rgba[i*4+3]>=128?255:0);
+-      return {width:bitmap.width,height:bitmap.height,mask};
+-    }finally{bitmap.close();}
++  private readonly volumeState = inject(ObjectVolumeState);
++  protected views = presets.map(v => ({ ...v })); protected mode: 'single' | 'hull' | 'tsdf' | 'ai' = 'single';
++  protected width = 256; protected height = 384; protected depth = 96; protected budget = 64; protected thickness = .92;
++  protected frontAdjust = 0; protected backAdjust = 0; protected cameraJson = '';
++  protected busy = signal(false); protected status = signal('Upload object masks to begin.'); protected result = signal<Result | null>(null);
++  protected elapsed = signal(0); private worker?: Worker; private bits?: Uint8Array; private rle?: Uint8Array; private evidence?: Uint8Array; private metadata?: string;
++  private projections?: { x: Uint8Array; y: Uint8Array; z: Uint8Array }; private depthFile?: File;
++  private invalidate(): void {
++    this.worker?.terminate(); this.worker = undefined; this.busy.set(false); this.result.set(null);
++    this.bits = undefined; this.rle = undefined; this.evidence = undefined; this.metadata = undefined; this.projections = undefined; this.volumeState.clear();
++  }
++  protected choose(view: InputView, event: Event): void { this.invalidate(); view.file = (event.target as HTMLInputElement).files?.[0]; }
++  protected chooseDepth(event: Event): void { this.invalidate(); this.depthFile = (event.target as HTMLInputElement).files?.[0]; }
++  private async mask(file: File): Promise<{ width: number; height: number; mask: number[] }> {
++    if (file.type !== 'image/png' || file.size > 8 * 1024 * 1024) throw Error('Use a PNG mask under 8 MiB.');
++    const bitmap = await createImageBitmap(file); try {
++      if (bitmap.width * bitmap.height > 16_777_216) throw Error('Mask dimensions exceed limit.');
++      const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
++      const ctx = canvas.getContext('2d', { willReadFrequently: true }); if (!ctx) throw Error('Canvas unavailable.');
++      ctx.drawImage(bitmap, 0, 0); const rgba = ctx.getImageData(0, 0, bitmap.width, bitmap.height).data;
++      let opaque = true; for (let i = 3; i < rgba.length; i += 4)if (rgba[i] !== 255) { opaque = false; break; }
++      const mask = new Array<number>(bitmap.width * bitmap.height); for (let i = 0; i < mask.length; i++)mask[i] = opaque ?
++        ((rgba[i * 4] + rgba[i * 4 + 1] + rgba[i * 4 + 2]) / 3 >= 128 ? 255 : 0) : (rgba[i * 4 + 3] >= 128 ? 255 : 0);
++      return { width: bitmap.width, height: bitmap.height, mask };
++    } finally { bitmap.close(); }
+   }
+-  protected async run():Promise<void>{if(this.busy())return;try{
+-    if(this.mode==='tsdf'||this.mode==='ai')throw Error('This mode requires an independent adapter and calibrated input. No model is loaded.');
+-    const selected=this.views.filter(v=>v.file);if(selected.length<(this.mode==='single'?1:2))throw Error('Add enough separate view masks.');
+-    if(![this.width,this.height,this.depth,this.budget].every(Number.isInteger)||this.depth<2||Math.min(this.width,this.height,this.budget)<1)
+-      throw Error('Invalid dimensions or memory budget.');
+-    if(this.cameraJson){const configs=JSON.parse(this.cameraJson) as {id:string;camera:Camera}[];
+-      for(const entry of configs){const view=selected.find(v=>v.id===entry.id);if(view)view.camera=entry.camera;}}
+-    const views=[];for(const view of selected){const mask=await this.mask(view.file!);views.push({id:view.id,...mask,camera:view.camera});}
+-    const config={dimensions:[this.width,this.height,this.depth],bounds_min:[-1,-1,-1],bounds_max:[1,1,1],
+-      max_bytes:this.budget*1048576,chunk_voxels:65536,thickness:this.thickness,front_adjust:this.frontAdjust,back_adjust:this.backAdjust};
+-    let depth:Float32Array|undefined,validity:Uint8Array|undefined;
+-    if(this.mode==='single'){const view=views[0];const n=view.width*view.height;
+-      if(this.depthFile){const bytes=await this.depthFile.arrayBuffer();if(bytes.byteLength!==n*4)throw Error('Depth F32 dimensions mismatch.');
+-        depth=new Float32Array(bytes);}else depth=new Float32Array(n).fill(1);
+-      validity=Uint8Array.from(view.mask,v=>v?255:0);}
+-    this.invalidate();this.busy.set(true);this.status.set('Processing locally…');
+-    this.worker=new Worker(new URL('./object-volume.worker',import.meta.url),{type:'module'});
+-    this.worker.onmessage=(event:MessageEvent)=>{const data=event.data;
+-      if(data.type==='progress')this.status.set(`Voxel processing ${data.percent}%`);
+-      else if(data.type==='error'){this.status.set(data.message);this.cancel(false);}
+-      else if(data.type==='result'){this.bits=data.bits;this.rle=data.rle;this.evidence=data.evidence;this.metadata=data.metadata;this.projections={x:data.x,y:data.y,z:data.z};
+-        this.volumeState.set(data.bits,data.metadata);
+-        this.result.set(JSON.parse(data.metadata));this.elapsed.set(data.elapsedMs);this.status.set('Volume and projections ready.');
+-        this.cancel(false);setTimeout(()=>this.draw(),0);}};
+-    this.worker.postMessage({type:'run',views:JSON.stringify(views),config:JSON.stringify(config),depth,validity},
+-      depth&&validity?[depth.buffer,validity.buffer]:[]);
+-  }catch(error){this.status.set(String(error));this.busy.set(false);}}
+-  protected cancel(user=true):void{this.worker?.terminate();this.worker=undefined;this.busy.set(false);if(user)this.status.set('Cancelled.');}
+-  private draw():void{if(!this.projections)return;const canvases=document.querySelectorAll<HTMLCanvasElement>('.volume-previews canvas');
+-    const result=this.result();if(!result)return;const [x,y,z]=result.dimensions;
+-    [[this.projections.z,x,y,false,false],[this.projections.z,x,y,true,false],
+-      [this.projections.x,z,y,true,false],[this.projections.x,z,y,false,false],
+-      [this.projections.y,x,z,false,false],[this.projections.y,x,z,false,true]].forEach(([pixels,w,h,flipX,flipY],index)=>{
+-      const canvas=canvases[index];if(!canvas)return;canvas.width=Number(w);canvas.height=Number(h);
+-      const ctx=canvas.getContext('2d');if(!ctx)return;const image=ctx.createImageData(canvas.width,canvas.height);
+-      for(let row=0;row<canvas.height;row++)for(let column=0;column<canvas.width;column++){
+-        const sourceRow=flipY?canvas.height-1-row:row,sourceColumn=flipX?canvas.width-1-column:column;
+-        const value=(pixels as Uint8Array)[sourceRow*canvas.width+sourceColumn];
+-        image.data.set([value,value,value,255],(row*canvas.width+column)*4);}
+-      ctx.putImageData(image,0,0);});}
+-  protected download(kind:'bits'|'rle'|'evidence'|'json'):void{const data=kind==='bits'?this.bits:kind==='rle'?this.rle:kind==='evidence'?this.evidence:this.metadata;if(!data)return;
+-    const blob=new Blob([kind==='json'?data as string:Uint8Array.from(data as Uint8Array)],
+-      {type:kind==='json'?'application/json':'application/octet-stream'});
+-    const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;
+-    link.download=kind==='bits'?'object-volume-bitpacked.bin':kind==='rle'?'object-volume.rle':
+-      kind==='evidence'?'object-volume-evidence-u8.bin':'object-volume-metadata.json';
+-    link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+-  ngOnDestroy():void{this.worker?.terminate();this.worker=undefined;}
++  protected async run(): Promise<void> {
++    if (this.busy()) return; try {
++      if (this.mode === 'tsdf' || this.mode === 'ai') throw Error('This mode requires an independent adapter and calibrated input. No model is loaded.');
++      const selected = this.views.filter(v => v.file); if (selected.length < (this.mode === 'single' ? 1 : 2)) throw Error('Add enough separate view masks.');
++      if (![this.width, this.height, this.depth, this.budget].every(Number.isInteger) || this.depth < 2 || Math.min(this.width, this.height, this.budget) < 1)
++        throw Error('Invalid dimensions or memory budget.');
++      if (this.cameraJson) {
++        const configs = JSON.parse(this.cameraJson) as { id: string; camera: Camera }[];
++        for (const entry of configs) { const view = selected.find(v => v.id === entry.id); if (view) view.camera = entry.camera; }
++      }
++      const views = []; for (const view of selected) { const mask = await this.mask(view.file!); views.push({ id: view.id, ...mask, camera: view.camera }); }
++      const config = {
++        dimensions: [this.width, this.height, this.depth], bounds_min: [-1, -1, -1], bounds_max: [1, 1, 1],
++        max_bytes: this.budget * 1048576, chunk_voxels: 65536, thickness: this.thickness, front_adjust: this.frontAdjust, back_adjust: this.backAdjust
++      };
++      let depth: Float32Array | undefined, validity: Uint8Array | undefined; let note = 'Processing locally…';
++      if (this.mode === 'single') {
++        const view = views[0]; const n = view.width * view.height;
++        if (this.depthFile) {
++          const bytes = await this.depthFile.arrayBuffer(); if (bytes.byteLength !== n * 4) throw Error('Depth F32 dimensions mismatch.');
++          depth = new Float32Array(bytes);
++        } else {
++          const shared = this.volumeState.depth();
++          if (shared && shared.width === view.width && shared.height === view.height) {
++            depth = new Float32Array(shared.normalized);
++            validity = Uint8Array.from(shared.validity); note = 'Processing locally with Step 05 depth…';
++          }
++          else { depth = new Float32Array(n).fill(1); note = 'No matching Step 05 depth; using constant depth (flat slab)…'; }
++        }
++        validity ??= Uint8Array.from(view.mask, v => v ? 255 : 0);
++      }
++      this.invalidate(); this.busy.set(true); this.status.set(note);
++      this.worker = new Worker(new URL('./object-volume.worker', import.meta.url), { type: 'module' });
++      this.worker.onmessage = (event: MessageEvent) => {
++        const data = event.data;
++        if (data.type === 'progress') this.status.set(`Voxel processing ${data.percent}%`);
++        else if (data.type === 'error') { this.status.set(data.message); this.cancel(false); }
++        else if (data.type === 'result') {
++          this.bits = data.bits; this.rle = data.rle; this.evidence = data.evidence; this.metadata = data.metadata; this.projections = { x: data.x, y: data.y, z: data.z };
++          this.volumeState.set(data.bits, data.metadata);
++          this.result.set(JSON.parse(data.metadata)); this.elapsed.set(data.elapsedMs); this.status.set('Volume and projections ready.');
++          this.cancel(false); setTimeout(() => this.draw(), 0);
++        }
++      };
++      this.worker.postMessage({ type: 'run', views: JSON.stringify(views), config: JSON.stringify(config), depth, validity },
++        depth && validity ? [depth.buffer, validity.buffer] : []);
++    } catch (error) { this.status.set(String(error)); this.busy.set(false); }
++  }
++  protected cancel(user = true): void { this.worker?.terminate(); this.worker = undefined; this.busy.set(false); if (user) this.status.set('Cancelled.'); }
++  private draw(): void {
++    if (!this.projections) return; const canvases = document.querySelectorAll<HTMLCanvasElement>('.volume-previews canvas');
++    const result = this.result(); if (!result) return; const [x, y, z] = result.dimensions;
++    [[this.projections.z, x, y, false, false], [this.projections.z, x, y, true, false],
++    [this.projections.x, z, y, true, false], [this.projections.x, z, y, false, false],
++    [this.projections.y, x, z, false, false], [this.projections.y, x, z, false, true]].forEach(([pixels, w, h, flipX, flipY], index) => {
++      const canvas = canvases[index]; if (!canvas) return; canvas.width = Number(w); canvas.height = Number(h);
++      const ctx = canvas.getContext('2d'); if (!ctx) return; const image = ctx.createImageData(canvas.width, canvas.height);
++      for (let row = 0; row < canvas.height; row++)for (let column = 0; column < canvas.width; column++) {
++        const sourceRow = flipY ? canvas.height - 1 - row : row, sourceColumn = flipX ? canvas.width - 1 - column : column;
++        const value = (pixels as Uint8Array)[sourceRow * canvas.width + sourceColumn];
++        image.data.set([value, value, value, 255], (row * canvas.width + column) * 4);
++      }
++      ctx.putImageData(image, 0, 0);
++    });
++  }
++  protected download(kind: 'bits' | 'rle' | 'evidence' | 'json'): void {
++    const data = kind === 'bits' ? this.bits : kind === 'rle' ? this.rle : kind === 'evidence' ? this.evidence : this.metadata; if (!data) return;
++    const blob = new Blob([kind === 'json' ? data as string : Uint8Array.from(data as Uint8Array)],
++      { type: kind === 'json' ? 'application/json' : 'application/octet-stream' });
++    const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url;
++    link.download = kind === 'bits' ? 'object-volume-bitpacked.bin' : kind === 'rle' ? 'object-volume.rle' :
++      kind === 'evidence' ? 'object-volume-evidence-u8.bin' : 'object-volume-metadata.json';
++    link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
++  }
++  ngOnDestroy(): void { this.worker?.terminate(); this.worker = undefined; }
+ }
+Index: .idea/encodings.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/encodings.xml b/.idea/encodings.xml
+new file mode 100644
+--- /dev/null	(date 1796232686988)
++++ b/.idea/encodings.xml	(date 1796232686988)
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project version="4">
++  <component name="Encoding" addBOMForNewFiles="with BOM under Windows, with no BOM otherwise" />
++</project>
+\ No newline at end of file
+Index: .idea/vcs.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/vcs.xml b/.idea/vcs.xml
+new file mode 100644
+--- /dev/null	(date 1796232728518)
++++ b/.idea/vcs.xml	(date 1796232728518)
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project version="4">
++  <component name="VcsDirectoryMappings">
++    <mapping directory="" vcs="Git" />
++  </component>
++</project>
+\ No newline at end of file
+Index: .idea/inspectionProfiles/Project_Default.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/inspectionProfiles/Project_Default.xml b/.idea/inspectionProfiles/Project_Default.xml
+new file mode 100644
+--- /dev/null	(date 1796232728104)
++++ b/.idea/inspectionProfiles/Project_Default.xml	(date 1796232728104)
+@@ -0,0 +1,6 @@
++<component name="InspectionProjectProfileManager">
++  <profile version="1.0">
++    <option name="myName" value="Project Default" />
++    <inspection_tool class="JvmLinesOfCodeInspection" enabled="true" level="WARNING" enabled_by_default="true" />
++  </profile>
++</component>
+\ No newline at end of file
+Index: .idea/indexLayout.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/indexLayout.xml b/.idea/indexLayout.xml
+new file mode 100644
+--- /dev/null	(date 1796232728492)
++++ b/.idea/indexLayout.xml	(date 1796232728492)
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project version="4">
++  <component name="UserContentModel">
++    <attachedFolders />
++    <explicitIncludes />
++    <explicitExcludes />
++  </component>
++</project>
+\ No newline at end of file
+Index: web/src/app/object-depth-workbench.ts
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import { Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';\r\nimport { FormsModule } from '@angular/forms';\r\n\r\ntype DepthMetadata = {\r\n  method: string; normalization: unknown; units: string; depth_scale: number; gamma: number;\r\n  width: number; height: number; valid_pixels: number; limitations: string[]\r\n};\r\ntype DepthMessage = {\r\n  type: string; stage?: string; percent?: number; message?: string; width?: number; height?: number;\r\n  metadata?: string; normalized?: Float32Array; validity?: Uint8Array; elapsedMs?: number;\r\n  format?: string; bytes?: Uint8Array\r\n};\r\n\r\n@Component({\r\n  selector: 'app-object-depth-workbench', imports: [FormsModule], template:`\r\n<section class=\"depth-panel\" aria-labelledby=\"depth-title\">\r\n  <p>STEP 05 · LOCAL WASM</p><h2 id=\"depth-title\">Object Depth Engine</h2>\r\n  <p>Distance Transform generates a silhouette-derived thickness proxy. It does not measure physical depth or hidden surfaces.</p>\r\n  <div class=\"controls\">\r\n    <label>Original RGBA image <input type=\"file\" accept=\"image/png,image/webp,image/jpeg\" (change)=\"loadImage($event)\" /></label>\r\n    <label>Height map (PNG or raw F32LE) <input type=\"file\" accept=\"image/png,.png,.f32\" (change)=\"loadHeight($event)\" /></label>\r\n    <label>Step 04 boundary JSON (optional) <input type=\"file\" accept=\"application/json,.json\" (change)=\"loadBoundary($event)\" /></label>\r\n  </div>\r\n  <div class=\"controls\">\r\n    <label>Mode <select [(ngModel)]=\"mode\"><option value=\"mathematical\">Distance Transform</option><option value=\"height_map\">User height map</option>\r\n      <option value=\"intelligent\">Intelligent (adapter required)</option><option value=\"multi_view\">Multi-view (Step 06)</option></select></label>\r\n    <label>Width <input type=\"number\" min=\"1\" max=\"4096\" [(ngModel)]=\"width\" /></label>\r\n    <label>Height <input type=\"number\" min=\"1\" max=\"4096\" [(ngModel)]=\"height\" /></label>\r\n    <label>Depth scale <input type=\"number\" min=\"0.001\" step=\"0.05\" [(ngModel)]=\"scale\" /></label>\r\n    <label>Curvature gamma <input type=\"number\" min=\"0.01\" max=\"16\" step=\"0.1\" [(ngModel)]=\"gamma\" /></label>\r\n    <label>Noise area <input type=\"number\" min=\"1\" max=\"10000\" [(ngModel)]=\"noiseArea\" /></label>\r\n    <label>Normalization <select [(ngModel)]=\"normalization\"><option [ngValue]=\"0\">Global maximum</option><option [ngValue]=\"1\">Fixed maximum</option>\r\n      <option [ngValue]=\"2\">Per component</option></select></label>\r\n    @if (normalization===1) {<label>Fixed maximum px <input type=\"number\" min=\"0.001\" step=\"0.1\" [(ngModel)]=\"fixedMaximum\" /></label>}\r\n    <label>Precision <select [(ngModel)]=\"precision\"><option value=\"float32\">Float32</option><option value=\"uint16\">UInt16</option><option value=\"uint8\">UInt8</option></select></label>\r\n    <label>Segments <select [(ngModel)]=\"segmentMode\"><option value=\"basic\">Components</option><option value=\"advanced\">Color regions</option></select></label>\r\n    <label><input type=\"checkbox\" [(ngModel)]=\"smoothing\" /> Edge-aware smoothing</label>\r\n  </div>\r\n  <button type=\"button\" (click)=\"run()\" [disabled]=\"!image||busy()\">Process depth</button>\r\n  <button type=\"button\" (click)=\"cancel()\" [disabled]=\"!busy()\">Cancel</button>\r\n  <p role=\"status\">{{status()}}</p><p>{{summary()}}</p>\r\n  <div class=\"controls\">\r\n    <label>Preview <select [(ngModel)]=\"previewMode\" (change)=\"renderPreview()\"><option value=\"grayscale\">Grayscale</option>\r\n      <option value=\"color\">Color depth</option><option value=\"validity\">Validity mask</option></select></label>\r\n    <label>Manual value <input type=\"number\" min=\"0\" max=\"1\" step=\"0.05\" [(ngModel)]=\"manualValue\" /></label>\r\n    <p>Click a valid pixel in the depth preview to correct its normalized value.</p>\r\n  </div>\r\n  <canvas #preview (pointerdown)=\"correct($event)\" aria-label=\"Interactive object depth map\"></canvas>\r\n  <div class=\"controls\">\r\n    <label>Segment ID <input type=\"number\" min=\"1\" [(ngModel)]=\"segmentId\" /></label>\r\n    <label>Depth offset <input type=\"number\" min=\"-1\" max=\"1\" step=\"0.05\" [(ngModel)]=\"segmentOffset\" /></label>\r\n    <label>Blend radius <input type=\"number\" min=\"0\" max=\"32\" [(ngModel)]=\"blendRadius\" /></label>\r\n    <button type=\"button\" (click)=\"adjustSegment()\" [disabled]=\"!normalized\">Adjust segment</button>\r\n  </div>\r\n  <p>Drag to rotate the sampled surface proxy. This view does not create a final mesh.</p>\r\n  <canvas #surface width=\"640\" height=\"360\" (pointerdown)=\"surfaceDown($event)\" (pointermove)=\"surfaceMove($event)\"\r\n    (pointerup)=\"surfaceUp()\" (pointercancel)=\"surfaceUp()\" aria-label=\"Interactive sampled depth surface preview\"></canvas>\r\n  <div class=\"controls\">\r\n    <button type=\"button\" (click)=\"downloadDepth()\" [disabled]=\"!normalized\">Download {{precision}} depth</button>\r\n    <button type=\"button\" (click)=\"requestExport('validity')\" [disabled]=\"!normalized\">Download validity PNG</button>\r\n    <button type=\"button\" (click)=\"requestExport('json')\" [disabled]=\"!normalized\">Download metadata JSON</button>\r\n  </div>\r\n</section>`, styles: [`\r\n.depth-panel{border:1px solid #244253;border-radius:18px;background:#0e2432;padding:26px;margin-top:18px}\r\n.controls{display:flex;flex-wrap:wrap;gap:12px;margin:15px 0;align-items:center}.controls label{display:flex;gap:6px;align-items:center}\r\n.controls:first-of-type label{display:grid;min-width:0;max-width:100%}.controls:first-of-type input[type=file]{width:100%;min-width:0}\r\n.controls input[type=number]{width:78px}button{background:#63e0ce;color:#08212a;border:0;border-radius:8px;padding:9px;margin-right:7px;cursor:pointer}\r\nbutton:disabled{opacity:.5}canvas{display:block;max-width:100%;margin:10px 0 20px;background:#111;image-rendering:pixelated}\r\n#depth-title{margin-top:5px}\r\n`]\r\n})\r\nexport class ObjectDepthWorkbench implements OnDestroy {\r\n  @ViewChild('preview') preview!: ElementRef<HTMLCanvasElement>;\r\n  @ViewChild('surface') surface!: ElementRef<HTMLCanvasElement>;\r\n  protected image: ImageData | null = null; protected heightFile: File | null = null; protected boundaryJson: string | undefined;\r\n  protected mode = 'mathematical'; protected width = 1024; protected height = 1536; protected scale = 0.5; protected gamma = 0.8;\r\n  protected noiseArea = 3;\r\n  protected normalization = 0; protected fixedMaximum = 100; protected smoothing = false; protected precision = 'float32';\r\n  protected segmentMode = 'basic'; protected previewMode = 'grayscale'; protected manualValue = 0.5; protected segmentId = 1;\r\n  protected segmentOffset = 0.1; protected blendRadius = 3;\r\n  protected status = signal('Choose a local RGBA image.'); protected summary = signal(''); protected busy = signal(false);\r\n  protected normalized: Float32Array | null = null; protected validity: Uint8Array | null = null; protected metadata: DepthMetadata | null = null;\r\n  private worker: Worker | null = null; private yaw = 0.3; private pitch = 0.45; private dragging = false; private lastX = 0; private lastY = 0;\r\n  constructor() { void this.loadConfig(); }\r\n  private async loadConfig(): Promise<void> {\r\n    try {\r\n      const response = await fetch('/object-depth.config.json'); if (!response.ok) return;\r\n      const config = await response.json() as Record<string, unknown>;\r\n      if (config['mode'] === 'distance_transform') this.mode = 'mathematical';\r\n      for (const [key, field] of [['depth_scale', 'scale'], ['gamma', 'gamma'], ['width', 'width'], ['height', 'height']] as const) {\r\n        const value = config[key]; if (typeof value === 'number' && Number.isFinite(value) && value > 0) this[field] = value;\r\n      }\r\n      if (['float32', 'uint16', 'uint8'].includes(String(config['precision']))) this.precision = String(config['precision']);\r\n    } catch {/* Checked-in defaults remain available offline. */ }\r\n  }\r\n  protected async loadImage(event: Event): Promise<void> {\r\n    const file = (event.target as HTMLInputElement).files?.[0]; if (!file) return;\r\n    let bitmap: ImageBitmap | undefined;\r\n    try {\r\n      bitmap = await createImageBitmap(file); if (bitmap.width * bitmap.height > 4_000_000) throw Error('Browser input limit is 4 million pixels.');\r\n      const c = document.createElement('canvas'); c.width = bitmap.width; c.height = bitmap.height; const ctx = c.getContext('2d', { willReadFrequently: true }); if (!ctx) throw Error('Canvas unavailable.');\r\n      ctx.drawImage(bitmap, 0, 0); this.worker?.terminate(); this.worker = null; this.busy.set(false); this.image = ctx.getImageData(0, 0, c.width, c.height);\r\n      this.boundaryJson = undefined; this.normalized = null; this.validity = null; this.metadata = null; this.summary.set('');\r\n      if (this.preview) this.preview.nativeElement.width = this.preview.nativeElement.height = 0;\r\n      this.status.set(`${c.width} × ${c.height} local image ready.`);\r\n    } catch (error) { this.status.set(String(error)); } finally { bitmap?.close(); }\r\n  }\r\n  protected loadHeight(event: Event): void { this.heightFile = (event.target as HTMLInputElement).files?.[0] ?? null; }\r\n  protected async loadBoundary(event: Event): Promise<void> {\r\n    const file = (event.target as HTMLInputElement).files?.[0]; if (!file) return;\r\n    try {\r\n      this.boundaryJson = await file.text(); const data = JSON.parse(this.boundaryJson) as { width: number; height: number };\r\n      if (!this.image || data.width !== this.image.width || data.height !== this.image.height) throw Error('Boundary JSON must align with the loaded image.');\r\n      this.status.set('Step 04 boundary JSON ready.');\r\n    } catch (error) { this.boundaryJson = undefined; this.status.set(String(error)); }\r\n  }\r\n  protected async run(): Promise<void> {\r\n    if (!this.image || this.busy()) return;\r\n    if (this.mode === 'intelligent') { this.status.set('No local ONNX depth adapter is installed.'); return; }\r\n    if (this.mode === 'multi_view') { this.status.set('Calibrated multi-view fusion is reserved for Step 06.'); return; }\r\n    if (this.width * this.height > 4_000_000 || this.width < 1 || this.height < 1) { this.status.set('Output resolution must be 1 to 4 million pixels.'); return; }\r\n    if (!Number.isInteger(this.noiseArea) || this.noiseArea < 1 || this.noiseArea > 10000) { this.status.set('Noise area must be 1 to 10000.'); return; }\r\n    if (this.mode === 'height_map' && !this.heightFile) { this.status.set('Choose a grayscale height PNG or raw F32LE file.'); return; }\r\n    let heightBytes: Uint8Array | undefined; let heightType: 'png' | 'f32' | undefined;\r\n    if (this.mode === 'height_map' && this.heightFile) { heightBytes = new Uint8Array(await this.heightFile.arrayBuffer()); heightType = this.heightFile.name.toLowerCase().endsWith('.f32') ? 'f32' : 'png'; }\r\n    this.worker?.terminate(); this.normalized = null; this.validity = null; this.metadata = null; this.summary.set('');\r\n    if (this.preview) this.preview.nativeElement.width = this.preview.nativeElement.height = 0;\r\n    const worker = new Worker(new URL('./object-depth.worker', import.meta.url), { type: 'module' }); this.worker = worker;\r\n    this.busy.set(true); this.status.set('Starting local depth worker…'); const source = this.image, rgba = new Uint8Array(source.data);\r\n    worker.onmessage = (event: MessageEvent<DepthMessage>) => {\r\n      if (this.worker !== worker) return; const message = event.data;\r\n      if (message.type === 'progress') { this.status.set(`${message.stage}: ${message.percent}%`); return; }\r\n      if (message.type === 'result' && message.normalized && message.validity && message.metadata) {\r\n        this.normalized = message.normalized; this.validity = message.validity; this.metadata = JSON.parse(message.metadata) as DepthMetadata;\r\n        this.status.set('Depth processing complete.'); this.busy.set(false);\r\n        this.summary.set(`${this.metadata.method} · ${this.metadata.units} · ${this.metadata.valid_pixels} valid pixels · ` +\r\n          `${(message.elapsedMs ?? 0).toFixed(2)} ms WASM call · ${this.metadata.limitations.join(' ')}`);\r\n        this.renderPreview(); this.renderSurface(); return;\r\n      }\r\n      if (message.type === 'export' && message.bytes && message.format) { this.saveExport(message.format, message.bytes); return; }\r\n      if (message.type === 'error') { this.status.set(message.message ?? 'Depth worker failed.'); this.busy.set(false); }\r\n    };\r\n    worker.onerror = event => { if (this.worker !== worker) return; this.status.set(event.message); this.busy.set(false); };\r\n    worker.postMessage({\r\n      type: 'run', rgba, sourceWidth: source.width, sourceHeight: source.height, width: this.width, height: this.height,\r\n      scale: this.scale, gamma: this.gamma, normalization: this.normalization, fixedMaximum: this.fixedMaximum, smoothing: this.smoothing,\r\n      segmentMode: this.segmentMode, mode: this.mode, heightBytes, heightType, boundaryJson: this.boundaryJson, maxBytes: 160_000_000, noiseArea: this.noiseArea\r\n    },\r\n      { transfer: [rgba.buffer, ...(heightBytes ? [heightBytes.buffer] : [])] });\r\n  }\r\n  protected cancel(): void { this.worker?.terminate(); this.worker = null; this.busy.set(false); this.status.set('Depth processing cancelled.'); }\r\n  protected renderPreview(): void {\r\n    if (!this.preview || !this.normalized || !this.validity || !this.metadata) return;\r\n    const c = this.preview.nativeElement; c.width = this.metadata.width; c.height = this.metadata.height;\r\n    const pixels = new Uint8ClampedArray(c.width * c.height * 4); for (let i = 0; i < this.normalized.length; i++) {\r\n      const v = this.normalized[i], valid = this.validity[i] != 0, o = i * 4;\r\n      if (this.previewMode === 'validity') { const color = valid ? 255 : 0; pixels.set([color, color, color, 255], o); continue; }\r\n      if (!valid) { pixels[o + 3] = 255; continue; }\r\n      if (this.previewMode === 'color') { pixels.set([Math.round(v * 255), Math.round((1 - Math.abs(2 * v - 1)) * 255), Math.round((1 - v) * 255), 255], o); }\r\n      else { const color = Math.round(v * 255); pixels.set([color, color, color, 255], o); }\r\n    }\r\n    c.getContext('2d')?.putImageData(new ImageData(pixels, c.width, c.height), 0, 0);\r\n  }\r\n  protected correct(event: PointerEvent): void {\r\n    if (!this.worker || !this.metadata || !this.validity) return;\r\n    const rect = this.preview.nativeElement.getBoundingClientRect(); const x = Math.floor((event.clientX - rect.left) * this.metadata.width / rect.width);\r\n    const y = Math.floor((event.clientY - rect.top) * this.metadata.height / rect.height);\r\n    if (x < 0 || y < 0 || x >= this.metadata.width || y >= this.metadata.height || this.validity[y * this.metadata.width + x] == 0) return;\r\n    this.worker.postMessage({ type: 'correct', x, y, value: this.manualValue });\r\n  }\r\n  protected adjustSegment(): void { this.worker?.postMessage({ type: 'segment', id: this.segmentId, offset: this.segmentOffset, radius: this.blendRadius }); }\r\n  protected surfaceDown(event: PointerEvent): void { this.dragging = true; this.lastX = event.clientX; this.lastY = event.clientY; this.surface.nativeElement.setPointerCapture(event.pointerId); }\r\n  protected surfaceMove(event: PointerEvent): void {\r\n    if (!this.dragging) return; this.yaw += (event.clientX - this.lastX) * 0.01; this.pitch = Math.max(-1.2, Math.min(1.2, this.pitch + (event.clientY - this.lastY) * 0.01));\r\n    this.lastX = event.clientX; this.lastY = event.clientY; this.renderSurface();\r\n  }\r\n  protected surfaceUp(): void { this.dragging = false; }\r\n  private renderSurface(): void {\r\n    if (!this.surface || !this.normalized || !this.validity || !this.metadata) return; const c = this.surface.nativeElement, ctx = c.getContext('2d'); if (!ctx) return;\r\n    ctx.fillStyle = '#101923'; ctx.fillRect(0, 0, c.width, c.height); const w = this.metadata.width, h = this.metadata.height;\r\n    const step = Math.max(1, Math.ceil(Math.max(w, h) / 48)); const scale = 260 / Math.max(w, h); const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);\r\n    const sp = Math.sin(this.pitch), cp = Math.cos(this.pitch); const project = (x: number, y: number, z: number): [number, number] => {\r\n      const xx = (x - w / 2) * scale, yy = (y - h / 2) * scale, zz = z * 85; const rx = xx * cy + zz * sy, rz = -xx * sy + zz * cy;\r\n      return [c.width / 2 + rx, c.height / 2 + yy * cp - rz * sp];\r\n    };\r\n    ctx.strokeStyle = '#67d6c4'; ctx.lineWidth = 0.7; for (let y = 0; y < h; y += step) {\r\n      ctx.beginPath(); let connected = false; for (let x = 0; x < w; x += step) {\r\n        const i = y * w + x;\r\n        if (this.validity[i] == 0) { connected = false; continue; } const [px, py] = project(x, y, this.normalized[i]); if (connected) ctx.lineTo(px, py); else ctx.moveTo(px, py); connected = true;\r\n      } ctx.stroke();\r\n    }\r\n    for (let x = 0; x < w; x += step) {\r\n      ctx.beginPath(); let connected = false; for (let y = 0; y < h; y += step) {\r\n        const i = y * w + x;\r\n        if (this.validity[i] == 0) { connected = false; continue; } const [px, py] = project(x, y, this.normalized[i]); if (connected) ctx.lineTo(px, py); else ctx.moveTo(px, py); connected = true;\r\n      } ctx.stroke();\r\n    }\r\n  }\r\n  protected downloadDepth(): void { this.requestExport(this.precision === 'uint8' ? 'png8' : this.precision === 'uint16' ? 'png16' : 'f32'); }\r\n  protected requestExport(format: 'png8' | 'png16' | 'f32' | 'validity' | 'json'): void { this.worker?.postMessage({ type: 'export', format }); }\r\n  private saveExport(format: string, bytes: Uint8Array): void {\r\n    const types: Record<string, [string, string]> = {\r\n      png8: ['object-depth-8bit.png', 'image/png'],\r\n      png16: ['object-depth-16bit.png', 'image/png'], f32: ['object-depth-f32le.bin', 'application/octet-stream'],\r\n      validity: ['object-depth-validity.png', 'image/png'], json: ['object-depth-metadata.json', 'application/json']\r\n    };\r\n    const [name, type] = types[format]; const url = URL.createObjectURL(new Blob([Uint8Array.from(bytes)], { type })); const link = document.createElement('a');\r\n    link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);\r\n  }\r\n  ngOnDestroy(): void { this.worker?.terminate(); this.worker = null; }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/web/src/app/object-depth-workbench.ts b/web/src/app/object-depth-workbench.ts
+--- a/web/src/app/object-depth-workbench.ts	(revision e5243b1b9ab1a63b3121275c4e89b0acc4eae9c7)
++++ b/web/src/app/object-depth-workbench.ts	(date 1796231371133)
+@@ -1,5 +1,6 @@
+-import { Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
++import { Component, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
+ import { FormsModule } from '@angular/forms';
++import { ObjectVolumeState } from './object-volume-state';
+ 
+ type DepthMetadata = {
+   method: string; normalization: unknown; units: string; depth_scale: number; gamma: number;
+@@ -80,6 +81,7 @@
+   protected segmentOffset = 0.1; protected blendRadius = 3;
+   protected status = signal('Choose a local RGBA image.'); protected summary = signal(''); protected busy = signal(false);
+   protected normalized: Float32Array | null = null; protected validity: Uint8Array | null = null; protected metadata: DepthMetadata | null = null;
++  private readonly volumeState = inject(ObjectVolumeState);
+   private worker: Worker | null = null; private yaw = 0.3; private pitch = 0.45; private dragging = false; private lastX = 0; private lastY = 0;
+   constructor() { void this.loadConfig(); }
+   private async loadConfig(): Promise<void> {
+@@ -123,7 +125,7 @@
+     if (this.mode === 'height_map' && !this.heightFile) { this.status.set('Choose a grayscale height PNG or raw F32LE file.'); return; }
+     let heightBytes: Uint8Array | undefined; let heightType: 'png' | 'f32' | undefined;
+     if (this.mode === 'height_map' && this.heightFile) { heightBytes = new Uint8Array(await this.heightFile.arrayBuffer()); heightType = this.heightFile.name.toLowerCase().endsWith('.f32') ? 'f32' : 'png'; }
+-    this.worker?.terminate(); this.normalized = null; this.validity = null; this.metadata = null; this.summary.set('');
++    this.worker?.terminate(); this.normalized = null; this.validity = null; this.metadata = null; this.summary.set(''); this.volumeState.depth.set(null);
+     if (this.preview) this.preview.nativeElement.width = this.preview.nativeElement.height = 0;
+     const worker = new Worker(new URL('./object-depth.worker', import.meta.url), { type: 'module' }); this.worker = worker;
+     this.busy.set(true); this.status.set('Starting local depth worker…'); const source = this.image, rgba = new Uint8Array(source.data);
+@@ -132,6 +134,7 @@
+       if (message.type === 'progress') { this.status.set(`${message.stage}: ${message.percent}%`); return; }
+       if (message.type === 'result' && message.normalized && message.validity && message.metadata) {
+         this.normalized = message.normalized; this.validity = message.validity; this.metadata = JSON.parse(message.metadata) as DepthMetadata;
++        this.volumeState.depth.set({ normalized: this.normalized, validity: this.validity, width: this.metadata.width, height: this.metadata.height });
+         this.status.set('Depth processing complete.'); this.busy.set(false);
+         this.summary.set(`${this.metadata.method} · ${this.metadata.units} · ${this.metadata.valid_pixels} valid pixels · ` +
+           `${(message.elapsedMs ?? 0).toFixed(2)} ms WASM call · ${this.metadata.limitations.join(' ')}`);
+@@ -178,7 +181,7 @@
+   private renderSurface(): void {
+     if (!this.surface || !this.normalized || !this.validity || !this.metadata) return; const c = this.surface.nativeElement, ctx = c.getContext('2d'); if (!ctx) return;
+     ctx.fillStyle = '#101923'; ctx.fillRect(0, 0, c.width, c.height); const w = this.metadata.width, h = this.metadata.height;
+-    const step = Math.max(1, Math.ceil(Math.max(w, h) / 48)); const scale = 260 / Math.max(w, h); const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
++    const step = Math.max(1, Math.ceil(Math.max(w, h) / 160)); const scale = 260 / Math.max(w, h); const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
+     const sp = Math.sin(this.pitch), cp = Math.cos(this.pitch); const project = (x: number, y: number, z: number): [number, number] => {
+       const xx = (x - w / 2) * scale, yy = (y - h / 2) * scale, zz = z * 85; const rx = xx * cy + zz * sy, rz = -xx * sy + zz * cy;
+       return [c.width / 2 + rx, c.height / 2 + yy * cp - rz * sp];
+Index: service/src/main.rs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>use axum::{\r\n    Json, Router,\r\n    body::Bytes,\r\n    extract::{DefaultBodyLimit, Multipart, Request, State},\r\n    http::{HeaderMap, StatusCode, header},\r\n    middleware::{self, Next},\r\n    response::{IntoResponse, Response},\r\n    routing::{get, post},\r\n};\r\nuse opentelemetry::{\r\n    global,\r\n    propagation::Extractor,\r\n    trace::{FutureExt, Span as _, SpanKind, TraceContextExt, Tracer},\r\n    Context, KeyValue,\r\n};\r\nuse opentelemetry_otlp::SpanExporter;\r\nuse opentelemetry_sdk::{propagation::TraceContextPropagator, trace::SdkTracerProvider, Resource};\r\nuse object_engine_core::object_mask::{MaskOptions, MaskStatus, process_rgba};\r\nuse object_engine_core::object_quality::{QualityView, reconstruct_quality_to_path};\r\nuse object_engine_core::{ObjectBinding, ObjectJoint, ObjectRig, validate_object_glb_structure, compute_sha256, ScaleMethod};\r\nuse object_engine_core::{\r\n    ObjectBounds, ObjectMaterial, ObjectObservation, ObjectProjection, ObjectRequest, ObjectView,\r\n    reconstruct_object,\r\n};\r\nuse serde::Deserialize;\r\nuse serde_json::{Value, json};\r\nuse std::{\r\n    collections::HashMap,\r\n    io::Cursor,\r\n    sync::{\r\n        Arc,\r\n        atomic::{AtomicBool, Ordering},\r\n    },\r\n};\r\nuse tokio::sync::Semaphore;\r\n\r\ntype ApiError = (StatusCode, Json<Value>);\r\n\r\nstruct HeaderExtractor<'a>(&'a HeaderMap);\r\n\r\nimpl Extractor for HeaderExtractor<'_> {\r\n    fn get(&self, key: &str) -> Option<&str> {\r\n        self.0.get(key).and_then(|value| value.to_str().ok())\r\n    }\r\n\r\n    fn keys(&self) -> Vec<&str> {\r\n        self.0.keys().map(|key| key.as_str()).collect()\r\n    }\r\n}\r\n\r\nfn extract_parent_context(headers: &HeaderMap) -> Context {\r\n    global::get_text_map_propagator(|propagator| propagator.extract(&HeaderExtractor(headers)))\r\n}\r\n\r\nasync fn trace_http_request(request: Request, next: Next) -> Response {\r\n    let parent = extract_parent_context(request.headers());\r\n    let method = request.method().to_string();\r\n    let path = request.uri().path().to_owned();\r\n    let tracer = global::tracer(\"object-engine-service\");\r\n    let span = tracer\r\n        .span_builder(format!(\"{method} {path}\"))\r\n        .with_kind(SpanKind::Server)\r\n        .with_attributes(vec![\r\n            KeyValue::new(\"http.request.method\", method),\r\n            KeyValue::new(\"url.path\", path),\r\n        ])\r\n        .start_with_context(&tracer, &parent);\r\n    let context = parent.with_span(span);\r\n    let response = next.run(request).with_context(context.clone()).await;\r\n    context\r\n        .span()\r\n        .set_attribute(KeyValue::new(\"http.response.status_code\", response.status().as_u16() as i64));\r\n    context.span().end();\r\n    response\r\n}\r\n\r\nfn setup_tracing() -> Result<Option<SdkTracerProvider>, Box<dyn std::error::Error>> {\r\n    global::set_text_map_propagator(TraceContextPropagator::new());\r\n    let disabled = std::env::var(\"OTEL_SDK_DISABLED\").is_ok_and(|value| value.eq_ignore_ascii_case(\"true\"))\r\n        || std::env::var(\"OTEL_TRACES_EXPORTER\").is_ok_and(|value| value.eq_ignore_ascii_case(\"none\"));\r\n    if disabled {\r\n        return Ok(None);\r\n    }\r\n    let exporter = SpanExporter::builder().with_http().build()?;\r\n    let service_name = std::env::var(\"OTEL_SERVICE_NAME\").unwrap_or_else(|_| \"object-engine-service\".into());\r\n    let resource = Resource::builder()\r\n        .with_attributes(vec![\r\n            KeyValue::new(\"service.name\", service_name),\r\n            KeyValue::new(\"service.namespace\", \"object-lab\"),\r\n        ])\r\n        .build();\r\n    let provider = SdkTracerProvider::builder()\r\n        .with_batch_exporter(exporter)\r\n        .with_resource(resource)\r\n        .build();\r\n    global::set_tracer_provider(provider.clone());\r\n    Ok(Some(provider))\r\n}\r\n\r\nstruct QualityCancellation(Arc<AtomicBool>);\r\nimpl Drop for QualityCancellation {\r\n    fn drop(&mut self) {\r\n        self.0.store(true, Ordering::Relaxed);\r\n    }\r\n}\r\n\r\nfn bad_request(message: impl Into<String>) -> ApiError {\r\n    (\r\n        StatusCode::BAD_REQUEST,\r\n        Json(json!({\"error\": message.into()})),\r\n    )\r\n}\r\n\r\nfn uses_quality_pipeline(mode: &str) -> bool {\r\n    matches!(mode, \"quality\" | \"enhanced\")\r\n}\r\n\r\n#[derive(Deserialize)]\r\nstruct ManifestView {\r\n    id: String,\r\n    projection: ObjectProjection,\r\n    #[serde(default)]\r\n    reference_measurement: Option<object_engine_core::ObjectReferenceMeasurement>,\r\n}\r\n\r\n#[derive(Deserialize)]\r\nstruct ObjectManifest {\r\n    #[serde(default)]\r\n    mode: Option<String>,\r\n    bounds: ObjectBounds,\r\n    resolution: [usize; 3],\r\n    views: Vec<ManifestView>,\r\n    #[serde(default)]\r\n    material: Option<ObjectMaterial>,\r\n    #[serde(default)]\r\n    observations: Vec<ObjectObservation>,\r\n    #[serde(default)]\r\n    rig: Option<QualityRig>,\r\n}\r\n\r\n#[derive(Deserialize)]\r\nstruct QualityRig {\r\n    joints: Vec<QualityJoint>,\r\n    binding: QualityBinding,\r\n}\r\n#[derive(Deserialize)]\r\nstruct QualityJoint {\r\n    name: String,\r\n    parent: Option<u16>,\r\n    local_matrix: [f32; 16],\r\n    inverse_bind_matrix: [f32; 16],\r\n}\r\n#[derive(Deserialize)]\r\n#[serde(tag = \"kind\", rename_all = \"snake_case\")]\r\nenum QualityBinding {\r\n    Rigid {\r\n        joints: Vec<u16>,\r\n    },\r\n    Weighted {\r\n        joints: Vec<[u16; 4]>,\r\n        weights: Vec<[f32; 4]>,\r\n    },\r\n}\r\nimpl From<QualityRig> for ObjectRig {\r\n    fn from(value: QualityRig) -> Self {\r\n        Self {\r\n            joints: value\r\n                .joints\r\n                .into_iter()\r\n                .map(|j| ObjectJoint {\r\n                    name: j.name,\r\n                    parent: j.parent,\r\n                    local_matrix: j.local_matrix,\r\n                    inverse_bind_matrix: j.inverse_bind_matrix,\r\n                })\r\n                .collect(),\r\n            binding: match value.binding {\r\n                QualityBinding::Rigid { joints } => ObjectBinding::Rigid(joints),\r\n                QualityBinding::Weighted { joints, weights } => {\r\n                    ObjectBinding::Weighted { joints, weights }\r\n                }\r\n            },\r\n        }\r\n    }\r\n}\r\n\r\nfn decode_quality_png(bytes: &[u8]) -> Result<(usize, usize, Vec<u8>, String), String> {\r\n    if bytes.len() > 8 * 1024 * 1024 {\r\n        return Err(\"Quality source PNG exceeds 8 MiB\".into());\r\n    }\r\n    // Compute SHA-256 hash for provenance tracking\r\n    let hash = compute_sha256(bytes);\r\n    let mut decoder = png::Decoder::new(Cursor::new(bytes));\r\n    decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);\r\n    let mut reader = decoder\r\n        .read_info()\r\n        .map_err(|e| format!(\"Invalid source PNG: {e}\"))?;\r\n    let (width, height) = (reader.info().width as usize, reader.info().height as usize);\r\n    if !(8..=2048).contains(&width) || !(8..=2048).contains(&height) {\r\n        return Err(\"Source PNG must be 8..2048 pixels per side\".into());\r\n    }\r\n    let size = reader\r\n        .output_buffer_size()\r\n        .ok_or(\"PNG output size overflow\")?;\r\n    if size > 16 * 1024 * 1024 {\r\n        return Err(\"PNG decoded size exceeds 16 MiB input limit\".into());\r\n    }\r\n    let mut decoded = vec![0u8; size];\r\n    let info = reader\r\n        .next_frame(&mut decoded)\r\n        .map_err(|e| format!(\"Source PNG decode failed: {e}\"))?;\r\n    let channels = match info.color_type {\r\n        png::ColorType::Rgba => 4,\r\n        png::ColorType::Rgb => 3,\r\n        png::ColorType::GrayscaleAlpha => 2,\r\n        png::ColorType::Grayscale => 1,\r\n        _ => return Err(\"Unsupported source PNG color format\".into()),\r\n    };\r\n    if info.buffer_size() != width * height * channels {\r\n        return Err(\"Source PNG frame is incomplete\".into());\r\n    }\r\n    if channels == 4 {\r\n        decoded.truncate(info.buffer_size());\r\n        return Ok((width, height, decoded, hash));\r\n    }\r\n    let mut rgba = Vec::with_capacity(width * height * 4);\r\n    for pixel in decoded[..info.buffer_size()].chunks_exact(channels) {\r\n        match channels {\r\n            4 => rgba.extend_from_slice(pixel),\r\n            3 => rgba.extend_from_slice(&[pixel[0], pixel[1], pixel[2], 255]),\r\n            2 => rgba.extend_from_slice(&[pixel[0], pixel[0], pixel[0], pixel[1]]),\r\n            _ => rgba.extend_from_slice(&[pixel[0], pixel[0], pixel[0], 255]),\r\n        }\r\n    }\r\n    Ok((width, height, rgba, hash))\r\n}\r\n\r\nfn decode_quality_mask(bytes: &[u8], width: usize, height: usize) -> Result<Vec<u8>, String> {\r\n    let (w, h, rgba, _hash) = decode_quality_png(bytes)?;\r\n    if w != width || h != height {\r\n        return Err(\"Mask dimensions must match source PNG exactly\".into());\r\n    }\r\n    let alpha_varies = rgba.as_chunks::<4>().0.iter().any(|p| p[3] != 255);\r\n    let mask: Vec<u8> = rgba\r\n        .as_chunks::<4>()\r\n        .0\r\n        .iter()\r\n        .map(|p| if alpha_varies { p[3] } else { p[0] })\r\n        .collect();\r\n    if !mask.iter().any(|v| *v >= 128) {\r\n        return Err(\"Supplied object mask is empty\".into());\r\n    }\r\n    Ok(mask)\r\n}\r\n\r\nfn decode_object_png(bytes: &[u8]) -> Result<(usize, usize, Vec<u8>, String), String> {\r\n    if bytes.len() > 4 * 1024 * 1024 {\r\n        return Err(\"Object view PNG exceeds 4 MB\".into());\r\n    }\r\n    // Compute SHA-256 hash for provenance tracking\r\n    let hash = compute_sha256(bytes);\r\n    let mut decoder = png::Decoder::new(Cursor::new(bytes));\r\n    decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);\r\n    let mut reader = decoder\r\n        .read_info()\r\n        .map_err(|error| format!(\"Invalid object PNG: {error}\"))?;\r\n    let width = reader.info().width as usize;\r\n    let height = reader.info().height as usize;\r\n    if !(8..=1024).contains(&width) || !(8..=1024).contains(&height) {\r\n        return Err(\"Object view PNG must be 8 to 1024 pixels per side\".into());\r\n    }\r\n    let size = reader\r\n        .output_buffer_size()\r\n        .ok_or(\"Object PNG output size overflow\")?;\r\n    if size > 5 * 1024 * 1024 {\r\n        return Err(\"Object PNG decoded size exceeds the memory budget\".into());\r\n    }\r\n    let mut pixels = vec![0; size];\r\n    let info = reader\r\n        .next_frame(&mut pixels)\r\n        .map_err(|error| format!(\"Object PNG decode failed: {error}\"))?;\r\n    let channel_count = match info.color_type {\r\n        png::ColorType::Rgba => 4,\r\n        png::ColorType::GrayscaleAlpha => 2,\r\n        _ => return Err(\"Object view PNG needs transparency (alpha channel)\".into()),\r\n    };\r\n    let decoded = &pixels[..info.buffer_size()];\r\n    if decoded.len() != width * height * channel_count {\r\n        return Err(\"Object PNG frame is incomplete\".into());\r\n    }\r\n    let rgba: Vec<u8> = if channel_count == 4 {\r\n        decoded.to_vec()\r\n    } else {\r\n        decoded\r\n            .as_chunks::<2>()\r\n            .0\r\n            .iter()\r\n            .flat_map(|pixel| [pixel[0], pixel[0], pixel[0], pixel[1]])\r\n            .collect()\r\n    };\r\n    let mask = process_rgba(&rgba, width, height, MaskOptions::default())?;\r\n    if mask.status == MaskStatus::SegmentationRequired {\r\n        return Err(\"Fully opaque image requires an explicit object mask or independent background segmentation; no object was inferred from the entire frame\".into());\r\n    }\r\n    if mask.status == MaskStatus::Empty {\r\n        return Err(\"Object mask is empty\".into());\r\n    }\r\n    let alpha = mask.soft;\r\n    Ok((width, height, alpha, hash))\r\n}\r\n\r\n#[cfg(test)]\r\nmod tests {\r\n    use super::*;\r\n\r\n    fn rgba_png(alpha: u8) -> Vec<u8> {\r\n        let mut out = Vec::new();\r\n        let mut encoder = png::Encoder::new(&mut out, 8, 8);\r\n        encoder.set_color(png::ColorType::Rgba);\r\n        encoder.set_depth(png::BitDepth::Eight);\r\n        let mut writer = encoder.write_header().unwrap();\r\n        let mut pixels = vec![0u8; 8 * 8 * 4];\r\n        for pixel in pixels.chunks_exact_mut(4) {\r\n            pixel.copy_from_slice(&[80, 120, 200, alpha]);\r\n        }\r\n        writer.write_image_data(&pixels).unwrap();\r\n        writer.finish().unwrap();\r\n        out\r\n    }\r\n\r\n    #[test]\r\n    fn opaque_image_requires_segmentation() {\r\n        assert!(\r\n            decode_object_png(&rgba_png(255))\r\n                .unwrap_err()\r\n                .contains(\"segmentation\")\r\n        );\r\n    }\r\n\r\n    #[test]\r\n    fn empty_mask_is_rejected() {\r\n        assert!(\r\n            decode_object_png(&rgba_png(0))\r\n                .unwrap_err()\r\n                .contains(\"empty\")\r\n        );\r\n    }\r\n\r\n    #[test]\r\n    fn hash_is_computed_for_png() {\r\n        let (width, height, alpha, hash) = decode_object_png(&rgba_png(128)).unwrap();\r\n        assert_eq!((width, height), (8, 8));\r\n        assert_eq!(alpha.len(), 8 * 8);\r\n        assert!(!hash.is_empty());\r\n        assert_eq!(hash.len(), 64); // SHA-256 produces 64 hex characters\r\n    }\r\n\r\n    #[test]\r\n    fn quality_rgba_decode_preserves_partial_alpha() {\r\n        let (width, height, rgba, hash) = decode_quality_png(&rgba_png(128)).unwrap();\r\n        assert_eq!((width, height), (8, 8));\r\n        assert_eq!(rgba.len(), 8 * 8 * 4);\r\n        assert!(\r\n            rgba.chunks_exact(4)\r\n                .all(|pixel| pixel == [80, 120, 200, 128])\r\n        );\r\n        assert!(!hash.is_empty());\r\n        assert_eq!(hash.len(), 64);\r\n    }\r\n\r\n    #[test]\r\n    fn enhanced_mode_uses_quality_pipeline() {\r\n        assert!(uses_quality_pipeline(\"quality\"));\r\n        assert!(uses_quality_pipeline(\"enhanced\"));\r\n        assert!(!uses_quality_pipeline(\"fast\"));\r\n    }\r\n\r\n    #[test]\r\n    fn manifest_accepts_optional_known_length_reference() {\r\n        let manifest: ObjectManifest = serde_json::from_value(json!({\r\n            \"mode\": \"quality\",\r\n            \"bounds\": {\"min\": [-1, -1, -1], \"max\": [1, 1, 1]},\r\n            \"resolution\": [16, 16, 16],\r\n            \"views\": [{\r\n                \"id\": \"front\",\r\n                \"projection\": {\r\n                    \"horizontal\": [1, 0, 0], \"vertical\": [0, 1, 0], \"outward\": [0, 0, 1],\r\n                    \"horizontal_range\": [-1, 1], \"vertical_range\": [-1, 1]\r\n                },\r\n                \"reference_measurement\": {\r\n                    \"start_px\": [8, 16], \"end_px\": [24, 16],\r\n                    \"length_metres\": 0.5, \"uncertainty_metres\": 0.01\r\n                }\r\n            }]\r\n        })).unwrap();\r\n        let reference = manifest.views[0].reference_measurement.as_ref().unwrap();\r\n        assert_eq!(reference.length_metres, 0.5);\r\n    }\r\n\r\n    #[test]\r\n    fn traceparent_is_extracted_as_parent_context() {\r\n        global::set_text_map_propagator(TraceContextPropagator::new());\r\n        let mut headers = HeaderMap::new();\r\n        headers.insert(\r\n            \"traceparent\",\r\n            \"00-0102030405060708090a0b0c0d0e0f10-0102030405060708-01\"\r\n                .parse()\r\n                .unwrap(),\r\n        );\r\n        let context = extract_parent_context(&headers);\r\n        let span = context.span();\r\n        let span_context = span.span_context();\r\n        assert!(span_context.is_valid());\r\n        assert_eq!(span_context.trace_id().to_string(), \"0102030405060708090a0b0c0d0e0f10\");\r\n        assert_eq!(span_context.span_id().to_string(), \"0102030405060708\");\r\n    }\r\n}\r\n\r\nasync fn reconstruct(\r\n    State(gate): State<Arc<Semaphore>>,\r\n    mut multipart: Multipart,\r\n) -> Result<Response, ApiError> {\r\n    let _permit = gate.try_acquire_owned().map_err(|_| {\r\n        (\r\n            StatusCode::TOO_MANY_REQUESTS,\r\n            Json(json!({\"error\":\"Object engine is busy\"})),\r\n        )\r\n    })?;\r\n    let mut manifest: Option<ObjectManifest> = None;\r\n    let mut files: HashMap<String, Bytes> = HashMap::new();\r\n    let mut masks: HashMap<String, Bytes> = HashMap::new();\r\n    while let Some(field) = multipart\r\n        .next_field()\r\n        .await\r\n        .map_err(|_| bad_request(\"Invalid multipart object request\"))?\r\n    {\r\n        let name = field\r\n            .name()\r\n            .ok_or_else(|| bad_request(\"Object request field needs a name\"))?\r\n            .to_owned();\r\n        let bytes = field\r\n            .bytes()\r\n            .await\r\n            .map_err(|_| bad_request(\"Could not read object request field\"))?;\r\n        if name == \"manifest\" {\r\n            if manifest.is_some() || bytes.len() > 64 * 1024 {\r\n                return Err(bad_request(\"Object manifest is duplicated or too large\"));\r\n            }\r\n            manifest = Some(\r\n                serde_json::from_slice(&bytes)\r\n                    .map_err(|_| bad_request(\"Invalid object manifest JSON\"))?,\r\n            );\r\n        } else if let Some(id) = name.strip_prefix(\"view:\") {\r\n            if files.insert(id.to_owned(), bytes).is_some() {\r\n                return Err(bad_request(\"Duplicate object view PNG\"));\r\n            }\r\n        } else if let Some(id) = name.strip_prefix(\"mask:\") {\r\n            if masks.insert(id.to_owned(), bytes).is_some() {\r\n                return Err(bad_request(\"Duplicate object mask PNG\"));\r\n            }\r\n        } else {\r\n            return Err(bad_request(\"Unknown object request field\"));\r\n        }\r\n    }\r\n    let manifest = manifest.ok_or_else(|| bad_request(\"Object manifest is required\"))?;\r\n    if manifest.views.is_empty() || manifest.views.len() > 8 || files.len() != manifest.views.len()\r\n    {\r\n        return Err(bad_request(\r\n            \"Provide one to eight matching object PNG views\",\r\n        ));\r\n    }\r\n    let mode = manifest.mode.as_deref().unwrap_or(\"fast\").to_string();\r\n    if mode != \"fast\" && mode != \"quality\" && mode != \"enhanced\" {\r\n        return Err(bad_request(\"Unknown reconstruction mode\"));\r\n    }\r\n    if mode == \"fast\" && !masks.is_empty() {\r\n        return Err(bad_request(\"Object masks require Quality Mode\"));\r\n    }\r\n    if uses_quality_pipeline(&mode) {\r\n        let mut source = Vec::with_capacity(manifest.views.len());\r\n        let mut views = Vec::with_capacity(manifest.views.len());\r\n        for item in manifest.views {\r\n            let bytes = files\r\n                .remove(&item.id)\r\n                .ok_or_else(|| bad_request(format!(\"Missing object view {}\", item.id)))?;\r\n            let (width, height, mut rgba, hash) = decode_quality_png(&bytes).map_err(bad_request)?;\r\n            let supplied_mask = masks\r\n                .remove(&item.id)\r\n                .map(|mask| decode_quality_mask(&mask, width, height))\r\n                .transpose()\r\n                .map_err(bad_request)?;\r\n            if let Some(mask) = &supplied_mask {\r\n                for (pixel, coverage) in rgba.as_chunks_mut::<4>().0.iter_mut().zip(mask) {\r\n                    pixel[3] = pixel[3].min(*coverage);\r\n                }\r\n            }\r\n            let alpha = supplied_mask\r\n                .clone()\r\n                .unwrap_or_else(|| rgba.as_chunks::<4>().0.iter().map(|p| p[3]).collect());\r\n            views.push(ObjectView {\r\n                id: item.id,\r\n                width,\r\n                height,\r\n                alpha,\r\n                png: None,\r\n                projection: item.projection,\r\n                source_hash: Some(hash),\r\n                scale_method: if item.reference_measurement.is_some() { ScaleMethod::KnownReferenceLength } else { ScaleMethod::Unknown },\r\n                scale_uncertainty: None,\r\n                reference_measurement: item.reference_measurement,\r\n            });\r\n            source.push(QualityView {\r\n                rgba,\r\n                supplied_mask,\r\n            });\r\n        }\r\n        if !masks.is_empty() {\r\n            return Err(bad_request(\"Mask ID does not match a source view\"));\r\n        }\r\n        let request = ObjectRequest {\r\n            bounds: manifest.bounds,\r\n            resolution: manifest.resolution,\r\n            views,\r\n            material: manifest.material.unwrap_or_default(),\r\n            observations: manifest.observations,\r\n        };\r\n        request.validate_quality().map_err(bad_request)?;\r\n        let rig = manifest.rig.map(ObjectRig::from);\r\n        let cancellation = QualityCancellation(Arc::new(AtomicBool::new(false)));\r\n        let worker_cancel = cancellation.0.clone();\r\n        let result = tokio::task::spawn_blocking(move || {\r\n            let unique = std::time::SystemTime::now()\r\n                .duration_since(std::time::UNIX_EPOCH)\r\n                .map_err(|e| e.to_string())?\r\n                .as_nanos();\r\n            let path = std::env::temp_dir().join(format!(\r\n                \"object-quality-{}-{unique}.glb\",\r\n                std::process::id()\r\n            ));\r\n            let outcome =\r\n                reconstruct_quality_to_path(&request, source, rig.as_ref(), &path, &worker_cancel, &mode);\r\n            let response = outcome.and_then(|summary| {\r\n                let glb = std::fs::read(&path).map_err(|e| format!(\"GLB response: {e}\"))?;\r\n                validate_object_glb_structure(&glb).map_err(|e| format!(\"GLB validation: {e}\"))?;\r\n                Ok((summary, glb))\r\n            });\r\n            let _ = std::fs::remove_file(&path);\r\n            response\r\n        })\r\n        .await\r\n        .map_err(|_| {\r\n            (\r\n                StatusCode::INTERNAL_SERVER_ERROR,\r\n                Json(json!({\"stage\":\"quality\",\"error\":\"Quality task failed\"})),\r\n            )\r\n        })?\r\n        .map_err(|message| {\r\n            let (stage, detail) = message.split_once(':').unwrap_or((\"quality\", &message));\r\n            (\r\n                StatusCode::BAD_REQUEST,\r\n                Json(json!({\"stage\":stage,\"error\":detail.trim()})),\r\n            )\r\n        })?;\r\n        let (summary, glb) = result;\r\n        let mut headers = HeaderMap::new();\r\n        headers.insert(header::CONTENT_TYPE, \"model/gltf-binary\".parse().unwrap());\r\n        headers.insert(\r\n            header::CONTENT_DISPOSITION,\r\n            \"attachment; filename=object-quality.glb\".parse().unwrap(),\r\n        );\r\n        headers.insert(\"x-object-pipeline\", \"quality\".parse().unwrap());\r\n        headers.insert(\r\n            \"x-object-vertices\",\r\n            summary.vertices.to_string().parse().unwrap(),\r\n        );\r\n        headers.insert(\"x-object-faces\", summary.faces.to_string().parse().unwrap());\r\n        headers.insert(\r\n            \"x-object-observed-faces\",\r\n            summary.observed_faces.to_string().parse().unwrap(),\r\n        );\r\n        headers.insert(\r\n            \"x-object-inferred-faces\",\r\n            summary.inferred_faces.to_string().parse().unwrap(),\r\n        );\r\n        headers.insert(\r\n            \"x-object-projected-faces\",\r\n            summary.projected_faces.to_string().parse().unwrap(),\r\n        );\r\n        headers.insert(\r\n            \"x-object-unobserved-faces\",\r\n            summary.unobserved_faces.to_string().parse().unwrap(),\r\n        );\r\n        headers.insert(\r\n            \"x-object-visible-texels\",\r\n            summary.visible_texels.to_string().parse().unwrap(),\r\n        );\r\n        headers.insert(\r\n            \"x-object-occluded-texels\",\r\n            summary.occluded_texels.to_string().parse().unwrap(),\r\n        );\r\n        headers.insert(\r\n            \"x-object-geometry-fingerprint\",\r\n            summary.geometry_fingerprint.to_string().parse().unwrap(),\r\n        );\r\n        headers.insert(\r\n            \"x-object-indexing-method\",\r\n            summary.indexing_method.parse().unwrap(),\r\n        );\r\n        let stage_metrics: Vec<_> = summary.metrics.iter().map(|m| json!({\"stage\":m.stage,\"ms\":m.elapsed_ms,\r\n            \"live_owned_bytes_estimate\":m.live_owned_bytes,\"working_set_bytes\":m.working_set_bytes,\r\n            \"process_peak_working_set_bytes\":m.process_peak_working_set_bytes,\"private_commit_bytes\":m.private_commit_bytes})).collect();\r\n        headers.insert(\r\n            \"x-object-stage-metrics\",\r\n            serde_json::to_string(&stage_metrics)\r\n                .unwrap()\r\n                .parse()\r\n                .unwrap(),\r\n        );\r\n        Ok((headers, glb).into_response())\r\n    } else {\r\n        let views = manifest\r\n            .views\r\n            .into_iter()\r\n            .map(|item| {\r\n                let bytes = files\r\n                    .remove(&item.id)\r\n                    .ok_or_else(|| format!(\"Missing object view {}\", item.id))?;\r\n                let (width, height, alpha, hash) = decode_object_png(&bytes)?;\r\n                Ok(ObjectView {\r\n                    id: item.id,\r\n                    width,\r\n                    height,\r\n                    alpha,\r\n                    png: Some(bytes.to_vec()),\r\n                    projection: item.projection,\r\n                    source_hash: Some(hash),\r\n                    scale_method: if item.reference_measurement.is_some() { ScaleMethod::KnownReferenceLength } else { ScaleMethod::Unknown },\r\n                    scale_uncertainty: None,\r\n                    reference_measurement: item.reference_measurement,\r\n                })\r\n            })\r\n            .collect::<Result<Vec<_>, String>>()\r\n            .map_err(bad_request)?;\r\n        let request = ObjectRequest {\r\n            bounds: manifest.bounds,\r\n            resolution: manifest.resolution,\r\n            views,\r\n            material: manifest.material.unwrap_or_default(),\r\n            observations: manifest.observations,\r\n        };\r\n        request.validate().map_err(bad_request)?;\r\n        let result = tokio::task::spawn_blocking(move || reconstruct_object(&request, None))\r\n            .await\r\n            .map_err(|_| {\r\n                (\r\n                    StatusCode::INTERNAL_SERVER_ERROR,\r\n                    Json(json!({\"error\":\"Object reconstruction task failed\"})),\r\n                )\r\n            })?\r\n            .map_err(bad_request)?;\r\n        let mut headers = HeaderMap::new();\r\n        headers.insert(header::CONTENT_TYPE, \"model/gltf-binary\".parse().unwrap());\r\n        headers.insert(\r\n            header::CONTENT_DISPOSITION,\r\n            \"attachment; filename=object-reconstruction.glb\"\r\n                .parse()\r\n                .unwrap(),\r\n        );\r\n        headers.insert(\r\n            \"x-object-vertices\",\r\n            result.vertices.to_string().parse().unwrap(),\r\n        );\r\n        headers.insert(\"x-object-faces\", result.faces.to_string().parse().unwrap());\r\n        headers.insert(\r\n            \"x-object-observed-faces\",\r\n            result.observed_faces.to_string().parse().unwrap(),\r\n        );\r\n        headers.insert(\r\n            \"x-object-inferred-faces\",\r\n            result.inferred_faces.to_string().parse().unwrap(),\r\n        );\r\n        Ok((headers, result.glb).into_response())\r\n    }\r\n}\r\n\r\n#[tokio::main]\r\nasync fn main() {\r\n    let tracing_provider = setup_tracing().expect(\"OpenTelemetry initialization failed\");\r\n    let gate = Arc::new(Semaphore::new(1));\r\n    let app = Router::new()\r\n        .route(\r\n            \"/api/health\",\r\n            get(|| async {\r\n                Json(json!({\"status\":\"ok\",\"engine\":\"object-reconstruction\",\"local\":true}))\r\n            }),\r\n        )\r\n        .route(\"/api/objects/reconstruct\", post(reconstruct))\r\n        .layer(DefaultBodyLimit::max(20 * 1024 * 1024))\r\n        .layer(middleware::from_fn(trace_http_request))\r\n        .with_state(gate);\r\n    let bind = std::env::var(\"OBJECT_ENGINE_BIND\").unwrap_or_else(|_| \"127.0.0.1:8789\".into());\r\n    let listener = tokio::net::TcpListener::bind(&bind)\r\n        .await\r\n        .expect(\"Object engine bind failed\");\r\n    println!(\"Object engine listening at http://{bind}\");\r\n    let result = axum::serve(listener, app)\r\n        .with_graceful_shutdown(async {\r\n            let _ = tokio::signal::ctrl_c().await;\r\n        })\r\n        .await\r\n        ;\r\n    if let Some(provider) = tracing_provider {\r\n        provider.shutdown().expect(\"OpenTelemetry shutdown failed\");\r\n    }\r\n    result.expect(\"Object engine stopped\");\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/service/src/main.rs b/service/src/main.rs
+--- a/service/src/main.rs	(revision e5243b1b9ab1a63b3121275c4e89b0acc4eae9c7)
++++ b/service/src/main.rs	(date 1796220733636)
+@@ -10,7 +10,7 @@
+ use opentelemetry::{
+     global,
+     propagation::Extractor,
+-    trace::{FutureExt, Span as _, SpanKind, TraceContextExt, Tracer},
++    trace::{FutureExt, SpanKind, TraceContextExt, Tracer},
+     Context, KeyValue,
+ };
+ use opentelemetry_otlp::SpanExporter;
+Index: .idea/.gitignore
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/.gitignore b/.idea/.gitignore
+new file mode 100644
+--- /dev/null	(date 1796232729121)
++++ b/.idea/.gitignore	(date 1796232729121)
+@@ -0,0 +1,15 @@
++# Default ignored files
++/shelf/
++/workspace.xml
++# Editor-based HTTP Client requests
++/httpRequests/
++# Rider ignored files
++/modules.xml
++/contentModel.xml
++/projectSettingsUpdater.xml
++/.idea.object-reconstruction-engine.iml
++# Ignored default folder with query files
++/queries/
++# Datasource local storage ignored files
++/dataSources/
++/dataSources.local.xml
+Index: package.json
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>{\r\n  \"name\": \"object-reconstruction-engine-root\",\r\n  \"private\": true,\r\n  \"scripts\": {\r\n    \"test\": \"node scripts/check-project.mjs\",\r\n    \"build\": \"npm --prefix web run build\",\r\n    \"start\": \"npm --prefix web run start\"\r\n  }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/package.json b/package.json
+--- a/package.json	(revision e5243b1b9ab1a63b3121275c4e89b0acc4eae9c7)
++++ b/package.json	(date 1796227941392)
+@@ -2,8 +2,22 @@
+   "name": "object-reconstruction-engine-root",
+   "private": true,
+   "scripts": {
++    "install": "npm --prefix web install",
++    "install:web": "npm --prefix web install",
++    "ci:web": "npm --prefix web ci",
+     "test": "node scripts/check-project.mjs",
++    "test:rust": "cargo test --workspace --locked",
++    "test:web": "npm --prefix web run test -- --watch=false",
++    "test:lab": "python -m unittest discover -s lab -p \"test_*.py\" -v",
++    "test:ledger": "node scripts/core-mind-ledger.mjs validate",
++    "test:smoke": "node scripts/smoke.mjs",
+     "build": "npm --prefix web run build",
+-    "start": "npm --prefix web run start"
++    "build:rust": "cargo build --workspace --locked",
++    "build:service": "cargo build -p object-engine-service",
++    "watch": "npm --prefix web run watch",
++    "start": "npm --prefix web run start",
++    "service": "cargo run -p object-engine-service --locked",
++    "lint:rust": "cargo clippy --workspace --locked",
++    "fmt:rust": "cargo fmt --all"
+   }
+-}
++}
+\ No newline at end of file

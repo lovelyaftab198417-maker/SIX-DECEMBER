@@ -47,7 +47,7 @@ async function run(message:Run){let mask:Mask|undefined;
     const ids=segment.segment_map_u32();depth?.free();const started=performance.now();
     if(message.mode==='intelligent'){
       const {inferDepth}=await import('./onnx-depth');
-      const predicted=await inferDepth(rgba,sourceWidth,sourceHeight);
+      const predicted=await inferDepth(rgba,sourceWidth,sourceHeight,binary);
       depth=d.BrowserDepth.fromHeightF32(rgba,binary,soft,ids,predicted.values,predicted.validity,sourceWidth,sourceHeight,width,height,scale,smoothing,maxBytes);
     }else if(message.mode==='mathematical')depth=new d.BrowserDepth(rgba,binary,soft,ids,sourceWidth,sourceHeight,width,height,scale,gamma,
       message.normalization,message.fixedMaximum,smoothing,maxBytes,message.boundaryJson,

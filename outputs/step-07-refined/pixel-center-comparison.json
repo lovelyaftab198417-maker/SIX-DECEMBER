@@ -1,0 +1,32 @@
+{
+  "reference": "Step 06 front projection",
+  "rasterizer": "pixel centers inside projected triangle edges",
+  "resolution": [
+    256,
+    384
+  ],
+  "iou": {
+    "python_original": 1.0,
+    "rust_original": 1.0,
+    "rust_high_quality": 1.0,
+    "rust_implicit_96": 1.0
+  },
+  "errors": {
+    "python_original": {
+      "false_positive": 0,
+      "false_negative": 0
+    },
+    "rust_original": {
+      "false_positive": 0,
+      "false_negative": 0
+    },
+    "rust_high_quality": {
+      "false_positive": 0,
+      "false_negative": 0
+    },
+    "rust_implicit_96": {
+      "false_positive": 0,
+      "false_negative": 0
+    }
+  }
+}

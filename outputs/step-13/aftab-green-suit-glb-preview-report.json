@@ -1,0 +1,6 @@
+{
+  "asset": "outputs/step-13/aftab-green-suit-quality.glb",
+  "status": "GLB loaded. Geometry provenance read from GLB.",
+  "stats": "2,359,212 vertices · 786,404 triangles · 2 meshes · 2 materials · textures: 3548×3548 · 83.35 MiB GLB · 576.6 ms load · 0 observed faces · 786404 inferred faces",
+  "js_heap_used_bytes": 9297320
+}

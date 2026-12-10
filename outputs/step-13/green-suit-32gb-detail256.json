@@ -1,0 +1,143 @@
+{
+  "faces": 302056,
+  "glb_bytes": 38881356,
+  "mode": "enhanced",
+  "occluded_texels": 901441,
+  "projected_faces": 244086,
+  "resolution": [
+    170,
+    255,
+    96
+  ],
+  "source_folder": "outputs/step-13/green-suit-four-view-input",
+  "stage_metrics": [
+    {
+      "ms": 89.05009999999999,
+      "private_commit_bytes": 9633792,
+      "stage": "mask",
+      "working_set_bytes": 14655488
+    },
+    {
+      "ms": 226.9819,
+      "private_commit_bytes": 11210752,
+      "stage": "segmentation",
+      "working_set_bytes": 16547840
+    },
+    {
+      "ms": 3904.2445,
+      "private_commit_bytes": 11522048,
+      "stage": "boundary",
+      "working_set_bytes": 17231872
+    },
+    {
+      "ms": 423.175,
+      "private_commit_bytes": 13938688,
+      "stage": "relative_depth",
+      "working_set_bytes": 19427328
+    },
+    {
+      "ms": 134.76399999999998,
+      "private_commit_bytes": 11149312,
+      "stage": "mask",
+      "working_set_bytes": 16584704
+    },
+    {
+      "ms": 278.5247,
+      "private_commit_bytes": 12726272,
+      "stage": "segmentation",
+      "working_set_bytes": 18161664
+    },
+    {
+      "ms": 3993.7500999999997,
+      "private_commit_bytes": 12320768,
+      "stage": "boundary",
+      "working_set_bytes": 17879040
+    },
+    {
+      "ms": 590.0015,
+      "private_commit_bytes": 14319616,
+      "stage": "relative_depth",
+      "working_set_bytes": 19886080
+    },
+    {
+      "ms": 80.71119999999999,
+      "private_commit_bytes": 11042816,
+      "stage": "mask",
+      "working_set_bytes": 16625664
+    },
+    {
+      "ms": 198.5137,
+      "private_commit_bytes": 12619776,
+      "stage": "segmentation",
+      "working_set_bytes": 18202624
+    },
+    {
+      "ms": 1959.4263999999998,
+      "private_commit_bytes": 12726272,
+      "stage": "boundary",
+      "working_set_bytes": 18296832
+    },
+    {
+      "ms": 492.8254,
+      "private_commit_bytes": 14970880,
+      "stage": "relative_depth",
+      "working_set_bytes": 20500480
+    },
+    {
+      "ms": 66.63719999999999,
+      "private_commit_bytes": 11866112,
+      "stage": "mask",
+      "working_set_bytes": 17453056
+    },
+    {
+      "ms": 166.45090000000002,
+      "private_commit_bytes": 13443072,
+      "stage": "segmentation",
+      "working_set_bytes": 19030016
+    },
+    {
+      "ms": 1936.1754,
+      "private_commit_bytes": 13172736,
+      "stage": "boundary",
+      "working_set_bytes": 18710528
+    },
+    {
+      "ms": 633.2677,
+      "private_commit_bytes": 15429632,
+      "stage": "relative_depth",
+      "working_set_bytes": 20914176
+    },
+    {
+      "ms": 2144.5533,
+      "private_commit_bytes": 15794176,
+      "stage": "volume",
+      "working_set_bytes": 21446656
+    },
+    {
+      "ms": 14447.9516,
+      "private_commit_bytes": 19771392,
+      "stage": "geometry_v1",
+      "working_set_bytes": 23076864
+    },
+    {
+      "ms": 43617.153,
+      "private_commit_bytes": 96526336,
+      "stage": "uv_texture",
+      "working_set_bytes": 42590208
+    },
+    {
+      "ms": 7747.961499999999,
+      "private_commit_bytes": 139825152,
+      "stage": "lossless_index_optimization",
+      "working_set_bytes": 73383936
+    },
+    {
+      "ms": 23670.275700000002,
+      "private_commit_bytes": 96350208,
+      "stage": "glb_export",
+      "working_set_bytes": 88776704
+    }
+  ],
+  "vertices": 151022,
+  "visible_texels": 3571814
+}

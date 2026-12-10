@@ -1,0 +1,74 @@
+{
+  "input_glb": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\sphere-engine.glb",
+  "blender_version": "5.2.3 LTS",
+  "scene_units": "normalized model units",
+  "scale_method": "unknown",
+  "world_bounds_min": [
+    -0.894444465637207,
+    -0.894444465637207,
+    -0.894444465637207
+  ],
+  "world_bounds_max": [
+    0.894444465637207,
+    0.894444465637207,
+    0.894444465637207
+  ],
+  "world_dimensions": [
+    1.788888931274414,
+    1.788888931274414,
+    1.788888931274414
+  ],
+  "mesh_objects": [
+    {
+      "name": "Reconstructed Object",
+      "triangles": 56184,
+      "vertices": 168552,
+      "boundary_edges": 168552,
+      "non_manifold_edges": 168552,
+      "world_dimensions": [
+        1.788889,
+        1.788889,
+        1.788889
+      ]
+    }
+  ],
+  "view_renders": [
+    {
+      "view": "front",
+      "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\sphere-blender\\renders\\front.png",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "view": "back",
+      "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\sphere-blender\\renders\\back.png",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "view": "right",
+      "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\sphere-blender\\renders\\right.png",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "view": "left",
+      "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\sphere-blender\\renders\\left.png",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "view": "top",
+      "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\sphere-blender\\renders\\top.png",
+      "width": 640,
+      "height": 640
+    },
+    {
+      "view": "bottom",
+      "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\sphere-blender\\renders\\bottom.png",
+      "width": 640,
+      "height": 640
+    }
+  ],
+  "limits": "Imported GLB dimensions only. Split UV corners can make Blender boundary-edge counts differ from the unsplit reconstruction mesh. Physical accuracy requires a known source measurement and visual comparison. Turntable renders are derived from the GLB and are not independent source-image evidence."
+}

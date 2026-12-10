@@ -1,0 +1,23 @@
+{
+  "record_id": "step-03-background-removal-requirements",
+  "step_id": "03",
+  "module": "object_background_removal",
+  "kind": "requirement",
+  "observed": [
+    "Step 3 accepts existing transparency and optional aligned foreground masks.",
+    "The person-only browser AI can be explicitly selected per view; a supplied mask takes precedence."
+  ],
+  "inferred": [
+    "AI-generated masks require visual review and do not establish reconstruction accuracy."
+  ],
+  "limitations": [
+    "There is no integrated universal object segmentation AI; other opaque objects require a foreground mask.",
+    "When person AI fails, processing stops for that view and the user can supply a mask and retry."
+  ],
+  "artifacts": [
+    { "path": "web/src/app/step-two-sequential.ts", "role": "source" },
+    { "path": "web/src/app/person-cutout.ts", "role": "source" }
+  ],
+  "evidence": [],
+  "model_training": false
+}

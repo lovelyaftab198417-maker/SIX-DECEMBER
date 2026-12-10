@@ -1,0 +1,61 @@
+{
+  "validation": "PARTIAL",
+  "fixture": "saved V1 mesh and synthetic texture",
+  "assets": [
+    {
+      "path": "outputs/step-12/v1-indexed-geometry.glb",
+      "bytes": 21118620,
+      "sha256": "a3e66b9101724231b974815adef6648d5e33c12d459b439968a8d95fca12a7a3",
+      "source_faces_exact": 754180,
+      "triangles": 754180,
+      "vertices": 377092,
+      "uv_finite_in_bounds": true,
+      "material_valid": true,
+      "rigged": false,
+      "visible_synthetic_texels": null,
+      "trimesh_readable": true
+    },
+    {
+      "path": "outputs/step-12/v1-indexed-rig.glb",
+      "bytes": 30169456,
+      "sha256": "a974474510c38fc5294267f0700f707cb7c789c2c38dc6f45a1ecb45b6038a9f",
+      "source_faces_exact": 754180,
+      "triangles": 754180,
+      "vertices": 377092,
+      "uv_finite_in_bounds": true,
+      "material_valid": true,
+      "rigged": true,
+      "visible_synthetic_texels": null,
+      "trimesh_readable": true
+    },
+    {
+      "path": "outputs/step-12/v1-streamed-synthetic-texture.glb",
+      "bytes": 81797788,
+      "sha256": "b465e967914a54d61e202d6a9108628c781d5cec82056520f350ca2de52866a7",
+      "source_faces_exact": 754180,
+      "triangles": 754180,
+      "vertices": 2262540,
+      "uv_finite_in_bounds": true,
+      "material_valid": true,
+      "rigged": false,
+      "visible_synthetic_texels": 729363,
+      "trimesh_readable": true
+    }
+  ],
+  "passed": [
+    "GLB chunks and buffer bounds",
+    "all face positions match source",
+    "finite attributes and valid indices",
+    "embedded synthetic PNG decode",
+    "material and rigid skin data",
+    "independent trimesh parse"
+  ],
+  "pending": [
+    "original source photo and segmentation",
+    "standard viewer visual appearance and lighting",
+    "animated skin deformation",
+    "browser GPU memory",
+    "full end-to-end image-to-GLB user flow",
+    "official glTF 2.0 conformance validator"
+  ]
+}

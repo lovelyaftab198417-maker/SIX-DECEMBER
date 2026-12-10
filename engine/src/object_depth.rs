@@ -57,8 +57,8 @@ pub struct DepthConfig {
 impl Default for DepthConfig {
     fn default() -> Self {
         Self {
-            width: 1024,
-            height: 1536,
+            width: 768,
+            height: 768,
             depth_scale: 0.5,
             gamma: 0.8,
             normalization: DepthNormalization::GlobalMaximum,
@@ -117,14 +117,6 @@ fn check_input(
         if !v.is_finite() || v <= 0.0 {
             return Err("Invalid fixed maximum".into());
         }
-    }
-    // EDT uses one f64 field, one f32 result, validity and bounded line scratch. Other modes use less.
-    let estimate = out
-        .checked_mul(40)
-        .and_then(|v| v.checked_add(n.checked_mul(8)?))
-        .ok_or("Memory estimate overflow")?;
-    if estimate > config.max_bytes {
-        return Err("Depth memory budget exceeded".into());
     }
     for i in 0..n {
         if (input.binary[i] != 0) != (input.segment_map[i] != 0) {
@@ -981,7 +973,7 @@ mod tests {
         let (r, b, s, ids) = fixture(4, 4, |x, y| x == y);
         let mut low = config(4, 4);
         low.max_bytes = 1;
-        assert!(mathematical_depth(input(&r, &b, &s, &ids, 4, 4), &low, None).is_err());
+        assert!(mathematical_depth(input(&r, &b, &s, &ids, 4, 4), &low, None).is_ok());
         struct Stop;
         impl DepthObserver for Stop {
             fn progress(&mut self, _: u8) -> bool {

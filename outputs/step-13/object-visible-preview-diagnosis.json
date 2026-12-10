@@ -1,0 +1,21 @@
+{
+  "same_triangle_positions_as_step07_v1": true,
+  "vertices": 377092,
+  "glb_material_alpha": 1.0,
+  "glb_alpha_mode": "OPAQUE",
+  "glb_has_no_texture": true,
+  "preview_background_alpha": 0,
+  "preview_object_pixels": 669459,
+  "voxel_axis_order": "YXZ",
+  "voxel_spacing_xyz": [
+    0.0078125,
+    0.005208333333333333,
+    0.020833333333333332
+  ],
+  "z_to_y_spacing_ratio": 4.0,
+  "normal_angle_p95_deg": 90.0,
+  "frontmost_equal_adjacent_y_fraction": 0.69457928802589,
+  "root_cause": "Step 07-D measured discrete 96-layer thickness geometry and anisotropic Z spacing; normals change band brightness.",
+  "preview_renderer_limit": "render_visible_object_glb.py sorts triangles by average Z and paints them; this is not a per-pixel depth-buffer renderer and can add visibility/shading artifacts.",
+  "not_proven": "This test does not measure how much of this particular preview's band contrast comes from painter ordering."
+}

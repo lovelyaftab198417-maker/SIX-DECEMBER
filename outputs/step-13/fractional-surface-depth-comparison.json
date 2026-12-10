@@ -1,0 +1,80 @@
+{
+  "source_glb": "outputs\\step-13\\fractional-surface-v1-aligned-experimental.glb",
+  "source_sha256_before": "7360aa38336d538723b3c6c2b5c36c4adfc6becd3165947186cb3611339aef15",
+  "vertices": 377092,
+  "triangles": 754180,
+  "size": [
+    1024,
+    1536
+  ],
+  "views": {
+    "front": {
+      "render_ms": {
+        "A_ms": 0.01,
+        "BC_ms": 57553.12
+      },
+      "modes": {
+        "B_depth_flat": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\fractional-surface-front-B_depth_flat.png",
+          "visible_pixels": 669275,
+          "vertical_luma_difference_mean": 1.7582,
+          "vertical_luma_difference_p95": 9.0
+        },
+        "C_depth_smooth": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\fractional-surface-front-C_depth_smooth.png",
+          "visible_pixels": 669275,
+          "vertical_luma_difference_mean": 1.4148,
+          "vertical_luma_difference_p95": 6.0
+        }
+      }
+    },
+    "side": {
+      "render_ms": {
+        "A_ms": 0.0,
+        "BC_ms": 79028.32
+      },
+      "modes": {
+        "B_depth_flat": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\fractional-surface-side-B_depth_flat.png",
+          "visible_pixels": 492303,
+          "vertical_luma_difference_mean": 2.7149,
+          "vertical_luma_difference_p95": 15.0
+        },
+        "C_depth_smooth": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\fractional-surface-side-C_depth_smooth.png",
+          "visible_pixels": 492303,
+          "vertical_luma_difference_mean": 2.5562,
+          "vertical_luma_difference_p95": 12.0
+        }
+      }
+    },
+    "three-quarter": {
+      "render_ms": {
+        "A_ms": 0.0,
+        "BC_ms": 44903.83
+      },
+      "modes": {
+        "B_depth_flat": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\fractional-surface-three-quarter-B_depth_flat.png",
+          "visible_pixels": 826692,
+          "vertical_luma_difference_mean": 1.882,
+          "vertical_luma_difference_p95": 10.0
+        },
+        "C_depth_smooth": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\fractional-surface-three-quarter-C_depth_smooth.png",
+          "visible_pixels": 826692,
+          "vertical_luma_difference_mean": 1.6104,
+          "vertical_luma_difference_p95": 7.0
+        }
+      }
+    }
+  },
+  "source_sha256_after": "7360aa38336d538723b3c6c2b5c36c4adfc6becd3165947186cb3611339aef15",
+  "source_unchanged": true,
+  "process_peak_memory": null,
+  "limitations": [
+    "Orthographic software rendering only.",
+    "Vertical luma differences indicate visible band contrast, not 3D accuracy.",
+    "Process peak includes all views and diagnostic buffers; not per-mode allocation."
+  ]
+}

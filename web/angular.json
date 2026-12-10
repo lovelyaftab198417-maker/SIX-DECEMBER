@@ -36,11 +36,6 @@
                 "output": "ort"
               },
               {
-                "glob": "model_quantized.onnx",
-                "input": "public/models/depth",
-                "output": "models/depth"
-              },
-              {
                 "glob": "**/*",
                 "input": "public"
               },

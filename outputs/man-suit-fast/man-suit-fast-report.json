@@ -1,0 +1,31 @@
+{
+  "fixture": "man in suit fast mode tests",
+  "results": [
+    {
+      "case": "fast-32",
+      "mode": "fast",
+      "resolution": [
+        32,
+        32,
+        32
+      ],
+      "status": 200,
+      "faces": 43244,
+      "glb_bytes": 4497192,
+      "asset": "outputs\\man-suit-fast\\man-suit-fast-32.glb"
+    },
+    {
+      "case": "fast-48",
+      "mode": "fast",
+      "resolution": [
+        48,
+        48,
+        48
+      ],
+      "status": 200,
+      "faces": 104404,
+      "glb_bytes": 10368564,
+      "asset": "outputs\\man-suit-fast\\man-suit-fast-48.glb"
+    }
+  ]
+}

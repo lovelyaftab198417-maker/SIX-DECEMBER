@@ -1,0 +1,8 @@
+# Keep large reconstruction artifacts in Git LFS instead of normal Git blobs.
+outputs/**/*.glb filter=lfs diff=lfs merge=lfs -text
+outputs/**/*.bin filter=lfs diff=lfs merge=lfs -text
+outputs/**/*.blend filter=lfs diff=lfs merge=lfs -text
+outputs/**/*.tflite filter=lfs diff=lfs merge=lfs -text
+outputs/**/*.wasm filter=lfs diff=lfs merge=lfs -text
+outputs/**/*.ply filter=lfs diff=lfs merge=lfs -text
+outputs/**/*.npz filter=lfs diff=lfs merge=lfs -text

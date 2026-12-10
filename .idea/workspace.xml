@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="CMakeProjectFlavorService">
+    <option name="flavorId" value="CMakePlainProjectFlavor" />
+  </component>
+  <component name="CMakeSettings">
+    <configurations />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="4d0550d5-1820-4a0c-bfa2-f61efcc8b76b" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CopilotPersistence">
+    <persistenceIdMap>
+      <entry key="_C:/Users/aftab/OneDrive/Desktop/object-reconstruction-engine" value="3MvZEEb3wFPvktyWTbAIP1REQQg" />
+    </persistenceIdMap>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="SWAP_SIDES_IN_COMPARE_BRANCHES" value="true" />
+  </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.000000000223346" />
+      <entry key="MS500" value="1.0117434490473871" />
+      <entry key="S2" value="1.3291917305148107" />
+      <entry key="S5" value="1.6411794088798082" />
+      <entry key="S10" value="1.800736796982952" />
+      <entry key="S30" value="1.932294897103428" />
+      <entry key="S60" value="2.0687895508717657" />
+      <entry key="M2" value="2.543171762376247" />
+      <entry key="M5" value="3.527220464039059" />
+      <entry key="M10" value="4.141930994518189" />
+      <entry key="M15" value="4.396785646076825" />
+      <entry key="M30" value="4.681626770744072" />
+      <entry key="H1" value="4.8363844443325705" />
+      <entry key="H2" value="4.917053836823552" />
+      <entry key="H4" value="4.958238332440784" />
+      <entry key="D1" value="4.992999297507673" />
+      <entry key="W1" value="4.998998905148541" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.8010698777319561" />
+      <entry key="MS500" value="0.9673396911655433" />
+      <entry key="S2" value="1.3108297566525622" />
+      <entry key="S5" value="1.6310014327442712" />
+      <entry key="S10" value="1.7949216139228337" />
+      <entry key="S30" value="1.930108617756624" />
+      <entry key="S60" value="2.0668988756386066" />
+      <entry key="M2" value="2.54044312152373" />
+      <entry key="M5" value="3.5245897074270482" />
+      <entry key="M10" value="4.140129053847497" />
+      <entry key="M15" value="4.395449375465128" />
+      <entry key="M30" value="4.680883069827308" />
+      <entry key="H1" value="4.835992039063415" />
+      <entry key="H2" value="4.916852273483339" />
+      <entry key="H4" value="4.958136181916588" />
+      <entry key="D1" value="4.992982079823313" />
+      <entry key="W1" value="4.998996440730067" />
+    </decayedShown>
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="Toolset" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 7,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3MvYozfuV84ExL6vTLBQvRXptHt" />
+  <component name="ProjectSessionTemplates">
+    <option name="panelTemplate">
+      <template>
+        <option name="ensembleEnabled" value="true" />
+        <option name="ensembleTierId" value="balance" />
+        <option name="modeId" value="Agent" />
+        <option name="model">
+          <model>
+            <option name="modelType" value="builtin_id" />
+            <option name="modelValue" value="ensemble" />
+          </model>
+        </option>
+        <option name="targetType" value="BACKGROUND" />
+        <option name="worktreeMode" value="WORKSPACE" />
+      </template>
+    </option>
+    <option name="version" value="1" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Remote Debug.Unnamed.executor": "Debug",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "cidr.known.project.marker": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "copilot.chat.legacySessionMetadata.migrated": "true",
+    "git-widget-placeholder": "feature/universal-engine-enhancements",
+    "ignore.virus.scanning.warn.message": "true",
+    "junie.onboarding.icon.badge.shown": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "rider.unittesting.toolwindow.stripe.button.shown": "true",
+    "service.view.auto.scroll.from.source": "true",
+    "service.view.auto.scroll.to.source": "true",
+    "settings.editor.selected.configurable": "editor.preferences.tabs",
+    "to.speed.mode.migration.done": "true"
+  }
+}]]></component>
+  <component name="RunManager" selected="Remote Debug.Unnamed" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="4d0550d5-1820-4a0c-bfa2-f61efcc8b76b" name="Changes" comment="" />
+      <created>1796232689360</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1796232689360</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="UnityCheckinConfiguration" checkUnsavedScenes="true" />
+  <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
+  <component name="UnknownFeatures">
+    <option featureType="com.intellij.fileTypeFactory" implementationName="*.py" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
+    <MESSAGE value="Add debug scripts for GLB file structure and validation" />
+    <MESSAGE value="Add distributed development plan and Linux setup for medical-grade 3D reconstruction&#10;&#10;- Add ARCHITECTURE_DIAGRAM.md with platform distribution&#10;- Add DISTRIBUTED_DEVELOPMENT_PLAN.md with complete workflow&#10;- Add LINUX_SETUP.md for Linux deployment&#10;- Update memory budget to 2GB for high-resolution reconstruction&#10;- Add test_sphere.py for resolution testing&#10;- Optimize input image size to 256px for low-end devices" />
+    <option name="LAST_COMMIT_MESSAGE" value="Add distributed development plan and Linux setup for medical-grade 3D reconstruction&#10;&#10;- Add ARCHITECTURE_DIAGRAM.md with platform distribution&#10;- Add DISTRIBUTED_DEVELOPMENT_PLAN.md with complete workflow&#10;- Add LINUX_SETUP.md for Linux deployment&#10;- Update memory budget to 2GB for high-resolution reconstruction&#10;- Add test_sphere.py for resolution testing&#10;- Optimize input image size to 256px for low-end devices" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
+          <properties exception="System.OperationCanceledException" breakIfHandledByOtherCode="false" displayValue="System.OperationCanceledException" />
+          <option name="timeStamp" value="1" />
+        </breakpoint>
+        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
+          <properties exception="System.Threading.Tasks.TaskCanceledException" breakIfHandledByOtherCode="false" displayValue="System.Threading.Tasks.TaskCanceledException" />
+          <option name="timeStamp" value="2" />
+        </breakpoint>
+        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
+          <properties exception="System.Threading.ThreadAbortException" breakIfHandledByOtherCode="false" displayValue="System.Threading.ThreadAbortException" />
+          <option name="timeStamp" value="3" />
+        </breakpoint>
+      </breakpoints>
+      <default-breakpoints>
+        <breakpoint enabled="true" type="CidrExceptionBreakpoint">
+          <properties runConfigFilterEnabled="false" />
+        </breakpoint>
+        <breakpoint enabled="true" type="javascript-exception" />
+        <breakpoint enabled="true" type="GDSCRIPT_EXCEPTION_BP_TYPE">
+          <properties exception="GdScript Exception" />
+        </breakpoint>
+      </default-breakpoints>
+    </breakpoint-manager>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>

@@ -1,0 +1,48 @@
+{
+  "adjacent_angles_above_2_up_to_8_degrees": 0,
+  "boundary_edges": 0,
+  "chart_attempt": {
+    "elapsed_ms": 2682.8541,
+    "report": {
+      "applied_charts": 87041,
+      "applied_seam_edges": 292515,
+      "atlas_bytes": 22353920,
+      "atlas_size": [
+        2368,
+        2360
+      ],
+      "geometry_fingerprint": 16728698957853633988,
+      "limitations": [
+        "Experimental planar chart UVs; no texture baking or edge dilation.",
+        "Pairwise overlap audit is exact for proper crossings and strict interior tests but requires broader numerical stress tests."
+      ],
+      "max_shape_stretch": 1.2246100902557373,
+      "observed_texels": 0,
+      "overlap_pairs_checked": 401710,
+      "overlap_pairs_found": 0,
+      "proposed_charts": 87041
+    },
+    "status": "accepted_experimental_candidate"
+  },
+  "chart_count": 87041,
+  "connected_components": 1,
+  "fixture": "saved_step07_production_v1_geometry",
+  "full_pairwise_overlap_checks_needed": 155243190,
+  "largest_proposed_chart_faces": 8492,
+  "limitations": [
+    "Seam plan only; optimized chart UV coordinates and texture repacking are not generated.",
+    "Local dihedral thresholds do not establish global chart parameterization or distortion bounds."
+  ],
+  "mesh_faces": 754180,
+  "mesh_vertices": 377092,
+  "mode": "balanced",
+  "non_manifold_edges": 0,
+  "planning_ms": 2214.9866,
+  "process_peak_rss_bytes": 152559616,
+  "rss_after_planning_bytes": 66007040,
+  "rss_before_planning_bytes": 23625728,
+  "seam_edges": 292515,
+  "seam_length": 1756.5099128866568,
+  "shared_edges": 1131270,
+  "sharp_edges": 265537
+}

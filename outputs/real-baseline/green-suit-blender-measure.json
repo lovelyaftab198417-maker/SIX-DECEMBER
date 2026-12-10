@@ -1,0 +1,35 @@
+{
+  "input_glb": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine old\\outputs\\step-13\\step01-real-green-suit-20261202.glb",
+  "blender_version": "5.2.3 LTS",
+  "scene_units": "metres",
+  "world_bounds_min": [
+    -0.453125,
+    -0.4687500298023224,
+    -1.4765625
+  ],
+  "world_bounds_max": [
+    0.5,
+    0.46875,
+    1.4765625
+  ],
+  "world_dimensions_metres": [
+    0.953125,
+    0.9375,
+    2.953125
+  ],
+  "mesh_objects": [
+    {
+      "name": "Reconstructed Object",
+      "triangles": 786404,
+      "vertices": 2359212,
+      "boundary_edges": 2359212,
+      "non_manifold_edges": 2359212,
+      "world_dimensions_metres": [
+        0.953125,
+        0.9375,
+        2.953125
+      ]
+    }
+  ],
+  "limits": "Imported GLB dimensions/topology only; physical accuracy requires a known source measurement and visual comparison."
+}

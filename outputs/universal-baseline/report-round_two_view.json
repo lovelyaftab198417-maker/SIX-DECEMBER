@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "atlas_size": [
+        360,
+        360
+      ],
+      "case": "round_two_view",
+      "faces": 3552,
+      "geometry_fingerprint": 14093988510297428609,
+      "glb": "outputs/universal-baseline\\round_two_view-isolated.glb",
+      "glb_bytes": 391652,
+      "glb_sha256": "6f15643d40d8c70dfe9d56a288fdc1f3f121d20ec0cb78ebd900b13f5ebcd848",
+      "inferred_faces": 3552,
+      "observed_faces": 0,
+      "scale_method": "unknown",
+      "shape": "round",
+      "source": "synthetic 32x32 alpha silhouette",
+      "stage_metrics": [
+        {
+          "elapsed_ms": 0.2398,
+          "live_owned_bytes": 10240,
+          "private_commit_bytes": 917504,
+          "process_peak_working_set_bytes": 5353472,
+          "stage": "mask",
+          "working_set_bytes": 5353472
+        },
+        {
+          "elapsed_ms": 0.46490000000000004,
+          "live_owned_bytes": 14336,
+          "private_commit_bytes": 921600,
+          "process_peak_working_set_bytes": 5672960,
+          "stage": "segmentation",
+          "working_set_bytes": 5672960
+        },
+        {
+          "elapsed_ms": 2.2230000000000003,
+          "live_owned_bytes": 16768,
+          "private_commit_bytes": 942080,
+          "process_peak_working_set_bytes": 6074368,
+          "stage": "boundary",
+          "working_set_bytes": 6074368
+        },
+        {
+          "elapsed_ms": 0.9928999999999999,
+          "live_owned_bytes": 21888,
+          "private_commit_bytes": 954368,
+          "process_peak_working_set_bytes": 6144000,
+          "stage": "relative_depth",
+          "working_set_bytes": 6144000
+        },
+        {
+          "elapsed_ms": 0.1738,
+          "live_owned_bytes": 11264,
+          "private_commit_bytes": 954368,
+          "process_peak_working_set_bytes": 6168576,
+          "stage": "mask",
+          "working_set_bytes": 6168576
+        },
+        {
+          "elapsed_ms": 0.5022,
+          "live_owned_bytes": 15360,
+          "private_commit_bytes": 954368,
+          "process_peak_working_set_bytes": 6168576,
+          "stage": "segmentation",
+          "working_set_bytes": 6168576
+        },
+        {
+          "elapsed_ms": 1.9208,
+          "live_owned_bytes": 17792,
+          "private_commit_bytes": 958464,
+          "process_peak_working_set_bytes": 6172672,
+          "stage": "boundary",
+          "working_set_bytes": 6172672
+        },
+        {
+          "elapsed_ms": 0.6341,
+          "live_owned_bytes": 22912,
+          "private_commit_bytes": 970752,
+          "process_peak_working_set_bytes": 6184960,
+          "stage": "relative_depth",
+          "working_set_bytes": 6184960
+        },
+        {
+          "elapsed_ms": 1.5836,
+          "live_owned_bytes": 14848,
+          "private_commit_bytes": 1040384,
+          "process_peak_working_set_bytes": 6316032,
+          "stage": "volume",
+          "working_set_bytes": 6316032
+        },
+        {
+          "elapsed_ms": 68.0441,
+          "live_owned_bytes": 97040,
+          "private_commit_bytes": 1163264,
+          "process_peak_working_set_bytes": 7073792,
+          "stage": "geometry_v1",
+          "working_set_bytes": 6721536
+        },
+        {
+          "elapsed_ms": 69.26820000000001,
+          "live_owned_bytes": 700688,
+          "private_commit_bytes": 2023424,
+          "process_peak_working_set_bytes": 7659520,
+          "stage": "uv_texture",
+          "working_set_bytes": 7659520
+        },
+        {
+          "elapsed_ms": 45.7881,
+          "live_owned_bytes": 1084304,
+          "private_commit_bytes": 3682304,
+          "process_peak_working_set_bytes": 9338880,
+          "stage": "lossless_index_optimization",
+          "working_set_bytes": 9338880
+        },
+        {
+          "elapsed_ms": 107.0111,
+          "live_owned_bytes": 700688,
+          "private_commit_bytes": 2383872,
+          "process_peak_working_set_bytes": 9338880,
+          "stage": "glb_export",
+          "working_set_bytes": 8691712
+        }
+      ],
+      "vertices": 1778,
+      "views": 2
+    }
+  ],
+  "note": "Fresh-process Windows peak working-set snapshots; sampled at stage boundaries, not a continuous peak profiler.",
+  "scope": "Step 1 synthetic Quality-path baseline; no real-photo or physical-scale acceptance"
+}

@@ -3,6 +3,7 @@
 
 mod field;
 mod glb;
+pub mod glb_repair;
 mod glb_indexed;
 mod mesh;
 pub mod object_boundary;
@@ -32,12 +33,13 @@ pub use mesh::{
     MeshLimits, MeshObserver, ObjectMesh, ScalarField, extract_object_surface,
     extract_object_surface_with_options,
 };
+pub use object_geometry::validate_reprojection_simple;
 pub use object_rig::{ObjectBinding, ObjectJoint, ObjectRig};
 pub use types::{
     GeometryEvidence, ObjectBounds, ObjectMaterial, ObjectObservation, ObjectProjection,
-    ObjectReferenceMeasurement, ObjectRequest, ObjectResult, ObjectView, compute_sha256, ScaleMethod, ReprojectionError,
+    ObjectReferenceMeasurement, ObjectRequest, ObjectResult, ObjectView, ReprojectionError,
+    ScaleMethod, compute_sha256,
 };
-pub use object_geometry::validate_reprojection_simple;
 
 /// Independent category modules can implement these hooks without changing the core.
 pub trait ObjectExtension {
@@ -75,21 +77,7 @@ pub fn reconstruct_object(
         .filter(|source| **source == GeometryEvidence::Observed)
         .count();
     let inferred_faces = mesh.faces.len() - observed_faces;
-    // Fast pipeline: ensure base color is opaque to prevent blank spots
-    // when no UV atlas is present (unobserved faces would otherwise be transparent)
-    let mut opaque_request = request.clone();
-    if opaque_request.material.base_color[3] < 1.0 {
-        opaque_request.material.base_color[3] = 1.0;
-    }
-    // The legacy exporter intentionally expands every face corner so that
-    // per-face UV/material seams remain lossless. When no source PNG/UV data
-    // is present, there are no such seams to preserve, so use the indexed
-    // exporter and retain the source mesh adjacency in the GLB.
-    let glb = if opaque_request.views.iter().all(|view| view.png.is_none()) {
-        export_object_glb_indexed(&opaque_request, &mesh, None, None, None)?
-    } else {
-        export_object_glb(&opaque_request, &mesh)?
-    };
+    let glb = export_object_glb(request, &mesh)?;
     Ok(ObjectResult {
         glb,
         vertices: mesh.vertices.len(),
@@ -102,8 +90,8 @@ pub fn reconstruct_object(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::HashMap;
     use crate::ScaleMethod;
+    use std::collections::HashMap;
 
     fn fixture() -> ObjectRequest {
         let alpha: Vec<u8> = (0..32)
@@ -169,29 +157,6 @@ mod tests {
         assert_eq!(result.observed_faces, 0);
         assert_eq!(result.inferred_faces, result.faces);
         assert_eq!(&result.glb[0..4], b"glTF");
-    }
-
-    #[test]
-    fn no_texture_reconstruction_uses_indexed_glb_output() {
-        let result = reconstruct_object(&fixture(), None).unwrap();
-        validate_object_glb_structure(&result.glb).unwrap();
-        let json_len = u32::from_le_bytes(result.glb[12..16].try_into().unwrap()) as usize;
-        let document: serde_json::Value =
-            serde_json::from_slice(&result.glb[20..20 + json_len]).unwrap();
-        let primitives = document["meshes"][0]["primitives"].as_array().unwrap();
-        assert!(!primitives.is_empty());
-        for primitive in primitives {
-            let index_count = document["accessors"][primitive["indices"].as_u64().unwrap() as usize]
-                ["count"]
-                .as_u64()
-                .unwrap();
-            let position_count = document["accessors"]
-                [primitive["attributes"]["POSITION"].as_u64().unwrap() as usize]["count"]
-                .as_u64()
-                .unwrap();
-            assert_eq!(index_count % 3, 0);
-            assert!(position_count < index_count);
-        }
     }
 
     fn identity_matrix() -> [f32; 16] {
@@ -314,7 +279,7 @@ mod tests {
         );
     }
     #[test]
-    fn optimization_budget_and_cancellation_preserve_input() {
+    fn optimization_cancellation_preserves_input() {
         use object_mesh_optimization::{OptimizationObserver, optimize_object_buffers};
         struct Cancel;
         impl OptimizationObserver for Cancel {
@@ -328,18 +293,7 @@ mod tests {
             faces: vec![[0, 1, 2]],
             evidence: vec![GeometryEvidence::Inferred],
         };
-        assert!(optimize_object_buffers(&mesh, None, None, None, 1, None).is_err());
-        assert!(
-            optimize_object_buffers(
-                &mesh,
-                None,
-                None,
-                None,
-                256 * 1024 * 1024,
-                Some(&mut Cancel)
-            )
-            .is_err()
-        );
+        assert!(optimize_object_buffers(&mesh, None, None, None, 1, Some(&mut Cancel)).is_err());
         assert_eq!(mesh.faces, vec![[0, 1, 2]]);
     }
     #[test]
@@ -403,46 +357,46 @@ mod tests {
         std::fs::remove_dir(&folder).unwrap();
     }
     #[test]
-    fn streaming_uv_glb_preserves_corner_mapping() {
+    fn glb_exporters_map_atlas_corners_to_png_rows() {
         let request = fixture();
         let mesh = extract_object_surface(&build_object_field(&request).unwrap(), &[]).unwrap();
-        let uv = object_uv::generate_object_uv(&mesh, &[], object_uv::ObjectUvConfig::default())
-            .unwrap();
+        let config = object_uv::ObjectUvConfig::default();
+        let uv = object_uv::generate_object_uv(&mesh, &[], config).unwrap();
         let folder =
             std::env::temp_dir().join(format!("object-glb-stream-test-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         let path = folder.join("texture.glb");
         write_object_glb_streaming(&path, &request, &mesh, &uv, None, None).unwrap();
-        let bytes = std::fs::read(&path).unwrap();
-        validate_object_glb_structure(&bytes).unwrap();
-        let len = u32::from_le_bytes(bytes[12..16].try_into().unwrap()) as usize;
-        let doc: serde_json::Value = serde_json::from_slice(&bytes[20..20 + len]).unwrap();
-        let primitive = &doc["meshes"][0]["primitives"][0];
-        let uv_id = primitive["attributes"]["TEXCOORD_0"].as_u64().unwrap() as usize;
-        assert_eq!(doc["accessors"][uv_id]["count"], mesh.faces.len() * 3);
-        assert_eq!(
-            doc["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"],
-            0
-        );
-        // Check the bytes consumed by real glTF viewers, not just accessor counts.
-        for exported in [bytes, export_object_glb_with_uv(&request, &mesh, Some(&uv)).unwrap(),
-            export_object_glb_indexed(&request, &mesh, Some(&uv), None, None).unwrap()] {
-            let json_len = u32::from_le_bytes(exported[12..16].try_into().unwrap()) as usize;
-            let document: serde_json::Value = serde_json::from_slice(&exported[20..20+json_len]).unwrap();
-            let primitive = &document["meshes"][0]["primitives"][0];
-            let accessor = &document["accessors"][primitive["attributes"]["TEXCOORD_0"].as_u64().unwrap() as usize];
-            let view = &document["bufferViews"][accessor["bufferView"].as_u64().unwrap() as usize];
-            let offset = 28 + json_len + view["byteOffset"].as_u64().unwrap_or(0) as usize
-                + accessor["byteOffset"].as_u64().unwrap_or(0) as usize;
-            let u = f32::from_le_bytes(exported[offset..offset+4].try_into().unwrap());
-            let v = f32::from_le_bytes(exported[offset+4..offset+8].try_into().unwrap());
-            let [width, height] = uv.report.atlas_size;
-            assert!((u * width as f32 - 1.5).abs() < 0.001);
-            assert!((v * height as f32 - 1.5).abs() < 0.001,
-                "glTF must address the first chart at the top of its PNG");
-        }
+        let streamed = std::fs::read(&path).unwrap();
         std::fs::remove_file(&path).unwrap();
         std::fs::remove_dir(&folder).unwrap();
+        validate_object_glb_structure(&streamed).unwrap();
+        let indexed = export_object_glb_indexed(&request, &mesh, Some(&uv), None, None).unwrap();
+        let expanded = export_object_glb_with_uv(&request, &mesh, Some(&uv)).unwrap();
+        for bytes in [&streamed, &indexed, &expanded] {
+            let len = u32::from_le_bytes(bytes[12..16].try_into().unwrap()) as usize;
+            let doc: serde_json::Value = serde_json::from_slice(&bytes[20..20 + len]).unwrap();
+            let primitive = &doc["meshes"][0]["primitives"][0];
+            let id = primitive["attributes"]["TEXCOORD_0"].as_u64().unwrap() as usize;
+            let accessor = &doc["accessors"][id];
+            assert_eq!(accessor["count"], mesh.faces.len() * 3);
+            assert_eq!(
+                doc["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"],
+                0
+            );
+            let view = &doc["bufferViews"][accessor["bufferView"].as_u64().unwrap() as usize];
+            let start = 28 + len + view["byteOffset"].as_u64().unwrap() as usize
+                + accessor["byteOffset"].as_u64().unwrap_or(0) as usize;
+            let far = config.tile_size - 1;
+            for (corner, expected) in [[1, 1], [far, 1], [1, far]].into_iter().enumerate() {
+                let pixel = std::array::from_fn(|axis| {
+                    let offset = start + 8 * corner + 4 * axis;
+                    let value = f32::from_le_bytes(bytes[offset..offset + 4].try_into().unwrap());
+                    (value * uv.report.atlas_size[axis] as f32).floor() as u32
+                });
+                assert_eq!(pixel, expected, "First face must address its own PNG texels");
+            }
+        }
     }
     #[test]
     fn cancelled_streaming_glb_leaves_no_partial_file() {

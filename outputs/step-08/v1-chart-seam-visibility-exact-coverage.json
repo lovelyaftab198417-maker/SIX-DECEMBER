@@ -1,0 +1,55 @@
+{
+  "guarded_faces": [
+    71578,
+    71579
+  ],
+  "expected_inverse_depth": 0.39024388790130615,
+  "reported_buffer_inverse_depth": 0.391281396150589,
+  "buffer_pixel_xy": [
+    287,
+    191
+  ],
+  "results": [
+    {
+      "position": "exact_source",
+      "image_xy": [
+        143.05335998535156,
+        95.47967529296875
+      ],
+      "front_facing_hits": 1,
+      "top_hits": [
+        {
+          "face": 71579,
+          "inverse_depth": 0.39024389790041975,
+          "barycentric": [
+            0.49996721591362847,
+            0.5000170609545959,
+            1.5723131775642266e-05
+          ]
+        }
+      ]
+    },
+    {
+      "position": "buffer_center",
+      "image_xy": [
+        143.25,
+        95.25
+      ],
+      "front_facing_hits": 1,
+      "top_hits": [
+        {
+          "face": 71576,
+          "inverse_depth": 0.3912814101449033,
+          "barycentric": [
+            0.4371962731524968,
+            0.2141675217436059,
+            0.3486362051038973
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Independent float64 point-in-triangle calculation; Rust rasterizer uses float32 and its own coverage rules."
+  ]
+}

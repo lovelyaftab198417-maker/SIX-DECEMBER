@@ -1,0 +1,18 @@
+{
+  "fixture": "saved_v1_synthetic_checkerboard",
+  "mesh_faces": 754180,
+  "cross_chart_edge_pairs": 294858,
+  "direct_pairs": 18936,
+  "baseline_mismatches": 20,
+  "candidate_mismatches": 1,
+  "changed_direct_texels": 19,
+  "changed_padding_texels": 96,
+  "changed_unobserved_texels": 0,
+  "provenance_changed_pixels": 0,
+  "alpha_changed_pixels": 0,
+  "changed_pixels_outside_chart_rects": 0,
+  "limitations": [
+    "Checks all two-face cross-chart mesh edges; non-manifold edges need separate classification.",
+    "This is a synthetic checkerboard audit, not actual-photo validation."
+  ]
+}

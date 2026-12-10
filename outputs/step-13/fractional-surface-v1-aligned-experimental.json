@@ -1,0 +1,43 @@
+{
+  "export_ms": 485.7792,
+  "extraction_ms": 1171.3908,
+  "field_ms": 12.1861,
+  "glb_bytes": 21118616,
+  "glb_path": "outputs/step-13/fractional-surface-v1-aligned-experimental.glb",
+  "limitations": [
+    "Relative silhouette thickness proxy; no measured hidden depth.",
+    "Same occupancy signs do not guarantee same zero-crossing position or signed volume."
+  ],
+  "method": "V1-aligned fractional implicit field, existing marching tetrahedra",
+  "occupied_voxels": 753314,
+  "peak_commit_bytes": 160862208,
+  "peak_working_set_bytes": 127778816,
+  "resolution_xyz": [
+    256,
+    384,
+    96
+  ],
+  "source": "Step 06 aligned front-mask-u8.bin and relative-thickness-f32.bin",
+  "source_occupancy_difference_voxels": 0,
+  "status": "experimental",
+  "total_ms": 2935.4167,
+  "triangles": 754180,
+  "uv_status": "invalidated; geometry-only diagnostic GLB",
+  "validation": {
+    "boundary_edges": 0,
+    "connected_components": 1,
+    "consistent_winding": true,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "finite_positions_normals": true,
+    "indices_in_bounds": true,
+    "nonmanifold_edges": 0,
+    "nonmanifold_vertices": 0,
+    "outward_orientation": true,
+    "signed_volume": 0.6443370771617597,
+    "valid": true,
+    "watertight": true
+  },
+  "validation_ms": 1028.9603,
+  "vertices": 377092
+}

@@ -2,52 +2,29 @@
   "record_id": "step-01-reconstruction-baseline",
   "step_id": "01",
   "module": "object_reconstruction",
-  "kind": "correction",
+  "kind": "verification",
   "observed": [
-    "Step 1 accepts local JPG and PNG image files and normalizes each selected view through browser canvas encoding to image/png before the existing 4 MB reconstruction-view limit is applied.",
-    "Prompt-generated PNG output is decoded and re-encoded through the same PNG normalization helper before preview.",
-    "A direct webpage image URL can be fetched with CORS and normalized to PNG; HTML page URLs and blocked cross-origin fetches return actionable errors.",
-    "Angular production build completed successfully after the Step 1 implementation."
+    "Rust workspace includes local object reconstruction and GLB framing tests."
   ],
   "inferred": [
-    "Arbitrary webpage screenshots need a server-side renderer because browser canvas cannot read pages blocked by cross-origin policy."
+    "Image-only views cannot directly observe hidden surfaces or depth."
   ],
   "limitations": [
-    "JPG/PNG conversion, prompt response handling and webpage URL flow have not been exercised in a live browser session.",
-    "A general webpage URL is not captured as a screenshot; this implementation accepts direct image URLs only when the remote host permits CORS.",
-    "The shared reconstruction view limit remains 4 MB after PNG conversion."
+    "This record does not certify reconstruction quality for arbitrary real photographs."
   ],
   "artifacts": [
     {
-      "path": "web/src/app/input-to-png.ts",
-      "role": "source"
-    },
-    {
-      "path": "web/src/app/app.ts",
-      "role": "source"
-    },
-    {
-      "path": "web/src/app/app.html",
-      "role": "source"
-    },
-    {
-      "path": "web/src/app/app.scss",
-      "role": "source"
-    },
-    {
       "path": "engine/src/lib.rs",
-      "role": "source"
+      "role": "source",
+      "sha256": "e966c686e13dd418fd56ad23831bb07cdc836eaad7b1326bff8ade4f39b81c73"
     }
   ],
   "evidence": [
     {
-      "command": "npm --prefix web run build",
+      "command": "cargo test --workspace --offline",
       "result": "pass"
-    },
-    {
-      "command": "Live browser conversion and webpage import",
-      "result": "not_run"
     }
   ],
-  "model_training": false
+  "model_training": false,
+  "recorded_at": "2026-11-25T15:48:05.688Z"
 }

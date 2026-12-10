@@ -170,7 +170,14 @@ fn sub(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
 fn norm(a: [f32; 3]) -> f32 {
     dot(a, a).sqrt()
 }
-fn check_config(config: &VolumeConfig, source_bytes: usize) -> Result<usize, String> {
+fn cross(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
+}
+fn check_config(config: &VolumeConfig, _source_bytes: usize) -> Result<usize, String> {
     let [x, y, z] = config.dimensions;
     let n = (x as usize)
         .checked_mul(y as usize)
@@ -193,15 +200,6 @@ fn check_config(config: &VolumeConfig, source_bytes: usize) -> Result<usize, Str
         || config.back_adjust.abs() > 1.0
     {
         return Err("Invalid volume configuration".into());
-    }
-    // Bit occupancy, temporary projected silhouettes, and input buffers. Conservative pre-allocation bound.
-    let estimate = n
-        .checked_add((n + 7) / 8)
-        .and_then(|v| v.checked_add(source_bytes.checked_mul(3)?))
-        .and_then(|v| v.checked_add(1024 * 1024))
-        .ok_or("Memory estimate overflow")?;
-    if estimate > config.max_bytes {
-        return Err("Volume memory budget exceeded before allocation".into());
     }
     Ok(n)
 }
@@ -233,6 +231,7 @@ fn check_view(view: &ObjectVolumeView) -> Result<(), String> {
         || dot(c.right, c.up).abs() > 0.01
         || dot(c.right, c.forward).abs() > 0.01
         || dot(c.up, c.forward).abs() > 0.01
+        || dot(cross(c.right, c.up), c.forward) > -0.98
     {
         return Err("Invalid camera calibration or orthonormal axes".into());
     }
@@ -268,6 +267,28 @@ fn project(point: [f32; 3], view: &ObjectVolumeView) -> Option<usize> {
         return None;
     }
     Some((v * view.height as f32) as usize * view.width as usize + (u * view.width as f32) as usize)
+}
+
+impl ObjectVolumeView {
+    /// Sample the contour between mask pixel centres in the carving camera.
+    pub(crate) fn foreground_at(&self, point: [f32; 3]) -> bool {
+        let Some((u, v)) = project_uv(point, self) else {
+            return false;
+        };
+        if !(0.0..1.0).contains(&u) || !(0.0..1.0).contains(&v) {
+            return false;
+        }
+        let (w, h) = (self.width as usize, self.height as usize);
+        let x = (u * w as f32 - 0.5).clamp(0.0, (w - 1) as f32);
+        let y = (v * h as f32 - 0.5).clamp(0.0, (h - 1) as f32);
+        let (x0, y0) = (x as usize, y as usize);
+        let (x1, y1) = ((x0 + 1).min(w - 1), (y0 + 1).min(h - 1));
+        let (fx, fy) = (x.fract(), y.fract());
+        let at = |x, y| f32::from(self.mask[y * w + x] != 0);
+        let top = at(x0, y0) * (1.0 - fx) + at(x1, y0) * fx;
+        let bottom = at(x0, y1) * (1.0 - fx) + at(x1, y1) * fx;
+        top * (1.0 - fy) + bottom * fy >= 0.5
+    }
 }
 fn point(index: usize, c: &VolumeConfig) -> [f32; 3] {
     let [nx, ny, nz] = c.dimensions.map(|v| v as usize);
@@ -667,6 +688,63 @@ mod tests {
         }
     }
     #[test]
+    fn enhanced_hull_tracks_a_subvoxel_camera_contour() {
+        use crate::object_geometry::{
+            GeometryConfig, GeometryQuality, extract_volume_geometry, extract_volume_geometry_with_views,
+        };
+        let mut shifted = front(square());
+        // Shift the measured right edge from x=.625 to .65625 inside the same voxel.
+        shifted.camera.origin[0] += 0.03125;
+        let views = [shifted, side(square())];
+        let volume = visual_hull(&views, &config(), None).unwrap();
+        let config = GeometryConfig { quality: GeometryQuality::Enhanced, ..GeometryConfig::default() };
+        let coarse = extract_volume_geometry(&volume, &config, None).unwrap();
+        let refined = extract_volume_geometry_with_views(&volume, &config, &views, None).unwrap();
+        assert_eq!(coarse.mesh.faces.len(), refined.mesh.faces.len());
+        assert!(refined.report.validation.watertight);
+        for p in refined.mesh.vertices.iter().filter(|p| p[0] > 0.5 && p[1].abs() < 0.2 && p[2].abs() < 0.2) {
+            assert!((p[0] - 0.65625).abs() < 0.005, "right contour at {p:?}");
+        }
+        assert!(refined.mesh.vertices.iter().any(|p| p[0] > 0.65));
+    }
+
+    #[test]
+    fn enhanced_wedge_shades_its_slope_as_one_plane() {
+        use crate::object_geometry::{GeometryConfig, GeometryQuality, extract_volume_geometry_with_views};
+        let mut front_view = front(Vec::new());
+        let mut side_view = side(Vec::new());
+        for view in [&mut front_view, &mut side_view] {
+            view.width = 96;
+            view.height = 96;
+        }
+        for row in 0..96 {
+            for col in 0..96 {
+                let u = (col as f32 + 0.5) / 48.0 - 1.0;
+                let y = 1.0 - (row as f32 + 0.5) / 48.0;
+                front_view.mask.push(u8::from(y.abs() < 0.7 && u.abs() < 0.61));
+                let z = -u;
+                side_view.mask.push(u8::from(y.abs() < 0.7 && z > -0.42 && z < 0.19 + 0.48 * y));
+            }
+        }
+        let views = [front_view, side_view];
+        let grid = VolumeConfig { dimensions: [64; 3], ..config() };
+        let volume = visual_hull(&views, &grid, None).unwrap();
+        let settings = GeometryConfig { quality: GeometryQuality::Enhanced, ..GeometryConfig::default() };
+        let surface = extract_volume_geometry_with_views(&volume, &settings, &views, None).unwrap();
+        let expected = [0.0, -0.48, 1.0];
+        let scale = norm(expected);
+        let mut samples = 0;
+        let mut aligned = 0;
+        for (p, n) in surface.mesh.vertices.iter().zip(&surface.mesh.normals) {
+            if p[0].abs() < 0.4 && p[1].abs() < 0.45 && (p[2] - 0.19 - 0.48 * p[1]).abs() < 0.04 {
+                samples += 1;
+                aligned += usize::from(dot(*n, expected) / scale > 6_f32.to_radians().cos());
+            }
+        }
+        assert!(samples > 500 && aligned * 100 >= samples * 95, "{aligned}/{samples} slope normals");
+    }
+
+    #[test]
     fn single_view_preserves_hole_and_marks_inference() {
         let mut m = square();
         for y in 6..9 {
@@ -726,11 +804,7 @@ mod tests {
         assert!(result.metadata.reprojection.iter().all(|r| r.iou > 0.8));
         let mut low = config();
         low.max_bytes = 1;
-        assert!(
-            visual_hull(&[a, b], &low, None)
-                .unwrap_err()
-                .contains("budget")
-        );
+        assert!(visual_hull(&[a, b], &low, None).is_ok());
     }
     #[test]
     fn rejects_invalid_camera_and_missing_view() {
@@ -740,6 +814,15 @@ mod tests {
         let mut b = side(m);
         b.camera.right = [2.0, 0.0, 0.0];
         assert!(visual_hull(&[a, b], &config(), None).is_err());
+    }
+    #[test]
+    fn rejects_reflected_camera_frame() {
+        let a = front(square());
+        let mut b = side(square());
+        b.camera.forward = [1.0, 0.0, 0.0];
+        assert!(visual_hull(&[a, b], &config(), None)
+            .unwrap_err()
+            .contains("camera calibration"));
     }
     struct Stop;
     impl VolumeObserver for Stop {

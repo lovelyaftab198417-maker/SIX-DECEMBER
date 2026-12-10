@@ -1,0 +1,60 @@
+{
+  "method": "marching_cubes_lewiner_level_0.5",
+  "quality": "original",
+  "axis_order": "YXZ",
+  "coordinate_system": "right_handed_X_width_Y_up_Z_depth",
+  "bounds_min": [
+    -1.0,
+    -1.0,
+    -1.0
+  ],
+  "bounds_max": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "spacing_xyz": [
+    0.0078125,
+    0.005208333333333333,
+    0.020833333333333332
+  ],
+  "vertices": 131600,
+  "faces": 263196,
+  "normals": true,
+  "uv": false,
+  "index_bits": 32,
+  "mesh_bounds_min": [
+    -0.59375,
+    -0.9895833134651184,
+    -0.9166666865348816
+  ],
+  "mesh_bounds_max": [
+    0.6015625,
+    0.9791666865348816,
+    0.9166666865348816
+  ],
+  "inferred_geometry": true,
+  "geometry_provenance": "step_06_silhouette_derived_occupancy",
+  "removed_degenerate_triangles": 0,
+  "estimated_processing_bytes": 364937216,
+  "processing_ms": 4083.054599999741,
+  "validation": {
+    "valid": true,
+    "vertices": 131600,
+    "faces": 263196,
+    "degenerate_triangles": 0,
+    "duplicate_faces": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "nonmanifold_vertices": 0,
+    "connected_components": 1,
+    "consistent_winding": true,
+    "watertight": true,
+    "signed_volume": 0.638204716146399,
+    "orientation": "outward"
+  },
+  "front_silhouette_iou": 0.9691259931895573,
+  "source": "outputs/step-06/object-volume.npz",
+  "total_with_exports_ms": 33851.89449999962,
+  "peak_process_rss_bytes": 441270272
+}

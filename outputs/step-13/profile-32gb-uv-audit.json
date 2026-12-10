@@ -1,0 +1,52 @@
+{
+  "glb": "outputs\\step-13\\profile-32gb.glb",
+  "projected_faces": 305606,
+  "atlas_size": [
+    3864,
+    3864
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9729,
+      "wrapS": 33071,
+      "wrapT": 33071
+    }
+  ],
+  "alpha_zero": 3928680,
+  "alpha_partial": 0,
+  "faces_crossing_tile": 0,
+  "distinct_projected_tiles": 305606,
+  "linear_alpha_samples": {
+    "corners": {
+      "count": 916818,
+      "alpha_below_254": 0,
+      "alpha_below_128": 0,
+      "minimum_alpha": 254.95646953582764
+    },
+    "centers": {
+      "count": 305606,
+      "alpha_below_254": 0,
+      "alpha_below_128": 0,
+      "minimum_alpha": 254.99999999999997
+    },
+    "edge_01": {
+      "count": 305606,
+      "alpha_below_254": 0,
+      "alpha_below_128": 0,
+      "minimum_alpha": 255.0
+    },
+    "edge_12": {
+      "count": 305606,
+      "alpha_below_254": 0,
+      "alpha_below_128": 0,
+      "minimum_alpha": 255.0
+    },
+    "edge_20": {
+      "count": 305606,
+      "alpha_below_254": 0,
+      "alpha_below_128": 0,
+      "minimum_alpha": 255.0
+    }
+  }
+}

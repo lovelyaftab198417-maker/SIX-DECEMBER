@@ -1,0 +1,58 @@
+{
+  "status": "3D model ready; Mesh validation PASS.",
+  "result": {
+    "status": "3D model ready; Mesh validation PASS.",
+    "summary": "377092 vertices · 754180 triangles · 3847.5 ms WASM call · 116278276 B estimated peak geometry memory · 113508352 B browser WASM linear memory",
+    "canvasPixels": 131538
+  },
+  "elapsed_wall_ms": 8391,
+  "browser_main_js_heap": {
+    "JSHeapUsedSize": 4108352,
+    "JSHeapTotalSize": 9961472
+  },
+  "browser_wasm_linear_bytes": 113508352,
+  "chrome_root_pid": 21372,
+  "chrome_process_working_set_before_geometry": {
+    "process_count": 1,
+    "working_set_sum_bytes": 149860352
+  },
+  "chrome_process_working_set_at_mesh": {
+    "process_count": 1,
+    "working_set_sum_bytes": 155975680
+  },
+  "chrome_process_working_set_at_preview": {
+    "process_count": 1,
+    "working_set_sum_bytes": 156585984
+  },
+  "captures": {
+    "solid": {
+      "mode": "solid",
+      "pixels": 131538,
+      "path": "outputs/step-07/browser-geometry-07e-solid.png"
+    },
+    "wireframe": {
+      "mode": "wireframe",
+      "pixels": 43514,
+      "path": "outputs/step-07/browser-geometry-07e-wireframe.png"
+    },
+    "overlay": {
+      "mode": "overlay",
+      "pixels": 39938,
+      "path": "outputs/step-07/browser-geometry-07e-overlay.png"
+    },
+    "adaptive": {
+      "mode": "adaptive",
+      "pixels": 61182,
+      "path": "outputs/step-07/browser-geometry-07e-adaptive.png"
+    },
+    "region": {
+      "mode": "region",
+      "pixels": 56366,
+      "path": "outputs/step-07/browser-geometry-07e-region.png"
+    }
+  },
+  "limitations": [
+    "Main JS heap excludes worker heap, GPU buffers, and Chrome process overhead.",
+    "WASM linear memory is measured inside the geometry worker. Chrome process working sets are discrete snapshots, not a continuous peak trace."
+  ]
+}

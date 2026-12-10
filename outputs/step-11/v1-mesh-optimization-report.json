@@ -1,0 +1,17 @@
+{
+  "expanded_render_buffer_bytes": 72401280,
+  "geometry_deviation": 0.0,
+  "load_and_optimization_ms": 291.7187,
+  "notes": "Exact source-index and attribute validation; no simplification.",
+  "optimization_ms": 271.8984,
+  "optimized_render_buffer_bytes": 21117104,
+  "optimized_triangles": 754180,
+  "optimized_vertices": 377092,
+  "original_mesh_buffer_bytes": 18100368,
+  "original_triangles": 754180,
+  "original_vertices": 377092,
+  "peak_commit_bytes": 94384128,
+  "peak_working_set_bytes": 91955200,
+  "source": "saved_production_v1",
+  "uv": "none; UV baseline not benchmarked"
+}

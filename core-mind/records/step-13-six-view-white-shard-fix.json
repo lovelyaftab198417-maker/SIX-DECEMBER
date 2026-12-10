@@ -1,0 +1,65 @@
+{
+  "record_id": "step-13-six-view-white-shard-fix",
+  "step_id": "13",
+  "module": "object_quality",
+  "kind": "correction",
+  "status": "white_shard_defect_fixed_sparse_texture_open",
+  "observed": [
+    "Root cause of the white atlas shards identified: the unobserved-surface primitive uses request.material.base_color, and scripts/generate_six_view_quality.py hardcoded base_color [1,1,1,1], so all 232531 unobserved faces rendered pure white and opaque.",
+    "The script now accepts a --material r,g,b,a argument defaulting to neutral gray-blue 0.72,0.76,0.82 matching the accepted green-suit artifacts.",
+    "A regenerated six-view Enhanced GLB (man-suit-six-view-neutral.glb, 77050564 bytes, 655732 triangles, 430743 projected faces) was produced through the live service on 127.0.0.1:8789.",
+    "GLB inspection confirms material 1 is now [0.72,0.76,0.82,1] OPAQUE with textureEvidence unobserved, and material 0 keeps the atlas texture with MASK alpha.",
+    "Headless Chrome three.js validation: both meshes load (430743 + 224989 faces), textured material present, zero GL errors; front/right/back renders contain zero near-white pixels versus the prior artifact's white shards."
+  ],
+  "inferred": [
+    "The remaining sparse side/back appearance is the unobserved inferred primitive (224989 faces, flat neutral material) dominating those views; whether six-view source photos should have textured more of those faces is still an open UV coverage question."
+  ],
+  "limitations": [
+    "Side/back lit coverage remains low (63.4% right with only 17 quantized colors = mostly flat inferred surface). Six-view texture ownership coverage is not fully resolved.",
+    "Visual correspondence to the suit photographs still needs human review; pixel statistics cannot confirm it.",
+    "This fixes the white-shard defect only; the earlier browser_rejected record for man-suit-six-view-enhanced remains historically accurate for that artifact."
+  ],
+  "artifacts": [
+    {
+      "path": "outputs/step-13/man-suit-six-view-neutral.glb",
+      "role": "output",
+      "sha256": "f02a40e4eedc07916b1bdd64fd9a3e1aab0be78611a530a5984ebdaa55cd6298"
+    },
+    {
+      "path": "outputs/step-13/man-suit-six-view-neutral-report.json",
+      "role": "report"
+    },
+    {
+      "path": "outputs/step-13/man-suit-six-view-neutral-browser-browser-front.png",
+      "role": "output",
+      "sha256": "9584d03b19af8b64e28bcd91366d2a5f89ac5048ab6ea68597d1bd97f9f3abe4"
+    },
+    {
+      "path": "outputs/step-13/man-suit-six-view-neutral-browser-browser-right.png",
+      "role": "output",
+      "sha256": "f0b094cfbd9302291d1c3a7c56349bdd368d2aa8b021a52ea9b4257461e84774"
+    },
+    {
+      "path": "outputs/step-13/man-suit-six-view-neutral-browser-browser-back.png",
+      "role": "output",
+      "sha256": "74fc8cd5038a42ca7e5704da38535ea9464703f3fafc45452c8730e5ebb9061a"
+    },
+    {
+      "path": "scripts/generate_six_view_quality.py",
+      "role": "source",
+      "sha256": "7bb51c1942e60d5667958fc49fe9bafc929ead146075c941b650eba6b4a9a7f5"
+    }
+  ],
+  "evidence": [
+    {
+      "command": ".venv/Scripts/python.exe scripts/generate_six_view_quality.py --source-folder outputs/rear-test --name man-suit-six-view-neutral --resolution 256",
+      "result": "pass: HTTP 200, 77050564-byte GLB written with stage metrics"
+    },
+    {
+      "command": "node scripts/validate_step12_streamed_glb_browser.mjs outputs/step-13/man-suit-six-view-neutral.glb",
+      "result": "pass: GLB loads in headless Chrome, textured + neutral unobserved materials, zero GL errors, zero near-white pixels in all three renders"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-10"
+}

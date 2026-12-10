@@ -1,0 +1,20 @@
+{
+  "source": "unchanged_96_layer_production_v1_binary_field",
+  "rasterizer": "pixel_center_v1",
+  "front_intersection": 29906,
+  "front_union": 29906,
+  "front_iou": 1.0,
+  "false_positive_pixels": 0,
+  "false_negative_pixels": 0,
+  "cube_to_tetra_nearest_vertex_mean_world": 0.0,
+  "cube_to_tetra_nearest_vertex_max_world": 0.0,
+  "tetra_to_cube_nearest_vertex_mean_world": 0.002355021322745815,
+  "tetra_to_cube_nearest_vertex_max_world": 0.011124995575121413,
+  "signed_volume_change_fraction": -0.0002947879156547373,
+  "triangles_removed": 490984,
+  "comparison_and_preview_ms": 83320.81659999676,
+  "limitations": [
+    "Nearest-vertex deviation is not an exact Hausdorff surface distance.",
+    "The extractor remains experimental; face consistency does not prove all interior cases."
+  ]
+}

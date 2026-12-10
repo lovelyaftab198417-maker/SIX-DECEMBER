@@ -2,14 +2,13 @@
 use crate::MeshObserver;
 use crate::object_boundary::{BoundaryConfig, BoundaryObserver, extract_boundaries};
 use crate::object_depth::{DepthConfig, DepthInput, DepthObserver, mathematical_depth};
-use crate::object_geometry::{GeometryConfig, GeometryQuality, extract_volume_geometry};
+use crate::object_geometry::{GeometryConfig, GeometryQuality, extract_volume_geometry_with_views};
 use crate::object_mask::{MaskOptions, MaskStatus, process_rgba};
 use crate::object_mesh_optimization::{OptimizationObserver, optimize_object_buffers};
 use crate::object_segmentation::{SegmentationConfig, SegmentationObserver, segment_object};
 use crate::object_uv::{
     ObjectTextureView, ObjectUvConfig, ObjectUvIsland, generate_object_uv_quality_cancellable,
 };
-use crate::object_uv_seams::validate_object_uv_result;
 use crate::object_volume::{
     ObjectCamera, ObjectVolumeView, ProjectionKind, VolumeConfig, VolumeObserver, single_view,
     visual_hull,
@@ -389,13 +388,7 @@ pub fn reconstruct_quality_to_path(
             mask: mask_bytes,
             camera: camera(request, i),
         });
-        let live = live_bytes(&source, &volume_views, &[])?;
-        if live > QUALITY_BUDGET_BYTES {
-            return Err(format!(
-                "Input: owned buffers exceed {} bytes",
-                QUALITY_BUDGET_BYTES
-            ));
-        }
+        live_bytes(&source, &volume_views, &[])?;
     }
     let started = Instant::now();
     let config = VolumeConfig {
@@ -425,7 +418,7 @@ pub fn reconstruct_quality_to_path(
     )?;
     metrics.push(metric("volume", started, live));
     let started = Instant::now();
-    let geometry = extract_volume_geometry(
+    let geometry = extract_volume_geometry_with_views(
         &volume,
         &GeometryConfig {
             max_bytes: QUALITY_BUDGET_BYTES,
@@ -436,6 +429,7 @@ pub fn reconstruct_quality_to_path(
             },
             ..GeometryConfig::default()
         },
+        &volume_views,
         Some(&mut CancelObserver(cancel)),
     )
     .map_err(|e| format!("Geometry V1: {e}"))?;
@@ -491,7 +485,7 @@ pub fn reconstruct_quality_to_path(
             )
         })
         .ok_or("UV visibility estimate overflow")?;
-    let uv_preflight = live_bytes(
+    live_bytes(
         &source,
         &[],
         &[
@@ -502,12 +496,6 @@ pub fn reconstruct_quality_to_path(
             16 * 1024 * 1024,
         ],
     )?;
-    if uv_preflight > QUALITY_BUDGET_BYTES {
-        return Err(format!(
-            "UV: overlapping buffer estimate {uv_preflight} exceeds {} bytes",
-            QUALITY_BUDGET_BYTES
-        ));
-    }
     let uv = generate_object_uv_quality_cancellable(
         &mesh,
         &texture_views,
@@ -537,21 +525,8 @@ pub fn reconstruct_quality_to_path(
         live_bytes(&source, &[], &[mesh_bytes, uv_bytes])?,
     ));
     let started = Instant::now();
-    let corners = mesh
-        .faces
-        .len()
-        .checked_mul(3)
-        .ok_or("Index count overflow")?;
-    let optimization_bound = (corners as u64)
-        .checked_mul(if rig.is_some() { 128 } else { 96 })
-        .and_then(|n| n.checked_add(corners as u64 * 4))
-        .and_then(|n| n.checked_add(mesh.faces.len() as u64 * 8))
-        .ok_or("Optimization estimate overflow")?;
     let resident = live_bytes(&source, &[], &[mesh_bytes, uv_bytes])?;
-    let indexing_method = if optimization_bound
-        .checked_add(resident as u64)
-        .is_some_and(|n| n <= QUALITY_BUDGET_BYTES as u64)
-    {
+    let indexing_method = {
         let indexed = optimize_object_buffers(
             &mesh,
             Some(&uv),
@@ -572,21 +547,6 @@ pub fn reconstruct_quality_to_path(
                 .ok_or("Indexed buffer size overflow")?,
         ));
         "deduplicated_index_buffers"
-    } else {
-        // The existing streaming writer emits one source face/corner in order, preserving UV,
-        // normals, skin binding and provenance without materializing a huge hash map.
-        validate_object_uv_result(&mesh, &uv)
-            .map_err(|e| format!("Streaming index validation: {e}"))?;
-        if let Some(rig) = rig {
-            rig.validate(&mesh)
-                .map_err(|e| format!("Streaming rig validation: {e}"))?;
-        }
-        metrics.push(metric(
-            "lossless_streaming_corner_mapping",
-            started,
-            resident,
-        ));
-        "streaming_per_corner_no_dedup"
     };
     let started = Instant::now();
     check_cancel(cancel)?;
@@ -601,18 +561,6 @@ pub fn reconstruct_quality_to_path(
         Some(&mut CancelObserver(cancel)),
     )
     .map_err(|e| format!("GLB export: {e}"))?;
-    let file_bytes = usize::try_from(
-        std::fs::metadata(path)
-            .map_err(|e| format!("GLB metadata: {e}"))?
-            .len(),
-    )
-    .map_err(|_| "GLB response size overflow")?;
-    if file_bytes > QUALITY_BUDGET_BYTES {
-        return Err(format!(
-            "GLB response: {file_bytes} bytes exceed {} byte target",
-            QUALITY_BUDGET_BYTES
-        ));
-    }
     check_cancel(cancel)?;
     metrics.push(metric(
         "glb_export",
@@ -687,7 +635,7 @@ mod tests {
                 source_hash: None,
                 scale_method: ScaleMethod::Unknown,
                 scale_uncertainty: None,
-            reference_measurement: None,
+                reference_measurement: None,
             }],
             material: ObjectMaterial::default(),
             observations: Vec::new(),
@@ -760,11 +708,7 @@ mod tests {
     fn quality_generic_shape_baseline() {
         let cancel = AtomicBool::new(false);
         let mut fingerprints = std::collections::HashSet::new();
-        for (name, inside) in [
-            ("round", 0_u8),
-            ("wide_box", 1_u8),
-            ("tall_bar", 2_u8),
-        ] {
+        for (name, inside) in [("round", 0_u8), ("wide_box", 1_u8), ("tall_bar", 2_u8)] {
             let (mut request, mut source) = fixture(false, false);
             for y in 0..32_usize {
                 for x in 0..32_usize {
@@ -778,13 +722,10 @@ mod tests {
                     source[0].rgba[(y * 32 + x) * 4 + 3] = alpha;
                 }
             }
-            let path = std::env::temp_dir().join(format!(
-                "quality-shape-{name}-{}.glb",
-                std::process::id()
-            ));
-            let result = reconstruct_quality_to_path(
-                &request, source, None, &path, &cancel, "quality",
-            );
+            let path = std::env::temp_dir()
+                .join(format!("quality-shape-{name}-{}.glb", std::process::id()));
+            let result =
+                reconstruct_quality_to_path(&request, source, None, &path, &cancel, "quality");
             let bytes = std::fs::read(&path).unwrap_or_default();
             if path.exists() {
                 std::fs::remove_file(&path).unwrap();
@@ -799,13 +740,14 @@ mod tests {
 
     #[test]
     fn quality_reference_length_scales_export_node_without_rescaling_mesh() {
-        let path = std::env::temp_dir().join(format!(
-            "quality-reference-{}.glb", std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("quality-reference-{}.glb", std::process::id()));
         let (mut request, source) = fixture(false, false);
         let reference = ObjectReferenceMeasurement {
-            start_px: [8.0, 16.0], end_px: [24.0, 16.0],
-            length_metres: 0.5, uncertainty_metres: Some(0.01),
+            start_px: [8.0, 16.0],
+            end_px: [24.0, 16.0],
+            length_metres: 0.5,
+            uncertainty_metres: Some(0.01),
         };
         request.views[0].scale_method = ScaleMethod::KnownReferenceLength;
         request.views[0].reference_measurement = Some(reference);
@@ -822,11 +764,21 @@ mod tests {
         assert_eq!(scale["coordinateUnit"], "model_unit");
         assert_eq!(doc["nodes"][0]["scale"], serde_json::json!([0.5, 0.5, 0.5]));
         let position = doc["meshes"][0]["primitives"][0]["attributes"]["POSITION"]
-            .as_u64().unwrap() as usize;
+            .as_u64()
+            .unwrap() as usize;
         let raw_max = doc["accessors"][position]["max"].as_array().unwrap();
         assert!(raw_max.iter().all(|v| v.as_f64().unwrap() <= 1.0));
-        request.views[0].reference_measurement.as_mut().unwrap().end_px = [8.0, 16.0];
-        assert!(request.validate_quality().unwrap_err().contains("reference measurement"));
+        request.views[0]
+            .reference_measurement
+            .as_mut()
+            .unwrap()
+            .end_px = [8.0, 16.0];
+        assert!(
+            request
+                .validate_quality()
+                .unwrap_err()
+                .contains("reference measurement")
+        );
     }
 
     #[test]
@@ -863,6 +815,7 @@ mod tests {
             serde_json::from_slice(&bytes[20..20 + json_len]).unwrap();
         assert_eq!(document["skins"].as_array().unwrap().len(), 1);
         assert_eq!(document["materials"].as_array().unwrap().len(), 2);
+        assert_eq!(document["materials"][0]["alphaMode"], "MASK");
         assert_eq!(
             document["materials"][1]["extras"]["textureEvidence"],
             "unobserved"

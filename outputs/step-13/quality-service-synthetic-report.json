@@ -1,0 +1,328 @@
+{
+  "fixture": "synthetic local 32x32 circles; no original photo",
+  "results": [
+    {
+      "case": "single",
+      "status": 200,
+      "faces": 3988,
+      "glb_bytes": 435436,
+      "atlas_images": 1,
+      "projected_faces": 894,
+      "unobserved_faces": 3094,
+      "visible_texels": 9713,
+      "occluded_texels": 3697,
+      "indexing_method": "deduplicated_index_buffers",
+      "atlas_size": [
+        384,
+        378
+      ],
+      "nontransparent_atlas_texels": 32184,
+      "stage_metrics": [
+        {
+          "live_owned_bytes_estimate": 6144,
+          "ms": 1.4446,
+          "private_commit_bytes": 3248128,
+          "process_peak_working_set_bytes": 12849152,
+          "stage": "mask",
+          "working_set_bytes": 12767232
+        },
+        {
+          "live_owned_bytes_estimate": 10240,
+          "ms": 2.2102,
+          "private_commit_bytes": 3248128,
+          "process_peak_working_set_bytes": 12967936,
+          "stage": "segmentation",
+          "working_set_bytes": 12967936
+        },
+        {
+          "live_owned_bytes_estimate": 13312,
+          "ms": 3.1635999999999997,
+          "private_commit_bytes": 3260416,
+          "process_peak_working_set_bytes": 13160448,
+          "stage": "boundary",
+          "working_set_bytes": 13160448
+        },
+        {
+          "live_owned_bytes_estimate": 18432,
+          "ms": 0.5630000000000001,
+          "private_commit_bytes": 3260416,
+          "process_peak_working_set_bytes": 13197312,
+          "stage": "relative_depth",
+          "working_set_bytes": 13197312
+        },
+        {
+          "live_owned_bytes_estimate": 9728,
+          "ms": 0.9629000000000001,
+          "private_commit_bytes": 3260416,
+          "process_peak_working_set_bytes": 13250560,
+          "stage": "volume",
+          "working_set_bytes": 13250560
+        },
+        {
+          "live_owned_bytes_estimate": 103844,
+          "ms": 49.4883,
+          "private_commit_bytes": 3411968,
+          "process_peak_working_set_bytes": 13991936,
+          "stage": "geometry_v1",
+          "working_set_bytes": 13565952
+        },
+        {
+          "live_owned_bytes_estimate": 780164,
+          "ms": 75.5133,
+          "private_commit_bytes": 4456448,
+          "process_peak_working_set_bytes": 14524416,
+          "stage": "uv_texture",
+          "working_set_bytes": 14524416
+        },
+        {
+          "live_owned_bytes_estimate": 1210868,
+          "ms": 41.2511,
+          "private_commit_bytes": 4993024,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "lossless_index_optimization",
+          "working_set_bytes": 15187968
+        },
+        {
+          "live_owned_bytes_estimate": 780164,
+          "ms": 58.4548,
+          "private_commit_bytes": 5566464,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "glb_export",
+          "working_set_bytes": 15314944
+        }
+      ],
+      "asset": "outputs\\step-13\\quality-single-synthetic.glb"
+    },
+    {
+      "case": "multi",
+      "status": 200,
+      "faces": 4848,
+      "glb_bytes": 528872,
+      "atlas_images": 1,
+      "projected_faces": 1785,
+      "unobserved_faces": 3063,
+      "visible_texels": 23493,
+      "occluded_texels": 3297,
+      "indexing_method": "deduplicated_index_buffers",
+      "atlas_size": [
+        420,
+        420
+      ],
+      "nontransparent_atlas_texels": 64260,
+      "stage_metrics": [
+        {
+          "live_owned_bytes_estimate": 10240,
+          "ms": 0.1792,
+          "private_commit_bytes": 4124672,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "mask",
+          "working_set_bytes": 14364672
+        },
+        {
+          "live_owned_bytes_estimate": 14336,
+          "ms": 0.5297000000000001,
+          "private_commit_bytes": 4124672,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "segmentation",
+          "working_set_bytes": 14364672
+        },
+        {
+          "live_owned_bytes_estimate": 17408,
+          "ms": 1.9713999999999998,
+          "private_commit_bytes": 4128768,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "boundary",
+          "working_set_bytes": 14368768
+        },
+        {
+          "live_owned_bytes_estimate": 22528,
+          "ms": 0.5428,
+          "private_commit_bytes": 4128768,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "relative_depth",
+          "working_set_bytes": 14368768
+        },
+        {
+          "live_owned_bytes_estimate": 11264,
+          "ms": 0.14320000000000002,
+          "private_commit_bytes": 4128768,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "mask",
+          "working_set_bytes": 14368768
+        },
+        {
+          "live_owned_bytes_estimate": 15360,
+          "ms": 0.4101,
+          "private_commit_bytes": 4128768,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "segmentation",
+          "working_set_bytes": 14368768
+        },
+        {
+          "live_owned_bytes_estimate": 18432,
+          "ms": 1.7989,
+          "private_commit_bytes": 4128768,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "boundary",
+          "working_set_bytes": 14368768
+        },
+        {
+          "live_owned_bytes_estimate": 23552,
+          "ms": 0.5364,
+          "private_commit_bytes": 4136960,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "relative_depth",
+          "working_set_bytes": 14376960
+        },
+        {
+          "live_owned_bytes_estimate": 14848,
+          "ms": 1.3855,
+          "private_commit_bytes": 4136960,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "volume",
+          "working_set_bytes": 14381056
+        },
+        {
+          "live_owned_bytes_estimate": 129440,
+          "ms": 59.5011,
+          "private_commit_bytes": 4239360,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "geometry_v1",
+          "working_set_bytes": 14536704
+        },
+        {
+          "live_owned_bytes_estimate": 951392,
+          "ms": 122.5374,
+          "private_commit_bytes": 5554176,
+          "process_peak_working_set_bytes": 16265216,
+          "stage": "uv_texture",
+          "working_set_bytes": 15650816
+        },
+        {
+          "live_owned_bytes_estimate": 1474976,
+          "ms": 59.0387,
+          "private_commit_bytes": 5980160,
+          "process_peak_working_set_bytes": 19120128,
+          "stage": "lossless_index_optimization",
+          "working_set_bytes": 16285696
+        },
+        {
+          "live_owned_bytes_estimate": 951392,
+          "ms": 71.6674,
+          "private_commit_bytes": 5468160,
+          "process_peak_working_set_bytes": 19120128,
+          "stage": "glb_export",
+          "working_set_bytes": 15765504
+        }
+      ],
+      "asset": "outputs\\step-13\\quality-multi-synthetic.glb"
+    },
+    {
+      "case": "opaque-rejected",
+      "status": 400,
+      "error": {
+        "error": "view front requires an explicit nonempty object mask",
+        "stage": "Mask"
+      }
+    },
+    {
+      "case": "opaque-with-mask",
+      "status": 200,
+      "faces": 3988,
+      "glb_bytes": 435436,
+      "atlas_images": 1,
+      "projected_faces": 894,
+      "unobserved_faces": 3094,
+      "visible_texels": 9713,
+      "occluded_texels": 3697,
+      "indexing_method": "deduplicated_index_buffers",
+      "atlas_size": [
+        384,
+        378
+      ],
+      "nontransparent_atlas_texels": 32184,
+      "stage_metrics": [
+        {
+          "live_owned_bytes_estimate": 7168,
+          "ms": 0.3884,
+          "private_commit_bytes": 4702208,
+          "process_peak_working_set_bytes": 19120128,
+          "stage": "mask",
+          "working_set_bytes": 14581760
+        },
+        {
+          "live_owned_bytes_estimate": 11264,
+          "ms": 0.4641,
+          "private_commit_bytes": 4702208,
+          "process_peak_working_set_bytes": 19120128,
+          "stage": "segmentation",
+          "working_set_bytes": 14581760
+        },
+        {
+          "live_owned_bytes_estimate": 14336,
+          "ms": 1.8486,
+          "private_commit_bytes": 4710400,
+          "process_peak_working_set_bytes": 19120128,
+          "stage": "boundary",
+          "working_set_bytes": 14581760
+        },
+        {
+          "live_owned_bytes_estimate": 19456,
+          "ms": 0.5394,
+          "private_commit_bytes": 4710400,
+          "process_peak_working_set_bytes": 19120128,
+          "stage": "relative_depth",
+          "working_set_bytes": 14581760
+        },
+        {
+          "live_owned_bytes_estimate": 10752,
+          "ms": 0.9465,
+          "private_commit_bytes": 4710400,
+          "process_peak_working_set_bytes": 19120128,
+          "stage": "volume",
+          "working_set_bytes": 14581760
+        },
+        {
+          "live_owned_bytes_estimate": 104868,
+          "ms": 50.8718,
+          "private_commit_bytes": 4292608,
+          "process_peak_working_set_bytes": 19120128,
+          "stage": "geometry_v1",
+          "working_set_bytes": 14721024
+        },
+        {
+          "live_owned_bytes_estimate": 781188,
+          "ms": 78.0306,
+          "private_commit_bytes": 5885952,
+          "process_peak_working_set_bytes": 19120128,
+          "stage": "uv_texture",
+          "working_set_bytes": 15630336
+        },
+        {
+          "live_owned_bytes_estimate": 1211892,
+          "ms": 42.2586,
+          "private_commit_bytes": 6045696,
+          "process_peak_working_set_bytes": 19120128,
+          "stage": "lossless_index_optimization",
+          "working_set_bytes": 16330752
+        },
+        {
+          "live_owned_bytes_estimate": 781188,
+          "ms": 57.5422,
+          "private_commit_bytes": 5615616,
+          "process_peak_working_set_bytes": 19120128,
+          "stage": "glb_export",
+          "working_set_bytes": 16199680
+        }
+      ],
+      "asset": "outputs\\step-13\\quality-opaque-with-mask-synthetic.glb"
+    },
+    {
+      "case": "invalid-camera",
+      "status": 400,
+      "error": {
+        "error": "Object view front needs unit projection axes"
+      }
+    }
+  ]
+}

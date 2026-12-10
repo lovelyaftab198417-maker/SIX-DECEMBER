@@ -1,0 +1,85 @@
+{
+  "fixture": "synthetic ellipse 256x384, volume 256x384x96",
+  "status": 200,
+  "faces": 939384,
+  "vertices": 469694,
+  "glb_bytes": 102390236,
+  "projected_faces": 365755,
+  "indexing_method": "streaming_per_corner_no_dedup",
+  "visible_texels": 4949544,
+  "stage_metrics": [
+    {
+      "live_owned_bytes_estimate": 589824,
+      "ms": 40.1457,
+      "private_commit_bytes": 3379200,
+      "process_peak_working_set_bytes": 17620992,
+      "stage": "mask",
+      "working_set_bytes": 12763136
+    },
+    {
+      "live_owned_bytes_estimate": 983040,
+      "ms": 158.1787,
+      "private_commit_bytes": 4304896,
+      "process_peak_working_set_bytes": 17620992,
+      "stage": "segmentation",
+      "working_set_bytes": 13172736
+    },
+    {
+      "live_owned_bytes_estimate": 999536,
+      "ms": 262.4347,
+      "private_commit_bytes": 3522560,
+      "process_peak_working_set_bytes": 17620992,
+      "stage": "boundary",
+      "working_set_bytes": 13205504
+    },
+    {
+      "live_owned_bytes_estimate": 1491056,
+      "ms": 131.43869999999998,
+      "private_commit_bytes": 4026368,
+      "process_peak_working_set_bytes": 17620992,
+      "stage": "relative_depth",
+      "working_set_bytes": 13705216
+    },
+    {
+      "live_owned_bytes_estimate": 11108352,
+      "ms": 4370.438700000001,
+      "private_commit_bytes": 13901824,
+      "process_peak_working_set_bytes": 24039424,
+      "stage": "volume",
+      "working_set_bytes": 23449600
+    },
+    {
+      "live_owned_bytes_estimate": 23877864,
+      "ms": 35481.2552,
+      "private_commit_bytes": 28315648,
+      "process_peak_working_set_bytes": 158490624,
+      "stage": "geometry_v1",
+      "working_set_bytes": 36495360
+    },
+    {
+      "live_owned_bytes_estimate": 181773000,
+      "ms": 31957.9944,
+      "private_commit_bytes": 246722560,
+      "process_peak_working_set_bytes": 177213440,
+      "stage": "uv_texture",
+      "working_set_bytes": 175636480
+    },
+    {
+      "live_owned_bytes_estimate": 181773000,
+      "ms": 3983.158,
+      "private_commit_bytes": 246984704,
+      "process_peak_working_set_bytes": 194936832,
+      "stage": "lossless_streaming_corner_mapping",
+      "working_set_bytes": 176238592
+    },
+    {
+      "live_owned_bytes_estimate": 181773000,
+      "ms": 35077.202,
+      "private_commit_bytes": 248442880,
+      "process_peak_working_set_bytes": 257187840,
+      "stage": "glb_export",
+      "working_set_bytes": 255184896
+    }
+  ],
+  "asset": "outputs\\step-13\\quality-fullsize-synthetic.glb"
+}

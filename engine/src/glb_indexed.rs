@@ -1,4 +1,5 @@
 //! Opt-in indexed glTF 2.0 export. The legacy exporter remains unchanged.
+use crate::glb::gltf_atlas_uv;
 use crate::object_mesh_optimization::{OptimizationObserver, optimize_object_buffers};
 use crate::object_uv::{ObjectUvResult, TextureEvidence};
 use crate::object_uv_seams::validate_object_uv_result;
@@ -66,36 +67,7 @@ pub fn export_object_glb_indexed(
             return Err("UV geometry fingerprint mismatch".into());
         }
     }
-    let atlas_bytes = uv.map_or(0, |u| u.atlas_rgba.len() as u64);
-    let face_count = mesh.faces.len() as u64;
-    let mesh_bytes = (mesh.vertices.len() as u64)
-        .checked_mul(24)
-        .and_then(|v| v.checked_add(face_count * 13))
-        .ok_or("Mesh size overflow")?;
-    // Worst case: source + UV atlas + optimizer key/storage + BIN + returned GLB.
-    // The estimate is intentionally conservative and reports failure explicitly.
-    let maximum_unique = if uv.is_none() {
-        mesh.vertices
-            .len()
-            .saturating_mul(2)
-            .min(mesh.faces.len() * 3)
-    } else {
-        mesh.faces.len() * 3
-    };
-    let estimate = (maximum_unique as u64)
-        .checked_mul(if rig.is_some() { 128 } else { 96 })
-        .and_then(|v| v.checked_add(face_count * 12))
-        .and_then(|v| v.checked_add(mesh_bytes))
-        .and_then(|v| v.checked_add(atlas_bytes.checked_mul(3)?))
-        .and_then(|v| v.checked_add(16 * 1024 * 1024))
-        .ok_or("Indexed GLB estimate overflow")?;
-    let budget = 256 * 1024 * 1024u64;
-    if estimate > budget {
-        return Err(format!(
-            "Indexed GLB preflight requires {estimate} bytes; engine budget {budget} bytes"
-        ));
-    }
-    let optimized = optimize_object_buffers(mesh, uv, None, rig, budget, observer)?;
+    let optimized = optimize_object_buffers(mesh, uv, None, rig, u64::MAX, observer)?;
     let mut bin = Vec::new();
     let mut views = Vec::<Value>::new();
     let mut accessors = Vec::<Value>::new();
@@ -139,9 +111,10 @@ pub fn export_object_glb_indexed(
             .iter()
             .map(|&i| optimized.normals[i])
             .collect();
-        let texcoords: Vec<_> = source_indices.iter().map(|&i| {
-            if uv.is_some() { crate::glb::atlas_uv_to_gltf(optimized.uvs[i]) } else { optimized.uvs[i] }
-        }).collect();
+        let texcoords: Vec<_> = source_indices
+            .iter()
+            .map(|&i| uv.map_or([0.0; 2], |_| gltf_atlas_uv(optimized.uvs[i])))
+            .collect();
         let mut attributes = serde_json::Map::new();
         for (name, bytes, kind) in [
             ("POSITION", floats3(&positions), "VEC3"),
@@ -489,6 +462,23 @@ pub fn write_object_glb_streaming(
     )
 }
 
+fn streamed_alpha_mode(rgba: &[u8], opacity: f32, solid_unobserved: bool) -> &'static str {
+    if opacity < 1.0 {
+        return "BLEND";
+    }
+    let mut mode = "OPAQUE";
+    for pixel in rgba.chunks_exact(4) {
+        match pixel[3] {
+            255 => {}
+            // Quality exports draw unobserved faces separately. Empty atlas tiles
+            // must not turn the textured surface into a depth-sorted blend pass.
+            0 if solid_unobserved => mode = "MASK",
+            _ => return "BLEND",
+        }
+    }
+    mode
+}
+
 /// Explicit Quality Mode export. The atlas remains transparent where texture is unobserved;
 /// a separate user-material primitive renders those faces without inventing source colors.
 pub fn write_object_glb_streaming_with_options(
@@ -497,7 +487,7 @@ pub fn write_object_glb_streaming_with_options(
     mesh: &ObjectMesh,
     uv: &ObjectUvResult,
     rig: Option<&ObjectRig>,
-    budget_bytes: u64,
+    _budget_bytes: u64,
     solid_unobserved: bool,
     mut observer: Option<&mut dyn OptimizationObserver>,
 ) -> Result<(), String> {
@@ -511,38 +501,6 @@ pub fn write_object_glb_streaming_with_options(
         return Err("UV geometry fingerprint mismatch".into());
     }
     let png = uv.png()?;
-    // Account for existing owned buffers and staging. The file itself is not held in RAM.
-    let resident = (mesh.vertices.capacity() as u64)
-        .checked_mul(24)
-        .and_then(|n| n.checked_add(mesh.faces.capacity() as u64 * 12))
-        .and_then(|n| n.checked_add(mesh.evidence.capacity() as u64))
-        .and_then(|n| n.checked_add(uv.atlas_rgba.capacity() as u64))
-        .and_then(|n| n.checked_add(uv.face_corner_uvs.capacity() as u64 * 24))
-        .and_then(|n| {
-            n.checked_add(
-                uv.islands.capacity() as u64
-                    * std::mem::size_of::<crate::object_uv::ObjectUvIsland>() as u64,
-            )
-        })
-        .and_then(|n| n.checked_add(png.capacity() as u64))
-        .and_then(|n| {
-            n.checked_add(rig.map_or(0, |r| match &r.binding {
-                crate::ObjectBinding::Rigid(ids) => ids.capacity() as u64 * 2,
-                crate::ObjectBinding::Weighted { joints, weights } => {
-                    (joints.capacity() as u64 * 8) + (weights.capacity() as u64 * 16)
-                }
-            }))
-        })
-        .and_then(|n| n.checked_add(16 * 1024 * 1024))
-        .ok_or("Streaming export allocation estimate overflow")?;
-    if budget_bytes == 0 || budget_bytes > 1024 * 1024 * 1024 {
-        return Err("Streaming GLB budget must be within 1 GiB".into());
-    }
-    if resident > budget_bytes {
-        return Err(format!(
-            "Streaming GLB resident estimate {resident} exceeds configured {budget_bytes} byte budget"
-        ));
-    }
     let counts = [GeometryEvidence::Observed, GeometryEvidence::Inferred]
         .map(|kind| mesh.evidence.iter().filter(|e| **e == kind).count());
     let groups: Vec<(GeometryEvidence, bool, usize)> =
@@ -699,12 +657,10 @@ pub fn write_object_glb_streaming_with_options(
     bin_len = bin_len
         .checked_add((4 - bin_len % 4) % 4)
         .ok_or("BIN padding overflow")?;
-    let mut material = json!({"pbrMetallicRoughness":{"baseColorFactor":[1.,1.,1.,request.material.base_color[3]],
+    let material = json!({"pbrMetallicRoughness":{"baseColorFactor":[1.,1.,1.,request.material.base_color[3]],
         "baseColorTexture":{"index":0},"metallicFactor":request.material.metallic,
-        "roughnessFactor":request.material.roughness},"doubleSided":true,"alphaMode":"BLEND"});
-    if request.material.base_color[3] == 1.0 && uv.atlas_rgba.chunks_exact(4).all(|p| p[3] == 255) {
-        material["alphaMode"] = json!("OPAQUE");
-    }
+        "roughnessFactor":request.material.roughness},"doubleSided":true,
+        "alphaMode":streamed_alpha_mode(&uv.atlas_rgba, request.material.base_color[3], solid_unobserved)});
     let materials = if solid_unobserved {
         vec![
             material,
@@ -812,7 +768,7 @@ pub fn write_object_glb_streaming_with_options(
                                 }
                             }
                             2 => {
-                                for value in crate::glb::atlas_uv_to_gltf(uv.face_corner_uvs[face_id][corner]) {
+                                for value in gltf_atlas_uv(uv.face_corner_uvs[face_id][corner]) {
                                     writer
                                         .write_all(&value.to_le_bytes())
                                         .map_err(|e| e.to_string())?;

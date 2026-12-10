@@ -1,0 +1,52 @@
+{
+  "glb": "outputs\\step-13\\38-coverage-check.glb",
+  "projected_faces": 510603,
+  "atlas_size": [
+    5130,
+    5130
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9729,
+      "wrapS": 33071,
+      "wrapT": 33071
+    }
+  ],
+  "alpha_zero": 18752575,
+  "alpha_partial": 63711,
+  "faces_crossing_tile": 0,
+  "distinct_projected_tiles": 510603,
+  "linear_alpha_samples": {
+    "corners": {
+      "count": 1531809,
+      "alpha_below_254": 39657,
+      "alpha_below_128": 28192,
+      "minimum_alpha": 0.0
+    },
+    "centers": {
+      "count": 510603,
+      "alpha_below_254": 12065,
+      "alpha_below_128": 5520,
+      "minimum_alpha": 0.0
+    },
+    "edge_01": {
+      "count": 510603,
+      "alpha_below_254": 10771,
+      "alpha_below_128": 7507,
+      "minimum_alpha": 0.0
+    },
+    "edge_12": {
+      "count": 510603,
+      "alpha_below_254": 9315,
+      "alpha_below_128": 5850,
+      "minimum_alpha": 0.0
+    },
+    "edge_20": {
+      "count": 510603,
+      "alpha_below_254": 10641,
+      "alpha_below_128": 7080,
+      "minimum_alpha": 0.0
+    }
+  }
+}

@@ -6,7 +6,9 @@ import { ObjectBoundaryWorkbench } from './object-boundary-workbench';
 import { ObjectDepthWorkbench } from './object-depth-workbench';
 import { ObjectVolumeWorkbench } from './object-volume-workbench';
 import { ObjectGeometryWorkbench } from './object-geometry-workbench';
+import { ObjectUvWorkbench } from './object-uv-workbench';
 import { ObjectGlbInspector } from './object-glb-inspector';
+import { RAM_LIMITS, fitImageToRamProfile, resolveRamProfile, resizePngTo, type RamProfile } from './ram-profile';
 
 type Axis = [number, number, number];
 type ObjectCamera = { id: string; label: string; axis: number; horizontal: Axis; vertical: Axis; outward: Axis };
@@ -17,13 +19,6 @@ const cameraViews: ObjectCamera[] = [
   { id: 'left', label: 'Left', axis: 0, horizontal: [0, 0, -1], vertical: [0, 1, 0], outward: [1, 0, 0] },
   { id: 'right', label: 'Right', axis: 0, horizontal: [0, 0, 1], vertical: [0, 1, 0], outward: [-1, 0, 0] },
 ];
-type RamProfile = 'auto' | '2gb' | '4gb' | '8gb' | '16gb' | '32gb';
-const RAM_LIMITS: Record<Exclude<RamProfile, 'auto'>, { memoryGiB: number; maxPixels: number; maxDetail: number }> = {
-  '2gb': { memoryGiB: 2, maxPixels: 1_000_000, maxDetail: 32 }, '4gb': { memoryGiB: 4, maxPixels: 2_000_000, maxDetail: 48 },
-  '8gb': { memoryGiB: 8, maxPixels: 6_000_000, maxDetail: 72 }, '16gb': { memoryGiB: 16, maxPixels: 12_000_000, maxDetail: 128 },
-  '32gb': { memoryGiB: 32, maxPixels: 25_000_000, maxDetail: 192 },
-};
-
 function projectionRange(axis: Axis, bounds: { min: Axis; max: Axis }): [number, number] {
   const values: number[] = [];
   for (const x of [bounds.min[0], bounds.max[0]])
@@ -34,7 +29,7 @@ function projectionRange(axis: Axis, bounds: { min: Axis; max: Axis }): [number,
 }
 
 @Component({
-  imports: [FormsModule, ObjectMaskWorkbench, ObjectSegmentationWorkbench, ObjectBoundaryWorkbench, ObjectDepthWorkbench, ObjectVolumeWorkbench, ObjectGeometryWorkbench, ObjectGlbInspector],
+  imports: [FormsModule, ObjectMaskWorkbench, ObjectSegmentationWorkbench, ObjectBoundaryWorkbench, ObjectDepthWorkbench, ObjectVolumeWorkbench, ObjectGeometryWorkbench, ObjectUvWorkbench, ObjectGlbInspector],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -43,6 +38,7 @@ export class App implements OnDestroy {
   protected readonly cameraViews = cameraViews;
   protected readonly files = signal<Record<string, File | undefined>>({});
   protected readonly maskFiles = signal<Record<string, File | undefined>>({});
+  private readonly viewDims: Record<string, [number, number]> = {};
   protected readonly selectedCount = computed(() => Object.values(this.files()).filter(Boolean).length);
   protected inputMode: 'single' | 'multi' = 'multi';
   protected processingMode: 'fast' | 'quality' | 'enhanced' = 'fast';
@@ -145,9 +141,12 @@ export class App implements OnDestroy {
     }
   }
 
-  protected useCutout(): void {
+  protected async useCutout(): Promise<void> {
     if (!this.cutoutFile) return;
-    this.files.update(current => ({ ...current, front: this.cutoutFile! }));
+    const fitted = await fitImageToRamProfile(this.cutoutFile, RAM_LIMITS[resolveRamProfile(this.ramProfile)], 'person-cutout.png');
+    this.files.update(current => ({ ...current, front: fitted }));
+    const bitmap = await createImageBitmap(fitted);
+    try { this.viewDims['front'] = [bitmap.width, bitmap.height]; } finally { bitmap.close(); }
     if (this.selectedCount() === 1) this.inputMode = 'single';
     this.status.set('Person cutout selected for Front. Check the preview and reconstruction mode before generating.');
   }
@@ -163,8 +162,11 @@ export class App implements OnDestroy {
     try {
       const { imageBlobToPng } = await import('./input-to-png');
       const png = await imageBlobToPng(file, file.name);
-      if (png.size > 4 * 1024 * 1024) throw new Error('Converted PNG exceeds the 4 MB view limit.');
-      this.files.update(current => ({ ...current, [id]: png }));
+      const fitted = await fitImageToRamProfile(png, RAM_LIMITS[resolveRamProfile(this.ramProfile)]);
+      if (fitted.size > 4 * 1024 * 1024) throw new Error('Converted PNG exceeds the 4 MB view limit.');
+      this.files.update(current => ({ ...current, [id]: fitted }));
+      const bitmap = await createImageBitmap(fitted);
+      try { this.viewDims[id] = [bitmap.width, bitmap.height]; } finally { bitmap.close(); }
       if (id === this.referenceViewId) this.refreshReferencePreview();
       this.status.set(`${this.selectedCount()} object views selected. Input converted to PNG.`);
     } catch (error) {
@@ -181,9 +183,12 @@ export class App implements OnDestroy {
     try {
       const { imageUrlToPng } = await import('./input-to-png');
       const png = await imageUrlToPng(url);
-      if (png.size > 4 * 1024 * 1024) throw new Error('Converted PNG exceeds the 4 MB view limit.');
+      const fitted = await fitImageToRamProfile(png, RAM_LIMITS[resolveRamProfile(this.ramProfile)]);
+      if (fitted.size > 4 * 1024 * 1024) throw new Error('Converted PNG exceeds the 4 MB view limit.');
       const target = cameraViews.find(view => !this.files()[view.id]) ?? cameraViews[0];
-      this.files.update(current => ({ ...current, [target.id]: png }));
+      this.files.update(current => ({ ...current, [target.id]: fitted }));
+      const bitmap = await createImageBitmap(fitted);
+      try { this.viewDims[target.id] = [bitmap.width, bitmap.height]; } finally { bitmap.close(); }
       if (target.id === this.referenceViewId) this.refreshReferencePreview();
       if (this.selectedCount() === 1) this.inputMode = 'single';
       this.webpageImageStatus.set(`PNG ready for ${target.label}: ${png.name}`);
@@ -234,8 +239,7 @@ export class App implements OnDestroy {
       return;
     }
     const detectedMemory = Math.max(2, Math.round(Number((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8)));
-    const autoProfile = (Object.keys(RAM_LIMITS) as Array<Exclude<RamProfile, 'auto'>>).reverse().find(key => RAM_LIMITS[key].memoryGiB <= detectedMemory) ?? '2gb';
-    const selectedProfile = this.ramProfile === 'auto' ? autoProfile : this.ramProfile;
+    const selectedProfile = resolveRamProfile(this.ramProfile, detectedMemory);
     const ram = RAM_LIMITS[selectedProfile];
     const maxDetail = Math.min((this.processingMode === 'quality' || this.processingMode === 'enhanced') ? 512 : 72, ram.maxDetail);
     if (!Number.isInteger(this.detail) || this.detail < 16 || this.detail > maxDetail) {
@@ -279,7 +283,7 @@ export class App implements OnDestroy {
     }
     const manifest = {
       mode: this.processingMode,
-      resource_profile: { requested: this.ramProfile, selected: selectedProfile, detected_memory_gib: detectedMemory, max_pixels: ram.maxPixels },
+      resource_profile: { requested: this.ramProfile, selected: selectedProfile, detected_memory_gib: detectedMemory, max_pixels: ram.maxPixels, max_image_pixels: ram.maxImagePixels, max_image_side: ram.maxImageSide },
       bounds, resolution,
       views: selected.map(view => ({
         id: view.id,
@@ -299,7 +303,11 @@ export class App implements OnDestroy {
     if (this.processingMode === 'quality' || this.processingMode === 'enhanced') {
       for (const view of selected) {
         const mask = this.maskFiles()[view.id];
-        if (mask) body.append(`mask:${view.id}`, mask, mask.name);
+        if (mask) {
+          const dims = this.viewDims[view.id];
+          const aligned = dims ? await resizePngTo(mask, dims[0], dims[1]) : mask;
+          body.append(`mask:${view.id}`, aligned, aligned.name);
+        }
       }
     }
     this.busy.set(true);

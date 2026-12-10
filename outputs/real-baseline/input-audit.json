@@ -1,0 +1,31 @@
+{
+  "objects": [
+    {
+      "class": "green-suit-person",
+      "views": [
+        {
+          "camera": "front",
+          "source": {
+            "sha256": "5ba9ba957ec1ba3f006306e71debf05650d6f18aea4e842b1bfc0b653a390af5",
+            "bytes": 1556254,
+            "width": 1024,
+            "height": 1536,
+            "format": "PNG",
+            "mode": "RGBA",
+            "alpha_extrema": [
+              0,
+              254
+            ]
+          },
+          "mask": null,
+          "quality_input_ready": true
+        }
+      ]
+    }
+  ],
+  "distinct_classes": 1,
+  "has_multi_view_object": false,
+  "three_class_gate_inputs_present": false,
+  "all_quality_inputs_ready": true,
+  "limit": "Hashes and image properties do not prove real-photo origin, camera calibration, or 3D accuracy."
+}

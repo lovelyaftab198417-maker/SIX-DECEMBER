@@ -1,0 +1,37 @@
+{
+  "input_glb": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine old\\outputs\\man-suit-fast\\man-suit-fast-32.glb",
+  "blender_version": "5.2.3 LTS",
+  "scene_units": "normalized model units",
+  "scale_method": "unspecified",
+  "world_bounds_min": [
+    -0.46855732798576355,
+    -1.0207240581512451,
+    -0.968502938747406
+  ],
+  "world_bounds_max": [
+    0.46859219670295715,
+    1.0207240581512451,
+    0.968502938747406
+  ],
+  "world_dimensions": [
+    0.9371495246887207,
+    2.0414481163024902,
+    1.937005877494812
+  ],
+  "mesh_objects": [
+    {
+      "name": "Reconstructed Object",
+      "triangles": 43244,
+      "vertices": 129732,
+      "boundary_edges": 129732,
+      "non_manifold_edges": 129732,
+      "world_dimensions": [
+        0.93715,
+        2.041448,
+        1.937006
+      ]
+    }
+  ],
+  "view_renders": [],
+  "limits": "Imported GLB dimensions only. Split UV corners can make Blender boundary-edge counts differ from the unsplit reconstruction mesh. Physical accuracy requires a known source measurement and visual comparison. Turntable renders are derived from the GLB and are not independent source-image evidence."
+}

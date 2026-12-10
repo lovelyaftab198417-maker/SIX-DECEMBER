@@ -1,0 +1,27 @@
+{
+  "record_id": "step-06-volume-current",
+  "step_id": "06",
+  "module": "object_volume",
+  "status": "partial_release_gates_open",
+  "latest_evidence": "core-mind/records/step-06-release-gates-2026-12-10.json",
+  "observed": [
+    "U3EB-resolved Rust volume tests passed: 9/9.",
+    "Python reference suite passed, including single-view holes/components, calibrated visual hull, invalid input, memory budget, cancellation, save round-trip and perspective checks.",
+    "Direct Volume WASM validation passed for single-view, visual-hull, projections, evidence, compressed RLE and metadata.",
+    "Existing green-suit metadata records single_view inference with front reprojection IoU 0.98522043."
+  ],
+  "evidence": [
+    {"command": ".\\u3eb\\run.ps1 cargo test --manifest-path engine/Cargo.toml --offline object_volume", "result": "pass: 9 passed, 0 failed"},
+    {"command": ".venv\\Scripts\\python.exe -m unittest discover -s scripts -p test_object_*reference.py -v", "result": "pass: 21 passed, 0 failed across depth, volume and related reference tests"},
+    {"command": "node scripts/validate-volume-wasm.mjs", "result": "pass"},
+    {"command": "Existing Angular volume edge validator", "result": "not counted as fresh browser evidence because its output-folder write was blocked in the Downloads checkout"}
+  ],
+  "limitations": [
+    "Single-view volume uses inferred symmetric thickness; it is not a calibrated multi-view reconstruction.",
+    "Front IoU validates silhouette reprojection only, not hidden-surface accuracy or physical dimensions.",
+    "TSDF and intelligent model inference remain adapter contracts.",
+    "Fresh browser file-upload-to-volume-export evidence remains a separate pending gate."
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-10"
+}

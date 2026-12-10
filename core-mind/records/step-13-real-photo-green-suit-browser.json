@@ -1,0 +1,70 @@
+{
+  "record_id": "step-13-real-photo-green-suit-browser",
+  "step_id": "13",
+  "module": "object_asset_validation",
+  "kind": "verification",
+  "status": "real_photo_textured_glb_browser_verified",
+  "observed": [
+    "The user-supplied real photographs in outputs/step-13/green-suit-four-view-input (front, back, left, right PNGs of a green suit) produced green-suit-polished.glb through the quality service: 195056 triangles, 153199 projected faces, 25723476 bytes.",
+    "The GLB was loaded in headless Chrome through three.js GLTFLoader: two meshes (195056 total faces), the textured mesh carries baseColorTexture with flipY=false, metalness=0, doubleSided, zero GL errors, and a lit center pixel.",
+    "Front, right and back orthographic renders were captured. Lit-pixel coverage is 38.7% front, 19.1% right and 40.8% back with 105/75/63 distinct quantized colors respectively and zero near-white pixels, indicating real photo texture rather than the sparse flat shards seen in the rejected six-view artifact.",
+    "Dominant render colors are dark green tones matching the measured average color of the suit pixels in the source photographs (approximately RGB 25,65,44).",
+    "The sibling artifact green-suit-final.glb (25814532 bytes, 195736 triangles) was rendered the same way: 38.3%/19.4%/40.6% lit coverage, zero white pixels, and its UV audit reports minimum sampled alpha ~255 with zero faces crossing tile boundaries."
+  ],
+  "inferred": [
+    "The four-view real-photo pipeline produces a textured GLB that survives a standard glTF viewer without white atlas shards or sparse untextured side panels."
+  ],
+  "limitations": [
+    "Side and back views show lower lit coverage because unseen surfaces are honestly inferred; they are not photo-observed.",
+    "This certifies the four-view green-suit artifact only. The earlier man-suit-six-view-enhanced.glb remains browser_rejected for its sparse side/back texture.",
+    "Visual correspondence between render and photograph was checked by color statistics, not by a human side-by-side review.",
+    "Official glTF conformance and viewers other than three.js remain unchecked. No model training occurred."
+  ],
+  "artifacts": [
+    {
+      "path": "outputs/step-13/green-suit-polished.glb",
+      "role": "output",
+      "sha256": "3bb37752be3e30abc5eddd7b2151714e0eb53cfbbb34377c3f7490228110c30a"
+    },
+    {
+      "path": "outputs/step-13/green-suit-polished-browser-browser-front.png",
+      "role": "output",
+      "sha256": "8cceaa2cc3567a167d94478403a760db8e3ca61c779cc900d5a57ad8034f7b22"
+    },
+    {
+      "path": "outputs/step-13/green-suit-polished-browser-browser-right.png",
+      "role": "output",
+      "sha256": "ba170c163a4b56771646d74df15a21ad9ba1b0e179c07edea81bd5985e9866a3"
+    },
+    {
+      "path": "outputs/step-13/green-suit-polished-browser-browser-back.png",
+      "role": "output",
+      "sha256": "b654ed620cb466a03fbc08fcce8bfd4ee98455192651a7b22a3cf8c9e5ef3c4a"
+    },
+    {
+      "path": "outputs/step-13/green-suit-final.glb",
+      "role": "output",
+      "sha256": "243855db7275ad965432550b7ea4aaacac730a19f0bd85339582fc3ae35b1d49"
+    },
+    {
+      "path": "scripts/validate_step12_streamed_glb_browser.mjs",
+      "role": "test"
+    }
+  ],
+  "evidence": [
+    {
+      "command": "node scripts/validate_step12_streamed_glb_browser.mjs outputs/step-13/green-suit-polished.glb",
+      "result": "pass: GLB loaded in headless Chrome, textured material present, zero GL errors, front/right/back PNGs captured"
+    },
+    {
+      "command": "node scripts/validate_step12_streamed_glb_browser.mjs outputs/step-13/green-suit-final.glb",
+      "result": "pass: same checks; pixel audit shows zero near-white pixels on all three views"
+    },
+    {
+      "command": "PIL pixel audit of source photos vs browser renders",
+      "result": "suit-region average RGB ~(25,65,44) in sources; dominant render colors are matching dark green tones"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-10"
+}

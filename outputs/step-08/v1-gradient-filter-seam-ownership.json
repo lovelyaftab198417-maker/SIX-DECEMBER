@@ -1,0 +1,83 @@
+{
+  "fixture": "saved_v1_gradient_atlas",
+  "sample_positions": "20 identical shared-edge world points",
+  "results": [
+    {
+      "mode": "A",
+      "level": 0,
+      "seam_pairs": 20,
+      "seam_rgb_delta_over_8": 0,
+      "max_seam_rgb_delta": 1.0,
+      "samples_with_foreign_opaque_source_support": 0
+    },
+    {
+      "mode": "B",
+      "level": 0,
+      "seam_pairs": 20,
+      "seam_rgb_delta_over_8": 0,
+      "max_seam_rgb_delta": 1.0,
+      "samples_with_foreign_opaque_source_support": 0
+    },
+    {
+      "mode": "C",
+      "level": 0,
+      "seam_pairs": 20,
+      "seam_rgb_delta_over_8": 0,
+      "max_seam_rgb_delta": 1.0,
+      "samples_with_foreign_opaque_source_support": 0
+    },
+    {
+      "mode": "A",
+      "level": 1,
+      "seam_pairs": 20,
+      "seam_rgb_delta_over_8": 0,
+      "max_seam_rgb_delta": 1.0,
+      "samples_with_foreign_opaque_source_support": 0
+    },
+    {
+      "mode": "B",
+      "level": 1,
+      "seam_pairs": 20,
+      "seam_rgb_delta_over_8": 15,
+      "max_seam_rgb_delta": 80.33219032016822,
+      "samples_with_foreign_opaque_source_support": 0
+    },
+    {
+      "mode": "C",
+      "level": 1,
+      "seam_pairs": 20,
+      "seam_rgb_delta_over_8": 0,
+      "max_seam_rgb_delta": 1.0,
+      "samples_with_foreign_opaque_source_support": 0
+    },
+    {
+      "mode": "A",
+      "level": 2,
+      "seam_pairs": 20,
+      "seam_rgb_delta_over_8": 0,
+      "max_seam_rgb_delta": 1.0,
+      "samples_with_foreign_opaque_source_support": 0
+    },
+    {
+      "mode": "B",
+      "level": 2,
+      "seam_pairs": 20,
+      "seam_rgb_delta_over_8": 19,
+      "max_seam_rgb_delta": 98.28664085200013,
+      "samples_with_foreign_opaque_source_support": 2
+    },
+    {
+      "mode": "C",
+      "level": 2,
+      "seam_pairs": 20,
+      "seam_rgb_delta_over_8": 0,
+      "max_seam_rgb_delta": 1.0,
+      "samples_with_foreign_opaque_source_support": 0
+    }
+  ],
+  "limitations": [
+    "Only the 20 known checkerboard mismatch seams are tested.",
+    "Foreign source support is a footprint test, not a measured output-color attribution.",
+    "Global mip pixels may already contain mixed chart colors before bilinear sampling."
+  ]
+}

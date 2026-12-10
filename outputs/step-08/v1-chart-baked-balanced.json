@@ -1,0 +1,781 @@
+{
+  "adjacent_angles_above_2_up_to_8_degrees": 0,
+  "boundary_edges": 0,
+  "chart_attempt": null,
+  "chart_count": 87041,
+  "connected_components": 1,
+  "fixture": "saved_step07_production_v1_geometry",
+  "full_pairwise_overlap_checks_needed": 155243190,
+  "largest_proposed_chart_faces": 8492,
+  "limitations": [
+    "Seam plan only; optimized chart UV coordinates and texture repacking are not generated.",
+    "Local dihedral thresholds do not establish global chart parameterization or distortion bounds."
+  ],
+  "mesh_faces": 754180,
+  "mesh_vertices": 377092,
+  "mode": "balanced",
+  "non_manifold_edges": 0,
+  "planning_ms": 1272.4647,
+  "process_peak_rss_bytes": 177356800,
+  "rss_after_planning_bytes": 65785856,
+  "rss_before_planning_bytes": 23584768,
+  "seam_edges": 292515,
+  "seam_length": 1756.5099128866568,
+  "shared_edges": 1131270,
+  "sharp_edges": 265537,
+  "split_attempt": {
+    "adaptive_atlas": {
+      "bake": {
+        "bake": {
+          "bake_preflight_bytes": 241666100,
+          "occluded_candidates": 376950,
+          "padding_texels": 1142409,
+          "projected_faces": 241480,
+          "rgba_fingerprint": 5426539867925935729,
+          "source_view_id": "synthetic_checkerboard",
+          "texture_evidence": "projected",
+          "transparent_texels": 11721258,
+          "visibility_buffer_bytes": 1048576,
+          "visible_texels": 677709
+        },
+        "texture_continuity": {
+          "directly_sampled_seam_pairs": 18936,
+          "mismatch_examples": [
+            {
+              "atlas_xy": [
+                [
+                  196,
+                  14
+                ],
+                [
+                  2254,
+                  341
+                ]
+              ],
+              "colors": [
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              ],
+              "faces": [
+                5516,
+                5508
+              ],
+              "source_xy": [
+                128.4422149658203,
+                95.42334747314453
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  1806,
+                  563
+                ],
+                [
+                  2780,
+                  403
+                ]
+              ],
+              "colors": [
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              ],
+              "faces": [
+                62914,
+                62904
+              ],
+              "source_xy": [
+                112.2469253540039,
+                143.49691772460938
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  549,
+                  1094
+                ],
+                [
+                  4070,
+                  1121
+                ]
+              ],
+              "colors": [
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              ],
+              "faces": [
+                62917,
+                62923
+              ],
+              "source_xy": [
+                141.0635223388672,
+                143.49691772460938
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  1532,
+                  2374
+                ],
+                [
+                  420,
+                  3222
+                ]
+              ],
+              "colors": [
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              ],
+              "faces": [
+                71578,
+                71579
+              ],
+              "source_xy": [
+                143.05335998535156,
+                95.47967529296875
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  2048,
+                  2390
+                ],
+                [
+                  3927,
+                  1874
+                ]
+              ],
+              "colors": [
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              ],
+              "faces": [
+                83729,
+                90636
+              ],
+              "source_xy": [
+                145.7415313720703,
+                95.50497436523438
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  870,
+                  349
+                ],
+                [
+                  2406,
+                  3
+                ]
+              ],
+              "colors": [
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              ],
+              "faces": [
+                120462,
+                120468
+              ],
+              "source_xy": [
+                145.66827392578125,
+                175.4759521484375
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  3163,
+                  1241
+                ],
+                [
+                  2334,
+                  584
+                ]
+              ],
+              "colors": [
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              ],
+              "faces": [
+                123747,
+                123738
+              ],
+              "source_xy": [
+                118.98558044433594,
+                143.5048065185547
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  3164,
+                  1241
+                ],
+                [
+                  3987,
+                  1884
+                ]
+              ],
+              "colors": [
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              ],
+              "faces": [
+                123747,
+                123749
+              ],
+              "source_xy": [
+                119.16586303710938,
+                143.5048065185547
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  2972,
+                  1510
+                ],
+                [
+                  690,
+                  2462
+                ]
+              ],
+              "colors": [
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              ],
+              "faces": [
+                139552,
+                139553
+              ],
+              "source_xy": [
+                154.25,
+                95.49999237060547
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  1301,
+                  1399
+                ],
+                [
+                  124,
+                  1519
+                ]
+              ],
+              "colors": [
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              ],
+              "faces": [
+                149101,
+                149108
+              ],
+              "source_xy": [
+                121.25283813476562,
+                143.50662231445312
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  661,
+                  1206
+                ],
+                [
+                  531,
+                  1330
+                ]
+              ],
+              "colors": [
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              ],
+              "faces": [
+                149113,
+                149112
+              ],
+              "source_xy": [
+                132.26136779785156,
+                143.50662231445312
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  1055,
+                  214
+                ],
+                [
+                  1086,
+                  849
+                ]
+              ],
+              "colors": [
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              ],
+              "faces": [
+                158553,
+                158559
+              ],
+              "source_xy": [
+                142.80262756347656,
+                191.5573272705078
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  1160,
+                  1906
+                ],
+                [
+                  1839,
+                  2518
+                ]
+              ],
+              "colors": [
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              ],
+              "faces": [
+                173092,
+                190581
+              ],
+              "source_xy": [
+                132.3890380859375,
+                63.510292053222656
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  3690,
+                  1906
+                ],
+                [
+                  2603,
+                  54
+                ]
+              ],
+              "colors": [
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              ],
+              "faces": [
+                194414,
+                194462
+              ],
+              "source_xy": [
+                111.47634887695312,
+                188.99258422851562
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  149,
+                  1414
+                ],
+                [
+                  2300,
+                  1531
+                ]
+              ],
+              "colors": [
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              ],
+              "faces": [
+                217513,
+                217520
+              ],
+              "source_xy": [
+                125.58731842041016,
+                143.51010131835938
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  3138,
+                  1926
+                ],
+                [
+                  3491,
+                  198
+                ]
+              ],
+              "colors": [
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              ],
+              "faces": [
+                262779,
+                262854
+              ],
+              "source_xy": [
+                95.50227355957031,
+                107.355712890625
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  1018,
+                  401
+                ],
+                [
+                  68,
+                  396
+                ]
+              ],
+              "colors": [
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              ],
+              "faces": [
+                256076,
+                256086
+              ],
+              "source_xy": [
+                80.78532409667969,
+                143.5117645263672
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  3934,
+                  214
+                ],
+                [
+                  2610,
+                  2622
+                ]
+              ],
+              "colors": [
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ],
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ]
+              ],
+              "faces": [
+                282290,
+                282291
+              ],
+              "source_xy": [
+                95.51570892333984,
+                111.72979736328125
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  1400,
+                  2638
+                ],
+                [
+                  2655,
+                  2662
+                ]
+              ],
+              "colors": [
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              ],
+              "faces": [
+                292691,
+                312562
+              ],
+              "source_xy": [
+                102.47731018066406,
+                175.4866485595703
+              ]
+            },
+            {
+              "atlas_xy": [
+                [
+                  2278,
+                  1402
+                ],
+                [
+                  3295,
+                  671
+                ]
+              ],
+              "colors": [
+                [
+                  40,
+                  100,
+                  215,
+                  255
+                ],
+                [
+                  220,
+                  100,
+                  35,
+                  255
+                ]
+              ],
+              "faces": [
+                351897,
+                371601
+              ],
+              "source_xy": [
+                116.89373016357422,
+                191.47996520996094
+              ]
+            }
+          ],
+          "seam_color_delta_over_8": 20,
+          "shared_edges_checked": 836412,
+          "shared_uv_endpoint_errors": 0,
+          "unavailable_or_unobserved_seam_pairs": 275922
+        }
+      },
+      "coordinate_ms": 1414.5684,
+      "elapsed_ms": 2057.0708999999997,
+      "peak_process_commit_bytes": 224284672,
+      "peak_process_rss_bytes": 177356800,
+      "report": {
+        "applied_charts": 87316,
+        "applied_seam_edges": 294858,
+        "atlas_bytes": 54165504,
+        "atlas_size": [
+          4096,
+          3306
+        ],
+        "atlas_utilization": 0.9779309724506579,
+        "chart_splits": 275,
+        "geometry_fingerprint": 16728698957853633988,
+        "largest_chart_faces": 2932,
+        "maximum_shape_stretch": 1.2771683931350708,
+        "memory_budget_bytes": 268435456,
+        "overlap_pairs_checked": 401710,
+        "packed_rect_pixels": 13242531,
+        "preflight_bytes": 240355380,
+        "proposed_charts": 87041,
+        "texels_per_world_unit": 512.0,
+        "uv_fingerprint": 17601655917227907141
+      },
+      "shared_uv_continuity": {
+        "directly_sampled_seam_pairs": 0,
+        "mismatch_examples": [],
+        "seam_color_delta_over_8": 0,
+        "shared_edges_checked": 836412,
+        "shared_uv_endpoint_errors": 0,
+        "unavailable_or_unobserved_seam_pairs": 0
+      },
+      "status": "accepted_experimental_coordinates"
+    },
+    "elapsed_ms": 2065.5737,
+    "max_chart_area_px": 16384,
+    "max_chart_span_px": 128,
+    "peak_process_rss_bytes": 177356800,
+    "report": {
+      "applied_charts": 87316,
+      "applied_seam_edges": 294858,
+      "chart_splits": 275,
+      "geometry_fingerprint": 16728698957853633988,
+      "largest_chart_faces": 2932,
+      "proposed_charts": 87041
+    },
+    "status": "split_plan_only",
+    "texels_per_world_unit": 512.0
+  }
+}

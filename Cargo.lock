@@ -727,6 +727,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "object-uv-wasm"
+version = "0.1.0"
+dependencies = [
+ "object-engine-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "object-volume-wasm"
 version = "0.1.0"
 dependencies = [

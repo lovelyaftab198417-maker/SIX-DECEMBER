@@ -1,0 +1,66 @@
+{
+  "adjacent_angles_above_2_up_to_8_degrees": 0,
+  "boundary_edges": 0,
+  "chart_attempt": null,
+  "chart_count": 87041,
+  "connected_components": 1,
+  "fixture": "saved_step07_production_v1_geometry",
+  "full_pairwise_overlap_checks_needed": 155243190,
+  "largest_proposed_chart_faces": 8492,
+  "limitations": [
+    "Seam plan only; optimized chart UV coordinates and texture repacking are not generated.",
+    "Local dihedral thresholds do not establish global chart parameterization or distortion bounds."
+  ],
+  "mesh_faces": 754180,
+  "mesh_vertices": 377092,
+  "mode": "balanced",
+  "non_manifold_edges": 0,
+  "planning_ms": 1137.5908,
+  "process_peak_rss_bytes": 152195072,
+  "rss_after_planning_bytes": 65601536,
+  "rss_before_planning_bytes": 23572480,
+  "seam_edges": 292515,
+  "seam_length": 1756.5099128866568,
+  "shared_edges": 1131270,
+  "sharp_edges": 265537,
+  "split_attempt": {
+    "adaptive_atlas": {
+      "elapsed_ms": 1267.4650000000001,
+      "peak_process_rss_bytes": 152195072,
+      "report": {
+        "applied_charts": 87316,
+        "applied_seam_edges": 294858,
+        "atlas_bytes": 54165504,
+        "atlas_size": [
+          4096,
+          3306
+        ],
+        "atlas_utilization": 0.9779309724506579,
+        "chart_splits": 275,
+        "largest_chart_faces": 2932,
+        "maximum_shape_stretch": 1.2771683931350708,
+        "memory_budget_bytes": 268435456,
+        "overlap_pairs_checked": 401710,
+        "packed_rect_pixels": 13242531,
+        "preflight_bytes": 179718196,
+        "proposed_charts": 87041,
+        "texels_per_world_unit": 512.0
+      },
+      "status": "accepted_experimental_coordinates"
+    },
+    "elapsed_ms": 1269.0849,
+    "max_chart_area_px": 16384,
+    "max_chart_span_px": 128,
+    "peak_process_rss_bytes": 152195072,
+    "report": {
+      "applied_charts": 87316,
+      "applied_seam_edges": 294858,
+      "chart_splits": 275,
+      "geometry_fingerprint": 16728698957853633988,
+      "largest_chart_faces": 2932,
+      "proposed_charts": 87041
+    },
+    "status": "split_plan_only",
+    "texels_per_world_unit": 512.0
+  }
+}

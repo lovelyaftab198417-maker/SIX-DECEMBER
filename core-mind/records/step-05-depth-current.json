@@ -2,28 +2,28 @@
   "record_id": "step-05-depth-current",
   "step_id": "05",
   "module": "object_depth",
-  "kind": "current_verification",
-  "status": "verified_synthetic_and_height_map",
+  "status": "verified_local_core_wasm_reference",
   "observed": [
-    "Synthetic hollow mask produced a distance-transform depth preview and surface preview.",
-    "Local grayscale height PNG imported through Rust WASM.",
-    "Color preview, exports and worker cancellation completed.",
-    "Intelligent Depth Anything ONNX adapter is wired and its model contract is verified separately."
-  ],
-  "limitations": [
-    "Synthetic validation does not prove physical depth or hidden surfaces.",
-    "Large human-image Intelligent ONNX processing still needs performance tuning before it is accepted as a live production path.",
-    "Medical measurement requires calibrated depth and known scale."
-  ],
-  "artifacts": [
-    {"path": "engine/src/object_depth.rs", "role": "source"},
-    {"path": "web/src/app/object-depth.worker.ts", "role": "source"},
-    {"path": "web/src/app/onnx-depth.ts", "role": "source"},
-    {"path": "models/depth/onnx/model_quantized.onnx", "role": "model"}
+    "U3EB-resolved Rust depth tests passed: 7/7.",
+    "Python depth reference tests passed as part of the 21-test reference suite.",
+    "Direct Depth WASM validation passed with distance_transform, 128 valid pixels, 16-bit PNG export and float32 export.",
+    "A 1024x1536 green-suit depth proxy export exists with 425599 valid pixels and relative_proxy units.",
+    "Hugging Face-derived ONNX depth model is present at models/depth/onnx/model_quantized.onnx, size 27258801 bytes, SHA-256 FCF51F1B230362B28690BB9D1809BF0431F29CAD20534E3F589BD7285547F20D.",
+    "Angular worker is wired to load the model through ONNX Runtime WASM at /models/depth/model_quantized.onnx."
   ],
   "evidence": [
-    {"command": "node scripts/validate-mask-browser.mjs", "result": "PASS: Step 05 mathematical depth, grayscale height map, previews, exports and cancellation"},
-    {"command": "npm --prefix web run build", "result": "Angular build succeeded; existing CSS budget warning only"}
+    {"command": ".\\u3eb\\run.ps1 cargo test --manifest-path engine/Cargo.toml --offline object_depth", "result": "pass: 7 passed, 0 failed"},
+    {"command": ".venv\\Scripts\\python.exe -m unittest discover -s scripts -p test_object_*reference.py -v", "result": "pass: 21 passed, 0 failed across depth, volume and related reference tests"},
+    {"command": "node scripts/validate-depth-wasm.mjs", "result": "pass"},
+    {"command": "Existing Angular depth edge validator", "result": "not counted as fresh browser evidence because its output-folder write was blocked in the Downloads checkout"},
+    {"command": "Live intelligent ONNX depth run on 1024x1536 green-suit image", "result": "not passed: browser inference exceeded the practical wait window; treat as performance/timeout issue, not missing-model issue"}
   ],
-  "model_training": false
+  "limitations": [
+    "This is a silhouette distance/relief proxy, not measured physical depth.",
+    "Hidden surfaces and metric scale are not proven.",
+    "The ONNX model is installed and wired, but live human-image inference performance is not yet accepted as production-ready.",
+    "Fresh browser upload-to-export evidence remains a separate pending gate."
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-10"
 }

@@ -1,0 +1,14 @@
+{
+  "name": "Universal 3D Engine Bridge",
+  "short_name": "U3EB",
+  "ram_profiles_gb": [2, 4, 8, 16, 32],
+  "required_tools": ["python", "go", "rustc", "cargo", "dlltool"],
+  "optional_tools": ["wsl", "ubuntu"],
+  "preferred_paths": {
+    "dlltool": "C:\\msys64\\ucrt64\\bin\\dlltool.exe",
+    "python": "C:\\Users\\aftab\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+    "wsl": "C:\\Program Files\\WSL\\wsl.exe"
+  },
+  "mutates_system_path": false,
+  "auto_install": false
+}

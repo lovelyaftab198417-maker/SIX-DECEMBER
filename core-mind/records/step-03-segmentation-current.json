@@ -2,26 +2,22 @@
   "record_id": "step-03-segmentation-current",
   "step_id": "03",
   "module": "object_segmentation",
-  "kind": "current_verification",
-  "status": "local_segmentation_verified",
+  "status": "verified_local_core_api_browser",
   "observed": [
-    "Basic and Advanced object-agnostic segmentation remain available through local WASM.",
-    "Connected components, holes, color regions and manual merge/split/paint/lock operations are covered by the current engine tests.",
-    "PNG segment ID round-trip and invalid intelligent adapter rejection are covered by tests.",
-    "The Intelligent/ONNX mode remains an adapter contract and does not silently claim semantic understanding."
-  ],
-  "limitations": [
-    "No ONNX or Core Mind vision segmentation model is installed or connected to the browser worker.",
-    "Color regions and connected components are not semantic human, animal or object parts.",
-    "Live browser segmentation interaction was not run in this verification."
-  ],
-  "artifacts": [
-    {"path": "engine/src/object_segmentation.rs", "role": "source"},
-    {"path": "web/src/app/object-segmentation-workbench.ts", "role": "source"},
-    {"path": "web/src/app/object-segmentation.worker.ts", "role": "source"}
+    "Rust segmentation tests passed: 4/4.",
+    "FastAPI service tests passed: 7/7.",
+    "Angular browser validator loaded a local PNG, ran WASM segmentation and rendered a pixel-aligned preview.",
+    "Advanced local segmentation produced 2 segments and manual correction updated the preview."
   ],
   "evidence": [
-    {"command": "cargo test -p object-engine-core object_segmentation --locked", "result": "4 passed"}
+    {"command": ".\\u3eb\\run.ps1 cargo test --manifest-path engine/Cargo.toml --offline object_segmentation", "result": "pass: 4 passed, 0 failed"},
+    {"command": ".venv\\Scripts\\python.exe -m unittest test_ai_service.py -v", "result": "pass: 7 passed, 0 failed"},
+    {"command": "node scripts/validate-mask-browser.mjs", "result": "pass: Step 03 local PNG, WASM segmentation and pixel-aligned preview"}
   ],
-  "model_training": false
+  "limitations": [
+    "Intelligent/ONNX semantic segmentation is still an adapter path and was not accepted as the local basic/advanced proof.",
+    "This verifies segmentation masks and UI wiring, not final 3D mesh quality."
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-10"
 }

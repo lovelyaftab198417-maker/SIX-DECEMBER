@@ -1,0 +1,29 @@
+{
+  "method": "single_view_symmetric_proxy",
+  "shape_yxz": [
+    384,
+    256,
+    96
+  ],
+  "axis_order": "YXZ",
+  "occupied": 753314,
+  "total": 9437184,
+  "observed_empty_voxels": 6566208,
+  "inferred_occupied_voxels": 753314,
+  "unknown_voxels": 2117662,
+  "raw_bytes": 9437184,
+  "peak_python_bytes": 11896610,
+  "elapsed_ms": 108.15819999697851,
+  "observed_views": [
+    "front"
+  ],
+  "inferred_geometry": true,
+  "voxel_size_units": "arbitrary",
+  "reprojection": {
+    "front": 1.0
+  },
+  "limitations": [
+    "Silhouettes constrain a visual hull; hidden surfaces and concavities are inferred."
+  ],
+  "compressed_bytes": 51319
+}

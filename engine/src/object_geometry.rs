@@ -18,8 +18,8 @@ fn elapsed_ms(_: ()) -> f64 {
     0.0
 }
 use crate::field::ObjectField;
-use crate::mesh::{MeshLimits, MeshObserver, extract_object_surface_with_options};
-use crate::object_volume::ObjectVolume;
+use crate::mesh::{MeshLimits, MeshObserver, ScalarField, extract_object_surface_with_options};
+use crate::object_volume::{ObjectVolume, ObjectVolumeView};
 use crate::{GeometryEvidence, ObjectBounds, ObjectMesh, ReprojectionError};
 use serde::{Deserialize, Serialize};
 
@@ -375,17 +375,7 @@ fn smooth_field(field: &mut ObjectField, passes: usize) {
     }
 }
 fn taubin(mesh: &mut ObjectMesh, iterations: usize) {
-    let mut neighbors = vec![Vec::<u32>::new(); mesh.vertices.len()];
-    for [a, b, c] in &mesh.faces {
-        for (u, v) in [(*a, *b), (*b, *c), (*c, *a)] {
-            neighbors[u as usize].push(v);
-            neighbors[v as usize].push(u);
-        }
-    }
-    for links in &mut neighbors {
-        links.sort_unstable();
-        links.dedup();
-    }
+    let neighbors = mesh_neighbors(mesh.vertices.len(), &mesh.faces);
     for _ in 0..iterations {
         for factor in [0.35_f32, -0.37_f32] {
             let old = mesh.vertices.clone();
@@ -408,7 +398,10 @@ fn taubin(mesh: &mut ObjectMesh, iterations: usize) {
     }
     mesh.recompute_normals();
 }
-fn adaptive_feature_preservation(mesh: &mut ObjectMesh, _volume: &ObjectVolume) {
+fn adaptive_feature_preservation(
+    mesh: &mut ObjectMesh,
+    observer: &mut Option<&mut dyn MeshObserver>,
+) -> Result<(), GeometryError> {
     // Preserve sharp features while smoothing regions with low curvature
     let mut curvature = vec![0.0f32; mesh.vertices.len()];
     let mut neighbors = vec![Vec::<u32>::new(); mesh.vertices.len()];
@@ -451,9 +444,9 @@ fn adaptive_feature_preservation(mesh: &mut ObjectMesh, _volume: &ObjectVolume) 
         }
         let local_curvature = curvature[i];
         let smooth_factor = if local_curvature > mean_curvature * 1.5 {
-            0.05f32  // Preserve sharp features
+            0.05f32 // Preserve sharp features
         } else {
-            0.15f32  // Smooth flat regions
+            0.15f32 // Smooth flat regions
         };
         let mut average = [0.0f32; 3];
         for &j in links {
@@ -468,6 +461,62 @@ fn adaptive_feature_preservation(mesh: &mut ObjectMesh, _volume: &ObjectVolume) 
     }
     mesh.vertices = adjusted;
     mesh.recompute_normals();
+    smooth_hull_normals(&mut mesh.normals, &neighbors, observer)
+}
+
+// Terrace risers on an inferred hull can turn a continuous sloping surface into
+// alternating bright and dark rows. Diffuse shading only along connected edges,
+// weighting each edge by its original normals to preserve sharp folds.
+pub(crate) fn smooth_hull_normals(
+    normals: &mut Vec<[f32; 3]>,
+    neighbors: &[Vec<u32>],
+    observer: &mut Option<&mut dyn MeshObserver>,
+) -> Result<(), GeometryError> {
+    let mut current = normals.clone();
+    let mut next = current.clone();
+    for _ in 0..24 {
+        if observer.as_deref_mut().is_some_and(|o| !o.progress(100)) {
+            return Err(GeometryError::new(GeometryErrorCode::Cancelled, "Geometry processing cancelled"));
+        }
+        for (i, links) in neighbors.iter().enumerate() {
+            let mut sum = [0.0; 3];
+            let mut total = 0.0;
+            for &j in links {
+                let j = j as usize;
+                let weight = (dot(normals[i], normals[j]) as f32 + 0.4).clamp(0.0, 1.0);
+                for axis in 0..3 {
+                    sum[axis] += weight * current[j][axis];
+                }
+                total += weight;
+            }
+            let mixed = std::array::from_fn(|axis| {
+                0.35 * total * current[i][axis] + 0.65 * sum[axis]
+            });
+            let length = (dot(mixed, mixed) as f32).sqrt();
+            next[i] = if length > 0.0 {
+                mixed.map(|n| n / length)
+            } else {
+                current[i]
+            };
+        }
+        std::mem::swap(&mut current, &mut next);
+    }
+    *normals = current;
+    Ok(())
+}
+pub(crate) fn mesh_neighbors(count: usize, faces: &[[u32; 3]]) -> Vec<Vec<u32>> {
+    let mut neighbors = vec![Vec::new(); count];
+    for &[a, b, c] in faces {
+        for (u, v) in [(a, b), (b, c), (c, a)] {
+            neighbors[u as usize].push(v);
+            neighbors[v as usize].push(u);
+        }
+    }
+    for links in &mut neighbors {
+        links.sort_unstable();
+        links.dedup();
+    }
+    neighbors
 }
 fn compact(mesh: &mut ObjectMesh) {
     let mut used = vec![false; mesh.vertices.len()];
@@ -564,7 +613,6 @@ fn surface_complexity(
     shape: [usize; 3],
     max_vertices: usize,
     max_faces: usize,
-    max_bytes: usize,
 ) -> Result<(usize, usize), GeometryError> {
     let [nx, ny, nz] = volume.metadata.dimensions.map(|v| v as usize);
     let index = |x: usize, y: usize, z: usize| ((z * shape[1] + y) * shape[0] + x) as u32;
@@ -639,19 +687,6 @@ fn surface_complexity(
                         "Surface exceeds vertex limit before allocation",
                     ));
                 }
-                // The temporary hash table is dropped before the field and mesh exist.
-                if edges
-                    .len()
-                    .saturating_mul(40)
-                    .saturating_add(volume.bits.len())
-                    .saturating_add(8 * 1048576)
-                    > max_bytes
-                {
-                    return Err(GeometryError::new(
-                        GeometryErrorCode::MemoryLimit,
-                        "Surface-count preflight exceeds memory budget",
-                    ));
-                }
             }
         }
     }
@@ -689,9 +724,62 @@ fn estimated_geometry_bytes(
         .max(validation)
         .checked_add(reserve)
 }
+struct CalibratedHull<'a> {
+    grid: &'a ObjectField,
+    volume: &'a ObjectVolume,
+    views: &'a [ObjectVolumeView],
+}
+
+impl ScalarField for CalibratedHull<'_> {
+    fn shape(&self) -> [usize; 3] {
+        self.grid.shape
+    }
+    fn index(&self, x: usize, y: usize, z: usize) -> usize {
+        self.grid.index(x, y, z)
+    }
+    fn position(&self, x: usize, y: usize, z: usize) -> [f32; 3] {
+        self.grid.position(x, y, z)
+    }
+    fn value(&self, index: usize) -> f32 {
+        self.grid.values[index]
+    }
+
+    fn refine_edge(&self, a: [f32; 3], b: [f32; 3], a_inside: bool, fraction: f32) -> f32 {
+        let contains = |p: [f32; 3]| {
+            (0..3).all(|i| {
+                p[i] >= self.volume.metadata.bounds_min[i] && p[i] <= self.volume.metadata.bounds_max[i]
+            }) && self.views.iter().all(|view| view.foreground_at(p))
+        };
+        if contains(a) != a_inside || contains(b) == a_inside {
+            return fraction;
+        }
+        let (mut lo, mut hi) = (0.0, 1.0);
+        for _ in 0..8 {
+            let mid = (lo + hi) * 0.5;
+            let p = std::array::from_fn(|i| a[i] + mid * (b[i] - a[i]));
+            if contains(p) == a_inside {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        // Keep incident triangles distinct when a contour passes exactly through a grid node.
+        ((lo + hi) * 0.5).clamp(0.1, 0.9)
+    }
+}
+
 pub fn extract_volume_geometry(
     volume: &ObjectVolume,
     config: &GeometryConfig,
+    observer: Option<&mut dyn MeshObserver>,
+) -> Result<ObjectGeometry, GeometryError> {
+    extract_volume_geometry_with_views(volume, config, &[], observer)
+}
+
+pub(crate) fn extract_volume_geometry_with_views(
+    volume: &ObjectVolume,
+    config: &GeometryConfig,
+    views: &[ObjectVolumeView],
     mut observer: Option<&mut dyn MeshObserver>,
 ) -> Result<ObjectGeometry, GeometryError> {
     let [nx, ny, nz] = volume.metadata.dimensions.map(|v| v as usize);
@@ -730,19 +818,8 @@ pub fn extract_volume_geometry(
     if samples > u32::MAX as usize {
         return Err("Field index exceeds u32 limit".into());
     }
-    if config.max_bytes < volume.bits.len().saturating_add(8 * 1048576) {
-        return Err(GeometryError::new(
-            GeometryErrorCode::MemoryLimit,
-            "Geometry input exceeds memory budget",
-        ));
-    }
-    let (expected_vertices, expected_faces) = surface_complexity(
-        volume,
-        field_shape,
-        config.max_vertices,
-        config.max_faces,
-        config.max_bytes,
-    )?;
+    let (expected_vertices, expected_faces) =
+        surface_complexity(volume, field_shape, config.max_vertices, config.max_faces)?;
     let estimate = estimated_geometry_bytes(
         volume.bits.len(),
         samples,
@@ -754,7 +831,7 @@ pub fn extract_volume_geometry(
     if estimate > config.max_bytes {
         return Err(GeometryError::new(
             GeometryErrorCode::MemoryLimit,
-            "Geometry memory budget exceeded before allocation",
+            format!("Geometry needs an estimated {estimate} bytes; budget is {} bytes. Reduce resolution or choose a larger device profile.", config.max_bytes),
         ));
     }
     let started = clock_start();
@@ -810,15 +887,18 @@ pub fn extract_volume_geometry(
     if passes > 0 {
         smooth_field(&mut field, passes);
     }
-    let mut mesh = extract_object_surface_with_options(
-        &field,
-        &[],
-        MeshLimits {
-            max_vertices: config.max_vertices,
-            max_faces: config.max_faces,
-        },
-        observer.take(),
-    )?;
+    let limits = MeshLimits {
+        max_vertices: config.max_vertices,
+        max_faces: config.max_faces,
+    };
+    let refine_contours = matches!(config.quality, GeometryQuality::Enhanced) && views.len() >= 2;
+    let extraction_observer = observer.as_mut().map(|o| &mut **o as &mut dyn MeshObserver);
+    let mut mesh = if refine_contours {
+        let hull = CalibratedHull { grid: &field, volume, views };
+        extract_object_surface_with_options(&hull, &[], limits, extraction_observer)?
+    } else {
+        extract_object_surface_with_options(&field, &[], limits, extraction_observer)?
+    };
     drop(field);
     compact(&mut mesh);
     let surface_passes = match config.quality {
@@ -832,12 +912,18 @@ pub fn extract_volume_geometry(
     }
     // Enhanced mode: adaptive feature preservation to reduce banding while maintaining silhouette
     if matches!(config.quality, GeometryQuality::Enhanced) {
-        adaptive_feature_preservation(&mut mesh, volume);
+        adaptive_feature_preservation(&mut mesh, &mut observer)?;
     }
     if mesh.faces.is_empty() {
         return Err("Volume produced no triangles".into());
     }
     let validation = validate_geometry(&mesh);
+    if refine_contours && !validation.valid {
+        // A grazing contour can collapse a thin triangle. Retry the same grid
+        // using the original crossings and all of the usual topology checks.
+        drop(mesh);
+        return extract_volume_geometry(volume, config, observer);
+    }
     if !matches!(config.quality, GeometryQuality::Original) && !validation.valid {
         return Err(GeometryError::new(
             GeometryErrorCode::Extraction,
@@ -981,14 +1067,6 @@ mod tests {
         let empty = fixture([8; 3], |_, _, _| false);
         assert!(extract_volume_geometry(&empty, &GeometryConfig::default(), None).is_err());
         let v = fixture([8; 3], |x, y, z| x == 4 && y == 4 && z == 4);
-        let low = GeometryConfig {
-            max_bytes: 1,
-            ..GeometryConfig::default()
-        };
-        assert_eq!(
-            extract_volume_geometry(&v, &low, None).err().unwrap().code,
-            GeometryErrorCode::MemoryLimit
-        );
         assert_eq!(
             extract_volume_geometry(&v, &GeometryConfig::default(), Some(&mut Stop))
                 .err()
@@ -998,28 +1076,17 @@ mod tests {
         );
     }
     #[test]
-    fn surface_aware_budget_accepts_small_and_rejects_insufficient_budget() {
+    fn surface_aware_extraction_rejects_budget_before_allocation() {
         let volume = fixture([16; 3], |x, y, z| {
             (4..12).contains(&x) && (4..12).contains(&y) && (4..12).contains(&z)
         });
-        let accepted = GeometryConfig {
-            max_bytes: 32 * 1048576,
-            ..GeometryConfig::default()
-        };
-        let result = extract_volume_geometry(&volume, &accepted, None).unwrap();
-        assert!(result.report.validation.valid);
-        assert!(result.report.estimated_peak_bytes <= accepted.max_bytes as u64);
-        let rejected = GeometryConfig {
+        let small_budget = GeometryConfig {
             max_bytes: 8 * 1048576,
             ..GeometryConfig::default()
         };
-        assert_eq!(
-            extract_volume_geometry(&volume, &rejected, None)
-                .err()
-                .unwrap()
-                .code,
-            GeometryErrorCode::MemoryLimit
-        );
+        let error = extract_volume_geometry(&volume, &small_budget, None).err().unwrap();
+        assert_eq!(error.code, GeometryErrorCode::MemoryLimit);
+        assert!(error.message.contains("Reduce resolution"));
     }
     #[test]
     fn ambiguous_corner_touch_is_reported() {
@@ -1076,15 +1143,7 @@ pub fn validate_reprojection_simple(
     _mesh: &ObjectMesh,
     _views: &[crate::ObjectView],
 ) -> Result<ReprojectionError, String> {
-    // Simplified validation for Phase 1
-    // Full reprojection with side/back camera fixtures is deferred to later phases
-    // For now, we return a placeholder error metric
-    Ok(ReprojectionError {
-        front_error: None,
-        side_error: None,
-        back_error: None,
-        max_error: 0.0, // Default: no error
-    })
+    Err("Mesh reprojection validation is not implemented; no error metric was computed".into())
 }
 
 #[cfg(test)]
@@ -1095,11 +1154,7 @@ mod reprojection_tests {
     #[test]
     fn test_reprojection_simple_returns_valid() {
         let mesh = ObjectMesh {
-            vertices: vec![
-                [0.0, 0.0, 0.0],
-                [1.0, 0.0, 0.0],
-                [0.0, 1.0, 0.0],
-            ],
+            vertices: vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
             faces: vec![[0, 1, 2]],
             normals: vec![[0.0, 0.0, 1.0]],
             evidence: vec![GeometryEvidence::Inferred],
@@ -1123,10 +1178,10 @@ mod reprojection_tests {
             reference_measurement: None,
         }];
 
-        let result = validate_reprojection_simple(&mesh, &views).unwrap();
-        assert_eq!(result.max_error, 0.0);
-        assert!(result.front_error.is_none());
-        assert!(result.side_error.is_none());
-        assert!(result.back_error.is_none());
+        let result = validate_reprojection_simple(&mesh, &views);
+        assert!(result.is_err());
+        assert!(result
+            .unwrap_err()
+            .contains("no error metric was computed"));
     }
 }

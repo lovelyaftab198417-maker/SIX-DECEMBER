@@ -33,6 +33,8 @@ class Camera:
             raise ValueError("Invalid camera values")
         if not np.allclose(axes @ axes.T, np.eye(3), atol=0.01):
             raise ValueError("Camera axes must be orthonormal")
+        if float(np.dot(np.cross(axes[0], axes[1]), axes[2])) > -0.98:
+            raise ValueError("Camera axes must preserve the right-handed frame")
         if min(self.scale_or_focal) <= 0:
             raise ValueError("Camera scale or focal length must be positive")
 

@@ -1,0 +1,35 @@
+{
+  "record_id": "step-07-current-2026-12-10",
+  "step_id": "07",
+  "module": "object_geometry",
+  "status": "functional_complete_visual_polish_pending",
+  "recorded_at": "2026-12-10",
+  "observed": [
+    "Step 07 geometry WASM validator passed with 1442 vertices, 2880 faces, typed arrays, validation and progress.",
+    "Standalone Chrome loaded the production Angular build, loaded the Step 06 volume and metadata, generated a 3D mesh, rendered the WebGL preview, and captured solid, wireframe, overlay, adaptive and region views.",
+    "Browser result: status 3D model ready; Mesh validation PASS; 377092 vertices; 754180 triangles; 3847.5 ms WASM call; estimated peak geometry memory 116278276 bytes; browser WASM linear memory 113508352 bytes; canvas 131538 pixels.",
+    "Chrome process working-set snapshots were 149860352 bytes before geometry, 155975680 bytes at mesh, and 156585984 bytes at preview.",
+    "Python geometry reference tests did not start because trimesh is missing in .venv-step6. Installing trimesh was blocked by the sandbox network policy; no Python PASS was claimed."
+  ],
+  "evidence": [
+    {"command": "node scripts/validate-geometry-wasm.mjs", "result": "pass"},
+    {"command": "node scripts/validate-geometry-browser-standalone.mjs", "result": "pass: Mesh validation PASS and WebGL preview captures; Chrome CIMemory helper printed access-denied warnings, but validator completed successfully"},
+    {"command": "Push-Location scripts; ..\\.venv-step6\\Scripts\\python.exe -m unittest test_object_geometry_reference -v; Pop-Location", "result": "blocked before tests: ModuleNotFoundError trimesh"},
+    {"command": "..\\.venv-step6\\Scripts\\python.exe -m pip install trimesh", "result": "blocked: sandbox network could not connect to pypi.org"}
+  ],
+  "artifacts": [
+    "outputs/step-07/browser-geometry-07e-solid.png",
+    "outputs/step-07/browser-geometry-07e-wireframe.png",
+    "outputs/step-07/browser-geometry-07e-overlay.png",
+    "outputs/step-07/browser-geometry-07e-adaptive.png",
+    "outputs/step-07/browser-geometry-07e-region.png",
+    "web/public/object-geometry-wasm/object_geometry_wasm.wasm"
+  ],
+  "limitations": [
+    "Mesh geometry is inferred from the Step 06 volume; hidden surfaces and physical dimensions are not proven.",
+    "Existing diagnostics show horizontal voxel layer traces and the production triangle count remains 754180.",
+    "Python reference suite remains unverified until trimesh is available."
+  ],
+  "release_decision": "FUNCTIONAL STEP 07 PASS; visual polish and Python reference dependency remain open",
+  "step_08_started": false
+}

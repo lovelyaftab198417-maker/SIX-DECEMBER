@@ -1,0 +1,104 @@
+{
+  "source_glb": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-12\\v1-indexed-geometry.glb",
+  "source_sha256_before": "a3e66b9101724231b974815adef6648d5e33c12d459b439968a8d95fca12a7a3",
+  "vertices": 377092,
+  "triangles": 754180,
+  "size": [
+    1024,
+    1536
+  ],
+  "views": {
+    "front": {
+      "render_ms": {
+        "A_ms": 71180.47,
+        "BC_ms": 94871.36
+      },
+      "modes": {
+        "A_painter": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\object-preview-front-A_painter.png",
+          "visible_pixels": 669459,
+          "vertical_luma_difference_mean": 4.1697,
+          "vertical_luma_difference_p95": 29.0
+        },
+        "B_depth_flat": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\object-preview-front-B_depth_flat.png",
+          "visible_pixels": 669459,
+          "vertical_luma_difference_mean": 4.1475,
+          "vertical_luma_difference_p95": 29.0
+        },
+        "C_depth_smooth": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\object-preview-front-C_depth_smooth.png",
+          "visible_pixels": 669459,
+          "vertical_luma_difference_mean": 5.9426,
+          "vertical_luma_difference_p95": 36.0
+        }
+      }
+    },
+    "side": {
+      "render_ms": {
+        "A_ms": 72912.52,
+        "BC_ms": 102278.59
+      },
+      "modes": {
+        "A_painter": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\object-preview-side-A_painter.png",
+          "visible_pixels": 495889,
+          "vertical_luma_difference_mean": 4.8121,
+          "vertical_luma_difference_p95": 59.0
+        },
+        "B_depth_flat": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\object-preview-side-B_depth_flat.png",
+          "visible_pixels": 495889,
+          "vertical_luma_difference_mean": 4.3309,
+          "vertical_luma_difference_p95": 59.0
+        },
+        "C_depth_smooth": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\object-preview-side-C_depth_smooth.png",
+          "visible_pixels": 495889,
+          "vertical_luma_difference_mean": 6.2047,
+          "vertical_luma_difference_p95": 32.0
+        }
+      }
+    },
+    "three-quarter": {
+      "render_ms": {
+        "A_ms": 72773.95,
+        "BC_ms": 89910.9
+      },
+      "modes": {
+        "A_painter": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\object-preview-three-quarter-A_painter.png",
+          "visible_pixels": 830336,
+          "vertical_luma_difference_mean": 4.6313,
+          "vertical_luma_difference_p95": 51.0
+        },
+        "B_depth_flat": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\object-preview-three-quarter-B_depth_flat.png",
+          "visible_pixels": 830336,
+          "vertical_luma_difference_mean": 4.4002,
+          "vertical_luma_difference_p95": 51.0
+        },
+        "C_depth_smooth": {
+          "path": "C:\\Users\\aftab\\OneDrive\\Desktop\\object-reconstruction-engine\\outputs\\step-13\\object-preview-three-quarter-C_depth_smooth.png",
+          "visible_pixels": 830336,
+          "vertical_luma_difference_mean": 4.8677,
+          "vertical_luma_difference_p95": 23.0
+        }
+      }
+    }
+  },
+  "source_sha256_after": "a3e66b9101724231b974815adef6648d5e33c12d459b439968a8d95fca12a7a3",
+  "source_unchanged": true,
+  "process_peak_memory": null,
+  "external_windows_process_observation": {
+    "method": "Get-Process python during diagnostic execution; process ID 16784",
+    "observed_peak_working_set_bytes": 123920384,
+    "observed_peak_paged_memory_bytes": 365572096,
+    "limitation": "Snapshot of Windows process peak counters before process exit; diagnostic Python process, not Rust engine or GPU allocation."
+  },
+  "limitations": [
+    "Orthographic software rendering only.",
+    "Vertical luma differences indicate visible band contrast, not 3D accuracy.",
+    "Process peak includes all views and diagnostic buffers; not per-mode allocation."
+  ]
+}

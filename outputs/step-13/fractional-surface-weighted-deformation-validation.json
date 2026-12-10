@@ -1,0 +1,17 @@
+{
+  "status": "cpu_skin_equation_pass",
+  "vertices": 377092,
+  "triangles": 754180,
+  "joint_count": 2,
+  "hierarchy": "root -> child",
+  "binding": "weighted",
+  "bind_position_max_abs_error": 2.946915067525424e-08,
+  "posed_x_max_abs_error": 2.9491882547194592e-09,
+  "posed_yz_max_abs_error": 0.0,
+  "posed_max_x_displacement": 0.1979166775631409,
+  "vertices_with_nonzero_child_weight": 377092,
+  "limitations": [
+    "CPU evaluation of exported glTF skin matrices, not an interactive viewer deformation check.",
+    "No animation clip or time-varying playback was tested."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "boundary_edges": 0,
+  "chart_count": 754180,
+  "connected_components": 1,
+  "fixture": "saved_step07_production_v1_geometry",
+  "limitations": [
+    "Seam plan only; optimized chart UV coordinates and texture repacking are not generated.",
+    "Local dihedral thresholds do not establish global chart parameterization or distortion bounds."
+  ],
+  "mesh_faces": 754180,
+  "mesh_vertices": 377092,
+  "mode": "original",
+  "non_manifold_edges": 0,
+  "planning_ms": 2708.6966,
+  "process_peak_rss_bytes": 163622912,
+  "rss_after_planning_bytes": 121106432,
+  "rss_before_planning_bytes": 24104960,
+  "seam_edges": 1131270,
+  "seam_length": 7923.26518957084,
+  "shared_edges": 1131270,
+  "sharp_edges": 265537
+}

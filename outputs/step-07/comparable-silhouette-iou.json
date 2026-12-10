@@ -1,0 +1,13 @@
+{
+  "reference": "Step 06 front occupancy projection",
+  "width": 256,
+  "height": 384,
+  "rasterizer": "OpenCV fillConvexPoly rounded projected vertices",
+  "coordinate_system": "XYZ right handed Y up",
+  "iou": {
+    "python_original": 0.9691259931895573,
+    "rust_original": 0.9682611652686466,
+    "python_high_quality": 0.9744116975097098,
+    "rust_high_quality": 0.9674873022548607
+  }
+}
