@@ -42,13 +42,13 @@ type MaskModule = { default(input?: string | URL): Promise<unknown>; BrowserObje
     <div class="mask-actions"><button type="button" (click)="download('binary')" [disabled]="!mask || mask.status() !== 'ready'">Download binary PNG</button><button type="button" (click)="download('soft')" [disabled]="!mask || mask.status() !== 'ready'">Download soft PNG</button></div>
   </section>`,
   styles: [`
-    .mask-panel{border:1px solid #244253;border-radius:18px;background:#0e2432;padding:26px;margin-top:18px}
-    .mask-settings{display:flex;flex-wrap:wrap;gap:20px;margin:18px 0;color:#c1d5dd;align-items:center}
+    .mask-panel{border:1px solid #dce1ee;border-radius:18px;background:#ffffff;padding:26px;margin-top:18px;box-shadow:0 4px 16px #2037780d}
+    .mask-settings{display:flex;flex-wrap:wrap;gap:20px;margin:18px 0;color:#5b6478;align-items:center}
     .mask-settings label{display:flex;align-items:center;gap:8px}
     .mask-settings input[type=number]{width:76px}
-    canvas{display:block;max-width:100%;max-height:640px;background:repeating-conic-gradient(#aaa 0% 25%,#eee 0% 50%) 50%/20px 20px;image-rendering:pixelated;touch-action:none}
+    canvas{display:block;max-width:100%;max-height:640px;background:repeating-conic-gradient(#d8dcea 0% 25%,#f5f6fc 0% 50%) 50%/20px 20px;image-rendering:pixelated;touch-action:none}
     .mask-actions{display:flex;gap:12px;margin-top:18px}
-    button{background:#63e0ce;border:0;border-radius:8px;padding:10px;color:#08212a;cursor:pointer}
+    button{background:linear-gradient(135deg,#ffad42,#e65a00);border:0;border-radius:8px;padding:10px;color:#fff;cursor:pointer;font-weight:700}
     button:disabled{opacity:.5}
   `]
 })

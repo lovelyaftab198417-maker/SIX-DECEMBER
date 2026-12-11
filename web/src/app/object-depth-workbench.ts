@@ -61,10 +61,10 @@ type DepthMessage = {
     <button type="button" (click)="requestExport('json')" [disabled]="!normalized">Download metadata JSON</button>
   </div>
 </section>`, styles: [`
-.depth-panel{border:1px solid #244253;border-radius:18px;background:#0e2432;padding:26px;margin-top:18px}
+.depth-panel{border:1px solid #dce1ee;border-radius:18px;background:#ffffff;padding:26px;margin-top:18px;box-shadow:0 4px 16px #2037780d;color:#172033}
 .controls{display:flex;flex-wrap:wrap;gap:12px;margin:15px 0;align-items:center}.controls label{display:flex;gap:6px;align-items:center}
 .controls:first-of-type label{display:grid;min-width:0;max-width:100%}.controls:first-of-type input[type=file]{width:100%;min-width:0}
-.controls input[type=number]{width:78px}button{background:#63e0ce;color:#08212a;border:0;border-radius:8px;padding:9px;margin-right:7px;cursor:pointer}
+.controls input[type=number]{width:78px}button{background:linear-gradient(135deg,#ffad42,#e65a00);color:#fff;border:0;border-radius:8px;padding:9px;margin-right:7px;cursor:pointer;font-weight:700}
 button:disabled{opacity:.5}canvas{display:block;max-width:100%;margin:10px 0 20px;background:#111;image-rendering:pixelated}
 #depth-title{margin-top:5px}
 `]

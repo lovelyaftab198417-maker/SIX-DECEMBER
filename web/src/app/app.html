@@ -1,9 +1,13 @@
-<div class="studio" [class.studio-collapsed]="!sidebarOpen()">
+<div class="studio" [class.studio-collapsed]="!sidebarOpen()" [class.studio-right-collapsed]="!rightOpen()">
   <header class="studio-header">
     <div class="studio-topbar">
       <div class="studio-brand">
         <span class="studio-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="9" r="4" fill="#fff8ed"/><path d="M3 10l8 4 5 9 5-9 8-4-4 10-9 7-9-7L3 10Z" fill="currentColor"/><path d="m11 14 5 3 5-3-5 9-5-9Z" fill="#ffd580"/></svg></span>
-        <div><strong>WINGS</strong><small>Universal Object Reconstruction Engine</small></div>
+        <div><strong>WINGS</strong><small>Global Education &amp; Skill Hub</small></div>
+      </div>
+      <div class="studio-top-title">
+        <strong>Universal Object Reconstruction Engine</strong>
+        <span>Image → AI Processing → 3D Model → 3D World (End-to-End)</span>
       </div>
       <div class="studio-top-actions">
         <span class="studio-core" title="No Core Mind health endpoint is available">Core Mind · status unavailable</span>
@@ -14,11 +18,7 @@
         <select class="studio-top-select" aria-label="Topbar processing quality" [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()" [disabled]="projectLocked">
           <option value="fast">Fast</option><option value="quality">Quality</option><option value="enhanced">Enhanced</option>
         </select>
-        <button type="button" class="studio-outline" [attr.aria-expanded]="settingsOpen()" aria-controls="studio-settings" (click)="settingsOpen.set(!settingsOpen())">Settings</button>
-        <div class="studio-mode" role="group" aria-label="Studio mode">
-          <button type="button" [attr.aria-pressed]="studioMode() === 'user'" (click)="setStudioMode('user')">User Mode</button>
-          <button type="button" [attr.aria-pressed]="studioMode() === 'developer'" (click)="setStudioMode('developer')">Developer Mode</button>
-        </div>
+        <button type="button" class="studio-outline" (click)="settingsOpen.set(!settingsOpen()); rightTab.set('settings'); rightOpen.set(true)">Settings</button>
       </div>
     </div>
     <nav class="studio-navbar" aria-label="Studio navigation">
@@ -28,50 +28,96 @@
       </button>
       <div class="studio-navbar-links">
         <button type="button" (click)="openStudioPage('world')">Home</button>
-        <button type="button" [disabled]="projectLocked" (click)="newProject()">New Project</button>
-        <button type="button" [disabled]="projectLocked" (click)="projectFile.click()">Open</button>
+        <button type="button" [disabled]="projectLocked" (click)="projectFile.click()">Projects</button>
         <input #projectFile type="file" accept=".json,application/json" hidden (change)="openProject($event)" />
+        <button type="button" [disabled]="projectLocked" (click)="newProject()">New Project</button>
         <button type="button" [disabled]="projectLocked" (click)="sourcePicker.click()">Import Image</button>
-        <button type="button" (click)="promptInput.focus()">Prompt</button>
-        <button type="button" (click)="openStudioPage('model')">3D World</button>
-        <button type="button" (click)="selectOutput()">Export</button>
+        <button type="button" (click)="promptInput.focus(); openStudioPage('input')">Prompt</button>
+        <button type="button" class="studio-run" [disabled]="projectLocked" (click)="reconstruct()">Run Pipeline</button>
       </div>
-      <button type="button" class="studio-run" (click)="saveProject()" [disabled]="projectLocked">Save <span aria-hidden="true">↓</span></button>
+      <div class="studio-flow" aria-label="Workflow progress">
+        <span [class.active]="workflowStage() === 'input'">2D Input</span><i aria-hidden="true">→</i>
+        <span [class.active]="workflowStage() === 'process'">Process</span><i aria-hidden="true">→</i>
+        <span [class.active]="workflowStage() === 'model'">3D Model</span><i aria-hidden="true">→</i>
+        <span [class.active]="workflowStage() === 'world'">3D World (Clip)</span>
+      </div>
     </nav>
   </header>
 
   <div class="studio-layout">
     <aside class="studio-sidebar" id="studio-pipeline" [hidden]="!sidebarOpen()">
-      <div class="studio-sidebar-title"><span>WORKFLOW</span><strong>{{ studioMode() === 'developer' ? 'Reconstruction' : 'Your workspace' }}</strong></div>
+      <div class="studio-sidebar-title"><span>PIPELINE</span><strong>13 reconstruction steps</strong></div>
       <nav aria-label="Reconstruction steps">
-        @if (studioMode() === 'developer') {
-          @for (step of studioSteps; track step.title) {
-            <button type="button" (click)="selectStudioStep($index + 1)" [attr.aria-current]="activeStep() === $index + 1 ? 'step' : null">
-              <span>{{ ($index + 1).toString().padStart(2, '0') }}</span>{{ step.title === 'Step ' + ($index + 1) ? 'No workbench' : step.title }}
-            </button>
-          }
-        } @else {
-          <button type="button" (click)="openStudioPage('input')" [attr.aria-current]="studioPage() === 'input' ? 'page' : null"><span>01</span>Image &amp; prompt</button>
-          <button type="button" (click)="selectOutput()" [attr.aria-current]="studioPage() === 'workbench' ? 'page' : null"><span>02</span>Reconstruction</button>
-          <button type="button" (click)="openStudioPage('model')" [attr.aria-current]="studioPage() === 'model' ? 'page' : null"><span>03</span>3D World</button>
-          <button type="button" (click)="openStudioPage('clip')" [attr.aria-current]="studioPage() === 'clip' ? 'page' : null"><span>04</span>Clips</button>
+        @for (step of studioSteps; track step.title; let i = $index) {
+          <button type="button" class="studio-step" (click)="selectStudioStep(i + 1)" [attr.aria-current]="activeStep() === i + 1 ? 'step' : null">
+            <span class="studio-step-icon" aria-hidden="true" [innerHTML]="stepIcon(i + 1)"></span>
+            <span class="studio-step-num">{{ (i + 1).toString().padStart(2, '0') }}</span>
+            <span class="studio-step-title">{{ step.title }}</span>
+            <span class="studio-step-state" [attr.data-state]="stepStatus(i + 1)" [title]="stepStatus(i + 1)">
+              @switch (stepStatus(i + 1)) {
+                @case ('done') { <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m3 8.5 3.5 3.5L13 4.5"/></svg> }
+                @case ('running') { <span class="studio-spinner" aria-hidden="true"></span> }
+                @case ('failed') { <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg> }
+                @default { <span class="studio-step-dot" aria-hidden="true"></span> }
+              }
+            </span>
+          </button>
         }
       </nav>
+      <div class="studio-sidebar-foot">
+        <div class="studio-progress-row"><span>{{ pipelineProgress().done }}/{{ pipelineProgress().total }} steps</span><strong>{{ pipelineProgress().percent }}%</strong></div>
+        <progress [value]="pipelineProgress().percent" max="100" aria-label="Pipeline progress"></progress>
+      </div>
     </aside>
 
     <main class="studio-main" id="studio-main">
-      <div class="studio-heading">
-        <div><div class="studio-kicker"><span></span> WINGS STUDIO</div><h1>Universal Object Reconstruction Studio</h1></div>
+      <h1 class="studio-sr">Universal Object Reconstruction Studio</h1>
+
+      <section class="studio-flowcards" aria-label="Workflow stages">
+        <button type="button" class="studio-flowcard blue" (click)="openStudioPage('input')">
+          <span class="studio-flowcard-dot" [class.lit]="selectedCount() > 0"></span>
+          <strong>Import Image</strong><small>{{ selectedCount() }} view{{ selectedCount() === 1 ? '' : 's' }} selected</small>
+        </button>
+        <span class="studio-flowcard-arrow" aria-hidden="true">→</span>
+        <button type="button" class="studio-flowcard green" (click)="openStudioPage('workbench')">
+          <span class="studio-flowcard-dot" [class.lit]="segmentCount() > 0"></span>
+          <strong>AI Processing</strong><small>{{ processingMode === 'fast' ? 'Fast' : processingMode === 'quality' ? 'Quality' : 'Enhanced' }} mode</small>
+        </button>
+        <span class="studio-flowcard-arrow" aria-hidden="true">→</span>
+        <button type="button" class="studio-flowcard violet" (click)="openStudioPage('model')">
+          <span class="studio-flowcard-dot" [class.lit]="!!resultUrl()"></span>
+          <strong>Build 3D Model</strong><small>{{ resultUrl() ? 'GLB ready' : 'not generated' }}</small>
+        </button>
+        <span class="studio-flowcard-arrow" aria-hidden="true">→</span>
+        <button type="button" class="studio-flowcard emerald" (click)="openStudioPage('world')">
+          <span class="studio-flowcard-dot" [class.lit]="inspectorOpen() && !!resultUrl()"></span>
+          <strong>3D World</strong><small>{{ resultUrl() ? 'end-to-end view' : 'awaiting model' }}</small>
+        </button>
+      </section>
+
+      <div class="studio-tabs" role="group" aria-label="Workspace views">
+        <button type="button" [attr.aria-pressed]="studioPage() === 'world'" (click)="openStudioPage('world')">3D World (End-to-End)</button>
+        <button type="button" [attr.aria-pressed]="studioPage() === 'model'" (click)="openStudioPage('model')">3D Model</button>
+        <button type="button" [attr.aria-pressed]="studioPage() === 'input'" (click)="openStudioPage('input')">2D Results</button>
+        <button type="button" [attr.aria-pressed]="studioPage() === 'workbench'" (click)="openStudioPage('workbench')">Workbench</button>
+        <button type="button" [attr.aria-pressed]="studioPage() === 'compare'" (click)="openStudioPage('compare')">Compare</button>
+        <button type="button" [attr.aria-pressed]="studioPage() === 'metrics'" (click)="openStudioPage('metrics')">Metrics</button>
+        <button type="button" [attr.aria-pressed]="studioPage() === 'logs'" (click)="openStudioPage('logs')">Logs</button>
+        <button type="button" [attr.aria-pressed]="studioPage() === 'history'" (click)="openStudioPage('history')">History</button>
       </div>
+
+      <div class="studio-viewport-bar" role="group" aria-label="Viewport mode">
+        <span class="studio-viewport-label">Viewport</span>
+        <button type="button" [attr.aria-pressed]="studioPage() === 'clip'" (click)="viewportAction('clip')">Clip</button>
+        <button type="button" [attr.aria-pressed]="studioPage() === 'model'" (click)="viewportAction('3d')">3D</button>
+        <button type="button" disabled title="360° capture is not supported in this build">360°</button>
+        <button type="button" [attr.aria-pressed]="studioPage() === 'world'" (click)="viewportAction('world')">World</button>
+        <button type="button" disabled title="Avatar mode is not supported in this build">Avatar</button>
+        <button type="button" disabled title="AR is not supported in this build">AR</button>
+        <button type="button" disabled title="VR is not supported in this build">VR</button>
+      </div>
+
       <section class="studio-workspace" aria-label="Central workspace">
-        <div class="studio-tabs" role="group" aria-label="Workspace views">
-          <button type="button" [attr.aria-pressed]="studioPage() === 'world' || studioPage() === 'model'" (click)="openStudioPage('model')">3D World</button>
-          <button type="button" [attr.aria-pressed]="studioPage() === 'input'" (click)="openStudioPage('input')">Source Image</button>
-          <button type="button" [attr.aria-pressed]="studioPage() === 'clip'" (click)="openStudioPage('clip')">Clips</button>
-          @if (studioMode() === 'developer') {
-            <button type="button" [attr.aria-pressed]="studioPage() === 'workbench'" (click)="selectStudioStep(activeStep())">Workbench</button>
-          }
-        </div>
         @if (studioPage() === 'clip') {
           <section class="studio-clips" aria-label="Clip viewer">
             <h2>Clip viewer</h2>
@@ -111,11 +157,17 @@
             }
           </div>
         }
+        @if (studioPage() === 'compare' || studioPage() === 'metrics' || studioPage() === 'logs' || studioPage() === 'history') {
+          <div class="studio-unavailable-page">
+            <h2>{{ pageTitle() }}</h2>
+            <p>{{ unavailablePages[studioPage()] }}</p>
+          </div>
+        }
         @if (inspectorOpen()) {
           <div [hidden]="studioPage() !== 'model'">
           @defer (on immediate) {
             <app-object-glb-inspector [generatedGlb]="resultBlob()" [visible]="studioPage() === 'model'"
-              [projection]="viewerProjection" [background]="viewerBackground" [intensity]="viewerIntensity"
+              [projection]="viewerProjection" [background]="viewerBackground" [intensity]="viewerIntensity" [rotate]="viewerRotate()"
               (closeRequested)="openStudioPage('world')" />
           }
           </div>
@@ -188,7 +240,7 @@
   <section class="panel" aria-labelledby="settings-title" [hidden]="activeTool() !== 'settings'">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">02 · GEOMETRY</p>
+        <p class="eyebrow">12 · MATERIAL &amp; RENDER</p>
         <h2 id="settings-title">Object space</h2>
       </div>
     </div>
@@ -237,7 +289,7 @@
 
   <section class="panel action-panel" aria-labelledby="export-title" [hidden]="activeTool() !== 'export'">
     <div>
-      <p class="eyebrow">03 · EXPORT</p>
+      <p class="eyebrow">13 · EXPORT</p>
       <h2 id="export-title">Generate object GLB</h2>
       @if (processingMode === 'fast') {
         <p class="note">Fast Mode uses the existing silhouette path. Hidden depth is inferred from object bounds.</p>
@@ -274,6 +326,27 @@
   </section>
           }
         </div>
+
+        <section class="studio-thumbs" aria-label="Camera view previews">
+          @for (id of previewViewIds; track id) {
+            <button type="button" class="studio-thumb" [class.empty]="!viewThumbs()[id]" [attr.aria-pressed]="importView() === id" (click)="importView.set(id); openStudioPage('input')" [title]="viewLabel(id)">
+              @if (viewThumbs()[id]) { <img [src]="viewThumbs()[id]" [alt]="viewLabel(id) + ' source preview'" /> }
+              @else { <span class="studio-thumb-empty">{{ viewLabel(id) }}</span> }
+              <span class="studio-thumb-label">{{ viewLabel(id) }}</span>
+            </button>
+          }
+        </section>
+
+        <section class="studio-timeline" aria-label="Pipeline timeline">
+          @for (stage of pipelineStages(); track stage.label) {
+            <button type="button" class="studio-stage-chip" (click)="openPipelineStage(stage.target)" [title]="stage.detail">
+              @if (stage.thumb) { <img [src]="stage.thumb" [alt]="stage.label + ' preview'" /> }
+              @else { <span class="studio-stage-glyph" aria-hidden="true"></span> }
+              <span class="studio-stage-name">{{ stage.label }}</span>
+            </button>
+          }
+        </section>
+
         <form class="studio-composer" (ngSubmit)="acceptStudioInput()" (dragover)="$event.preventDefault()" (drop)="dropStudioFiles($event)" aria-label="Image and prompt input">
           <div class="studio-composer-fields">
             <label class="studio-file">
@@ -301,60 +374,122 @@
     </main>
 
     <aside class="studio-inspect" aria-label="Step details">
-      @if (studioPage() === 'model') {
+      <div class="studio-inspect-tabs" role="group" aria-label="Right panel tabs">
+        <button type="button" [attr.aria-pressed]="rightTab() === 'controls'" (click)="rightTab.set('controls')">Step Controls</button>
+        <button type="button" [attr.aria-pressed]="rightTab() === 'settings'" (click)="rightTab.set('settings')">Pipeline Settings</button>
+      </div>
+      @if (rightTab() === 'controls') {
         <section class="studio-card">
-          <div class="studio-card-label">CAMERA &amp; LIGHTING</div>
-          <label>Camera <select [(ngModel)]="viewerProjection"><option value="perspective">Perspective</option><option value="orthographic">Orthographic</option></select></label>
-          <label>Background <select [(ngModel)]="viewerBackground"><option value="sunrise">Sunrise</option><option value="neutral">Neutral</option><option value="transparent">Transparent</option></select></label>
-          <label>Light intensity <input type="range" min="0.2" max="2" step="0.05" [ngModel]="viewerIntensity" (ngModelChange)="viewerIntensity = +$event" /></label>
+          <div class="studio-card-label">STEP {{ activeStep().toString().padStart(2, '0') }} / 13 · {{ stepStatus(activeStep()) }}</div>
+          <h2>{{ currentStep().title }}</h2>
+          <p>{{ currentStep().note }}</p>
+          @if (activeStep() === 1) {
+            <label>Processing path <select [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()"><option value="fast">Fast · silhouette GLB</option><option value="quality">Quality · staged volume and texture</option><option value="enhanced">Enhanced · adaptive surface quality</option></select></label>
+            <label>RAM profile <select [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="projectLocked"><option value="auto">Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option></select></label>
+            <label>Input mode <select [(ngModel)]="inputMode" [disabled]="projectLocked"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
+          }
+          @if (activeStep() === 12) {
+            <div class="studio-mini-grid">
+              <label>Width X <input type="number" min="0.01" max="1000" step="0.1" [(ngModel)]="width" /></label>
+              <label>Height Y <input type="number" min="0.01" max="1000" step="0.1" [(ngModel)]="height" /></label>
+              <label>Depth Z <input type="number" min="0.01" max="1000" step="0.1" [(ngModel)]="depth" /></label>
+              <label>Detail <input type="number" min="16" [max]="(processingMode === 'quality' || processingMode === 'enhanced') ? 512 : 72" step="1" [(ngModel)]="detail" /></label>
+              <label>Base material <input type="color" [(ngModel)]="color" /></label>
+              <label>Roughness <input type="number" min="0" max="1" step="0.01" [(ngModel)]="roughness" /></label>
+              <label>Metallic <input type="number" min="0" max="1" step="0.01" [(ngModel)]="metallic" /></label>
+              <label>Opacity <input type="number" min="0" max="1" step="0.01" [(ngModel)]="opacity" /></label>
+              <label>Camera lens (mm) <input type="number" min="18" max="200" step="1" [(ngModel)]="cameraLensMm" /></label>
+              <label>Studio light <input type="number" min="0" max="4" step="0.05" [(ngModel)]="studioLightIntensity" /></label>
+              <label>Exposure <input type="number" min="-5" max="5" step="0.1" [(ngModel)]="exposure" /></label>
+            </div>
+          }
+          @if (activeStep() === 13) {
+            <div class="studio-export-card">
+              <p class="studio-card-sub">Final Output</p>
+              <p role="status">{{ status() }}</p>
+              @if (resultUrl()) { <p class="result-summary">{{ resultSummary() }}</p> }
+              <label>Environment / background
+                <select [(ngModel)]="viewerBackground"><option value="sunrise">Sunrise</option><option value="neutral">Neutral</option><option value="transparent">Transparent</option></select>
+              </label>
+              <label>Lighting intensity <input type="range" min="0.2" max="2" step="0.05" [ngModel]="viewerIntensity" (ngModelChange)="viewerIntensity = +$event" /><output>{{ viewerIntensity.toFixed(2) }}</output></label>
+              <label class="studio-check"><input type="checkbox" [ngModel]="viewerRotate()" (ngModelChange)="viewerRotate.set(!!$event)" /> Auto-rotate model</label>
+              <label>Camera mode
+                <select [(ngModel)]="viewerProjection"><option value="perspective">Perspective</option><option value="orthographic">Orthographic</option></select>
+              </label>
+              <label>Output format
+                <select><option value="glb" selected>GLB (binary glTF)</option><option value="usd" disabled>USDZ — not supported</option><option value="fbx" disabled>FBX — not supported</option><option value="obj" disabled>OBJ — not supported</option></select>
+              </label>
+              <button type="button" class="studio-outline" disabled title="Clip generation is not available in this build">Generate 3D World Clip</button>
+              <p class="studio-card-note">Clip generation, USDZ/FBX/OBJ export and share publishing are not implemented; GLB download stays local.</p>
+            </div>
+          }
+          <div class="studio-card-actions">
+            <button type="button" class="studio-outline" (click)="selectStudioStep(activeStep())" [disabled]="!currentStep().tool">Open workbench <span aria-hidden="true">↗</span></button>
+            @if (resultUrl()) { <a class="studio-outline" [href]="resultUrl()" download="object-reconstruction.glb">Download GLB <span aria-hidden="true">↓</span></a> }
+            @if (activeStep() < 13) {
+              <button type="button" class="studio-text" (click)="selectStudioStep(activeStep() + 1)">Next step <span aria-hidden="true">→</span></button>
+            }
+          </div>
         </section>
-      }
-      <section class="studio-card" id="studio-settings" [hidden]="!settingsOpen()">
-        <div class="studio-card-label">PROJECT SETTINGS</div>
-        <label>Project name <input type="text" maxlength="80" [ngModel]="projectName()" (ngModelChange)="projectName.set($event)" (blur)="projectName.set(projectName().trim() || 'Untitled project')" /></label>
-        <button type="button" class="studio-outline" (click)="selectStudioStep(9)">Object settings <span aria-hidden="true">↗</span></button>
-      </section>
-      @if (studioMode() === 'developer') {
-      <section class="studio-card">
-        <div class="studio-card-label">STEP {{ activeStep().toString().padStart(2, '0') }} / 13</div>
-        <h2>{{ currentStep().title }}</h2>
-        <p>{{ currentStep().note }}</p>
-        <button type="button" class="studio-outline" (click)="selectStudioStep(activeStep())" [disabled]="!currentStep().tool">Open workbench <span aria-hidden="true">↗</span></button>
-        @if (studioMode() === 'developer' && activeStep() < 13) {
-          <button type="button" class="studio-text" (click)="selectStudioStep(activeStep() + 1)">Next step <span aria-hidden="true">→</span></button>
+        <section class="studio-card">
+          <div class="studio-card-label">OBJECT &amp; QUALITY</div>
+          <label>RAM profile <select [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="projectLocked">
+            <option value="auto">Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option>
+          </select></label>
+          <label>Processing mode <select [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()" [disabled]="projectLocked">
+            <option value="fast">Fast</option><option value="quality">Quality</option><option value="enhanced">Enhanced</option>
+          </select></label>
+          <label>Input mode <select [(ngModel)]="inputMode" [disabled]="projectLocked"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
+          <p>{{ ramPixelSummary() }}</p>
+          <dl><div><dt>Source views</dt><dd>{{ selectedCount() }} / {{ cameraViews.length }}</dd></div><div><dt>Generated GLB</dt><dd>{{ resultUrl() ? 'Available' : 'None' }}</dd></div></dl>
+        </section>
+        @if (studioPage() === 'model') {
+          <section class="studio-card">
+            <div class="studio-card-label">CAMERA &amp; LIGHTING</div>
+            <label>Camera <select [(ngModel)]="viewerProjection"><option value="perspective">Perspective</option><option value="orthographic">Orthographic</option></select></label>
+            <label>Background <select [(ngModel)]="viewerBackground"><option value="sunrise">Sunrise</option><option value="neutral">Neutral</option><option value="transparent">Transparent</option></select></label>
+            <label>Light intensity <input type="range" min="0.2" max="2" step="0.05" [ngModel]="viewerIntensity" (ngModelChange)="viewerIntensity = +$event" /></label>
+          </section>
         }
-      </section>
-      }
-      <section class="studio-card">
-        <div class="studio-card-label">OBJECT &amp; QUALITY</div>
-        <label>RAM profile <select [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="projectLocked">
-          <option value="auto">Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option>
-        </select></label>
-        <label>Processing mode <select [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()" [disabled]="projectLocked">
-          <option value="fast">Fast</option><option value="quality">Quality</option><option value="enhanced">Enhanced</option>
-        </select></label>
-        <label>Reconstruction mode <select [(ngModel)]="inputMode" [disabled]="projectLocked"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
-        <p>{{ ramPixelSummary() }}</p>
-        <dl><div><dt>Source views</dt><dd>{{ selectedCount() }} / {{ cameraViews.length }}</dd></div><div><dt>Generated GLB</dt><dd>{{ resultUrl() ? 'Available' : 'None' }}</dd></div></dl>
-        @if (resultUrl()) { <a class="studio-outline" [href]="resultUrl()" download="object-reconstruction.glb">Download GLB <span aria-hidden="true">↓</span></a> }
-      </section>
-      @if (studioMode() === 'developer') {
-        <section class="studio-card">
-          <div class="studio-card-label">IMAGE LAB</div>
-          <p>Reference generation may use API credits.</p>
-          <button type="button" class="studio-outline" (click)="openImageLab()">Image generation <span aria-hidden="true">↗</span></button>
+      } @else {
+        <section class="studio-card" id="studio-settings">
+          <div class="studio-card-label">PROJECT SETTINGS</div>
+          <label>Project name <input type="text" maxlength="80" [ngModel]="projectName()" (ngModelChange)="projectName.set($event)" (blur)="projectName.set(projectName().trim() || 'Untitled project')" /></label>
+          <label>RAM profile <select [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="projectLocked">
+            <option value="auto">Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option>
+          </select></label>
+          <label>Processing mode <select [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()" [disabled]="projectLocked">
+            <option value="fast">Fast</option><option value="quality">Quality</option><option value="enhanced">Enhanced</option>
+          </select></label>
+          <label>Input mode <select [(ngModel)]="inputMode" [disabled]="projectLocked"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
+          <p>{{ ramPixelSummary() }}</p>
+          <dl><div><dt>Source views</dt><dd>{{ selectedCount() }} / {{ cameraViews.length }}</dd></div><div><dt>Generated GLB</dt><dd>{{ resultUrl() ? 'Available' : 'None' }}</dd></div></dl>
+          <div class="studio-card-actions">
+            <button type="button" class="studio-outline" (click)="selectStudioStep(12)">Object settings <span aria-hidden="true">↗</span></button>
+            <button type="button" class="studio-outline" (click)="selectStudioStep(13)">Final output <span aria-hidden="true">↗</span></button>
+            <button type="button" class="studio-outline" (click)="openImageLab()">Image lab <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="studio-card-note">Sharing stays local: export the GLB to share it. Nothing is published without your action.</p>
         </section>
       }
+      <button type="button" class="studio-inspect-toggle" (click)="rightOpen.set(!rightOpen())" [attr.aria-expanded]="rightOpen()">{{ rightOpen() ? 'Hide panel' : 'Show panel' }}</button>
     </aside>
   </div>
   <footer class="studio-footer">
-    <span><span class="studio-footer-dot" [class.online]="engineState() === 'online'"></span> {{ serviceStatus() }}</span>
-    <span class="studio-footer-project" [title]="projectName()">{{ projectName() }} · {{ originalFiles()[importView()]?.name || 'No object' }}</span>
+    <span class="studio-footer-object">
+      @if (inputPreview()) { <img [src]="inputPreview()" [alt]="''" /> }
+      <span class="studio-footer-file" [title]="currentFileName()">{{ currentFileName() || 'No object' }}<small>{{ originalDimensions() }}{{ originalDimensions() && currentFileType() ? ' · ' : '' }}{{ currentFileType() }}{{ sourceChannels()[importView()] ? ' · ' + sourceChannels()[importView()] : '' }}</small></span>
+    </span>
+    <span class="studio-footer-step">{{ statusBarStep() }}</span>
+    <span class="studio-footer-progress"><span>{{ pipelineProgress().percent }}%</span><progress [value]="pipelineProgress().percent" max="100" aria-label="Overall pipeline progress"></progress></span>
     <span class="studio-footer-status" role="status" [title]="status()">{{ status() }}</span>
+    <button type="button" class="studio-footer-link" (click)="openStudioPage('clip')">View Clip</button>
+    @if (resultUrl()) { <a class="studio-footer-link" [href]="resultUrl()" download="object-reconstruction.glb">Download</a> }
+    <button type="button" class="studio-footer-link" disabled title="Sharing stays local; nothing is published">Share</button>
+    <button type="button" class="studio-footer-link" (click)="rightTab.set('settings'); rightOpen.set(true)">More</button>
     @if (busy()) {
-      <progress class="studio-progress" aria-label="Local reconstruction in progress"></progress>
       <button type="button" class="studio-outline" (click)="cancelReconstruction()">Cancel</button>
     }
-    <span class="studio-footer-ram">{{ ramProfile === 'auto' ? 'Auto RAM' : ramProfile.toUpperCase() }}</span>
+    <span class="studio-footer-dot" [class.online]="engineState() === 'online'" [title]="serviceStatus()"></span>
   </footer>
 </div>

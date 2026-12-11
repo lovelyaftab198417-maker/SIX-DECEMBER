@@ -61,13 +61,13 @@ type ProjectionJson={projection:{horizontal:number[];vertical:number[];outward:n
       <p class="limit">Textured preview uses the generated UVs and atlas; drag is not supported — pick a view above.</p>
     }
   }
-</section>`,styles:[`.uv-panel{border:1px solid #355b6b;border-radius:16px;padding:24px;margin:18px 0;background:#102938;color:#e6f5f8}
-.uv-panel p{color:#b9d0d8}.uv-controls{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0;align-items:end}.uv-panel label{display:grid;gap:6px}
-.uv-panel input,.uv-panel select{background:#081b27;color:#fff;border:1px solid #5b8492;padding:6px;max-width:100%}
-.uv-panel button{margin:8px 8px 8px 0;padding:8px}.uv-view{border:1px solid #355b6b;border-radius:10px;margin:10px 0;padding:10px}
-.atlas-preview{max-width:100%;image-rendering:pixelated;border:1px solid #5b8492}
-.uv-canvas{width:100%;height:420px;background:#0b1721;border-radius:12px;display:block}
-.limit{color:#e8c37a!important}code{color:#8cebdd}`]})
+</section>`,styles:[`.uv-panel{border:1px solid #dce1ee;border-radius:16px;padding:24px;margin:18px 0;background:#ffffff;color:#172033;box-shadow:0 4px 16px #2037780d}
+.uv-panel p{color:#5b6478}.uv-controls{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0;align-items:end}.uv-panel label{display:grid;gap:6px}
+.uv-panel input,.uv-panel select{background:#ffffff;color:#172033;border:1px solid #dce1ee;padding:6px;max-width:100%}
+.uv-panel button{margin:8px 8px 8px 0;padding:8px;background:linear-gradient(135deg,#ffad42,#e65a00);color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}.uv-view{border:1px solid #dce1ee;border-radius:10px;margin:10px 0;padding:10px}
+.atlas-preview{max-width:100%;image-rendering:pixelated;border:1px solid #dce1ee}
+.uv-canvas{width:100%;height:420px;background:#eef0fa;border-radius:12px;display:block}
+.limit{color:#e65a00!important}code{color:#203778}`]})
 export class ObjectUvWorkbench implements OnChanges,OnDestroy {
   @Input() ramProfile: RamProfile = 'auto';
   protected tileSize=8;protected atlasMiB=128;

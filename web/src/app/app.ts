@@ -1,4 +1,5 @@
 import { Component, OnDestroy, afterNextRender, computed, effect, inject, signal } from '@angular/core';
+import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { ObjectMaskWorkbench } from './object-mask-workbench';
 import { ObjectSegmentationWorkbench } from './object-segmentation-workbench';
@@ -40,24 +41,45 @@ function projectionRange(axis: Axis, bounds: { min: Axis; max: Axis }): [number,
 export class App implements OnDestroy {
   protected readonly pixelProfiles = Object.entries(RAM_LIMITS);
   protected readonly studioSteps = [
-    { title: 'Input & Calibration', group: 1, tool: 'views', note: 'Assign source images to their camera views and set a reference length when available.' },
-    { title: 'Alpha & Mask', group: 2, tool: 'mask', note: 'Inspect alpha and prepare a foreground mask for the selected input view.' },
-    { title: 'Segmentation', group: 2, tool: 'segment', note: 'Load the source view and its aligned mask to segment the object.' },
-    { title: 'Boundary & Seams', group: 2, tool: 'boundary', note: 'Extract boundaries from the selected view and its available mask.' },
-    { title: 'Depth Estimation', group: 2, tool: 'depth', note: 'Load a source image and optionally the exported Step 04 boundary JSON.' },
-    { title: 'Volume Construction', group: 2, tool: 'volume', note: 'Load depth and evidence in the existing volume workbench.' },
-    { title: 'Geometry Generation', group: 3, tool: 'geometry', note: 'Use the current Step 06 volume or load a saved volume and its metadata.' },
-    { title: 'UV & Texture Atlas', group: 3, tool: 'uv', note: 'Load a Step 07 mesh and calibrated source views to build and bake a UV atlas.' },
-    { title: 'Object Material', group: 3, tool: 'settings', note: 'Set existing material and geometry values for export.' },
-    { title: 'Step 10', group: 3, tool: null, note: 'No standalone Step 10 control is available in this checkout.' },
-    { title: 'Step 11', group: 3, tool: null, note: 'No standalone Step 11 control is available in this checkout.' },
-    { title: 'Streamed GLB Preview', group: 3, tool: 'model', note: 'Inspect the generated GLB or load a local GLB in the existing viewer.' },
-    { title: 'Integrated Output', group: 4, tool: 'export', note: 'Generate and download the GLB using the existing local engine.' },
+    { title: 'Input & Calibration', tool: 'views', note: 'Assign source images to their camera views and set a reference length when available.' },
+    { title: 'Alpha / Mask', tool: 'mask', note: 'Inspect alpha and prepare a foreground mask for the selected input view.' },
+    { title: 'Segmentation', tool: 'segment', note: 'Load the source view and its aligned mask to segment the object.' },
+    { title: 'Boundary & Seams', tool: 'boundary', note: 'Extract boundaries from the selected view and its available mask.' },
+    { title: 'Depth Estimation', tool: 'depth', note: 'Load a source image and optionally the exported Step 04 boundary JSON.' },
+    { title: 'Volume Construction', tool: 'volume', note: 'Load depth and evidence in the existing volume workbench.' },
+    { title: 'Geometry Generation', tool: 'geometry', note: 'Use the current Step 06 volume or load a saved volume and its metadata.' },
+    { title: 'Mesh Optimization', tool: 'geometry', note: 'Mesh quality and optimization budgets are configured inside the Geometry workbench.' },
+    { title: 'Surface Refinement', tool: null, note: 'No standalone Step 09 surface-refinement control is available in this checkout.' },
+    { title: 'UV Unwrapping', tool: 'uv', note: 'Load a Step 07 mesh and calibrated source views to build and bake a UV atlas.' },
+    { title: 'Texture Mapping', tool: 'uv', note: 'Bake surface texture from the calibrated source views into the UV atlas.' },
+    { title: 'Material & Render', tool: 'settings', note: 'Set material, camera, lighting and export values for the final render.' },
+    { title: 'Final Output', tool: 'export', note: 'Generate and download the GLB using the existing local engine.' },
   ];
+  private readonly sanitizer = inject(DomSanitizer);
+  private static readonly stepIconPaths = [
+    'M4 6h16M4 12h16M4 18h10',
+    'M12 3l7 4v10l-7 4-7-4V7l7-4Zm0 0v18M5 7l7 4 7-4',
+    'M4 5h16v14H4zM4 12h16M12 5v14',
+    'M4 18c3-8 6 8 9 0s6 8 9 0',
+    'M3 12h18M12 3v18M7 7l10 10M17 7L7 17',
+    'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z',
+    'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z M12 8l3 1.7v3.4L12 15l-3-1.9v-3.4L12 8Z',
+    'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z',
+    'M4 6c4-3 12-3 16 0M4 12c4-3 12-3 16 0M4 18c4-3 12-3 16 0',
+    'M4 4h16v16H4zM4 15l5-5 4 4 7-8',
+    'M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z',
+    'M12 3v12m0 0l-4-4m4 4l4-4M5 21h14',
+  ];
+  protected readonly stepIcons: SafeHtml[] = App.stepIconPaths.map(path =>
+    this.sanitizer.bypassSecurityTrustHtml(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`));
+  protected stepIcon(step: number): SafeHtml { return this.stepIcons[step - 1]; }
   protected readonly studioMode = signal<'user' | 'developer'>('user');
-  protected readonly studioPage = signal<'world' | 'model' | 'input' | 'clip' | 'workbench'>('world');
+  protected readonly studioPage = signal<'world' | 'model' | 'input' | 'clip' | 'workbench' | 'compare' | 'metrics' | 'logs' | 'history'>('world');
   protected readonly sidebarOpen = signal(true);
+  protected readonly rightOpen = signal(true);
+  protected readonly rightTab = signal<'controls' | 'settings'>('controls');
   protected readonly activeStep = signal(1);
+  protected readonly reconstructFailed = signal(false);
   protected readonly currentStep = computed(() => this.studioSteps[this.activeStep() - 1]);
   protected readonly activeTool = signal<string | null>('views');
   protected readonly importView = signal('front');
@@ -71,6 +93,7 @@ export class App implements OnDestroy {
   protected viewerProjection: 'perspective' | 'orthographic' = 'perspective';
   protected viewerBackground: 'neutral' | 'sunrise' | 'transparent' = 'sunrise';
   protected viewerIntensity = 1;
+  protected readonly viewerRotate = signal(false);
   protected readonly clipUrl = signal<string | null>(null);
   protected readonly clipStatus = signal('');
   protected readonly toolsRevision = signal(0);
@@ -119,6 +142,8 @@ export class App implements OnDestroy {
     Object.assign(this, { width: 1, height: 1, depth: 1, detail: 48, roughness: 0.82, metallic: 0, opacity: 1, color: '#b7c4d1' });
     this.cutoutSource.set(null);
     this.cutoutFile = null;
+    this.sourceChannels.set({});
+    this.reconstructFailed.set(false);
     if (this.cutoutUrl()) URL.revokeObjectURL(this.cutoutUrl()!);
     if (this.generatedImageUrl()) URL.revokeObjectURL(this.generatedImageUrl()!);
     this.cutoutUrl.set(null);
@@ -227,9 +252,95 @@ export class App implements OnDestroy {
     else this.openStudioPage('world');
   }
 
-  protected openStudioPage(page: 'world' | 'model' | 'input' | 'clip'): void {
+  protected openStudioPage(page: 'world' | 'model' | 'input' | 'clip' | 'workbench' | 'compare' | 'metrics' | 'logs' | 'history'): void {
     this.studioPage.set(page);
     if (page === 'model') this.inspectorOpen.set(true);
+  }
+
+  protected readonly unavailablePages: Record<string, string> = {
+    compare: 'Side-by-side comparison is not available in this build.',
+    metrics: 'Detailed metrics are not available in this build.',
+    logs: 'Run logs are not recorded in this build.',
+    history: 'Project history is not stored in this build.',
+  };
+
+  protected stepStatus(step: number): 'pending' | 'done' | 'running' | 'failed' | 'active' {
+    if (this.busy() && step === 13) return 'running';
+    if (this.reconstructFailed() && step === 13) return 'failed';
+    const done = this.stepDone(step);
+    return done ? 'done' : 'pending';
+  }
+
+  private stepDone(step: number): boolean {
+    switch (step) {
+      case 1: return this.selectedCount() > 0;
+      case 2: return Object.keys(this.stepMasks()).length > 0
+        || (['quality', 'enhanced'].includes(this.processingMode) && Object.values(this.maskFiles()).some(Boolean));
+      case 3: return Object.keys(this.currentSegments()).length > 0;
+      case 12:
+      case 13: return !!this.resultUrl();
+      default: return false;
+    }
+  }
+
+  protected readonly pipelineProgress = computed(() => {
+    const done = this.studioSteps.reduce((count, _, index) => count + (this.stepDone(index + 1) ? 1 : 0), 0);
+    return { done, total: this.studioSteps.length, percent: Math.round(done / this.studioSteps.length * 100) };
+  });
+
+  protected readonly pipelineStages = computed(() => [
+    { label: 'Input', detail: `${this.selectedCount()} view${this.selectedCount() === 1 ? '' : 's'}`, thumb: this.viewThumbs()[this.importView()] ?? Object.values(this.viewThumbs()).find(Boolean) ?? null, target: 'input' as const },
+    { label: 'Mask', detail: this.maskPreview() ? 'aligned mask loaded' : 'no mask', thumb: this.maskPreview(), target: 2 },
+    { label: 'Segments', detail: Object.keys(this.currentSegments()).length ? `${Object.keys(this.currentSegments()).length} view${Object.keys(this.currentSegments()).length === 1 ? '' : 's'}` : 'not run', thumb: null, target: 3 },
+    { label: 'Boundary', detail: 'workbench', thumb: null, target: 4 },
+    { label: 'Depth', detail: 'workbench', thumb: null, target: 5 },
+    { label: 'Volume', detail: this.volumeState.current() ? 'volume loaded' : 'not run', thumb: null, target: 6 },
+    { label: 'Mesh', detail: 'workbench', thumb: null, target: 7 },
+    { label: 'Texture', detail: 'workbench', thumb: null, target: 10 },
+    { label: 'Render', detail: this.resultUrl() ? 'GLB ready' : 'not run', thumb: null, target: 12 },
+    { label: '3D World', detail: this.resultUrl() ? 'viewable' : 'empty', thumb: null, target: 'model' as const },
+  ]);
+
+  protected openPipelineStage(target: 'input' | 'model' | number): void {
+    if (target === 'input') this.openStudioPage('input');
+    else if (target === 'model') this.openStudioPage('model');
+    else this.selectStudioStep(target);
+  }
+
+  protected viewportAction(kind: 'clip' | '3d' | 'world'): void {
+    if (kind === 'clip') this.openStudioPage('clip');
+    else if (kind === '3d') this.openStudioPage('model');
+    else this.openStudioPage('world');
+  }
+
+  protected workflowStage(): 'input' | 'process' | 'model' | 'world' {
+    if (this.resultUrl()) return 'world';
+    if (this.busy()) return 'process';
+    if (this.selectedCount() > 0) return 'process';
+    return 'input';
+  }
+
+  protected currentFileName(): string {
+    return this.originalFiles()[this.importView()]?.name ?? '';
+  }
+
+  protected currentFileType(): string {
+    const name = this.currentFileName();
+    const match = /\.([a-z0-9]+)$/i.exec(name);
+    return match ? match[1].toUpperCase() : '';
+  }
+
+  protected statusBarStep(): string {
+    return `Step ${this.activeStep().toString().padStart(2, '0')} · ${this.currentStep().title}`;
+  }
+
+  protected readonly segmentCount = computed(() => Object.keys(this.currentSegments()).length);
+  protected readonly previewViewIds = ['front', 'right', 'back', 'left'];
+  protected viewLabel(id: string): string {
+    return cameraViews.find(view => view.id === id)?.label ?? id;
+  }
+  protected pageTitle(): string {
+    return ({ compare: 'Compare', metrics: 'Metrics', logs: 'Logs', history: 'History' } as Record<string, string>)[this.studioPage()] ?? 'Workspace';
   }
 
   protected loadClip(event: Event): void {
@@ -289,6 +400,27 @@ export class App implements OnDestroy {
     if (url) onCleanup(() => URL.revokeObjectURL(url));
   });
   protected readonly maskFiles = signal<Record<string, File | undefined>>({});
+  protected readonly viewThumbs = signal<Record<string, string | null>>({});
+  private readonly updateViewThumbs = effect(onCleanup => {
+    const files = this.files();
+    const urls: string[] = [];
+    const thumbs: Record<string, string | null> = {};
+    for (const view of cameraViews) {
+      const file = files[view.id];
+      if (file) { const url = URL.createObjectURL(file); urls.push(url); thumbs[view.id] = url; }
+      else thumbs[view.id] = null;
+    }
+    this.viewThumbs.set(thumbs);
+    onCleanup(() => urls.forEach(url => URL.revokeObjectURL(url)));
+  });
+  protected readonly maskPreview = signal<string | null>(null);
+  private readonly updateMaskPreview = effect(onCleanup => {
+    const file = this.maskFiles()[this.importView()];
+    const url = file ? URL.createObjectURL(file) : null;
+    this.maskPreview.set(url);
+    if (url) onCleanup(() => URL.revokeObjectURL(url));
+  });
+  protected readonly sourceChannels = signal<Record<string, string>>({});
   protected readonly stepMasks = signal<ViewArtifacts<StepMaskArtifact>>({});
   protected readonly segmentationMasks = computed(() => {
     const masks = { ...this.maskFiles() };
@@ -531,8 +663,20 @@ export class App implements OnDestroy {
     return { png, sourceDimensions, fitted, dimensions };
   }
 
+  private async pngChannels(file: File): Promise<string> {
+    try {
+      const header = new Uint8Array(await file.slice(0, 26).arrayBuffer());
+      if (header.length < 26 || header[0] !== 0x89 || header[1] !== 0x50) return file.type || 'unknown';
+      const colorType = header[25];
+      return ({ 0: 'Grayscale', 2: 'RGB', 3: 'Palette', 4: 'Grayscale + Alpha', 6: 'RGBA' } as Record<number, string>)[colorType]
+        ?? `${file.type.replace('image/', '').toUpperCase()} · ${colorType} channels`;
+    } catch { return file.type || 'unknown'; }
+  }
+
   private installStudioSource(id: string, original: File, prepared: Awaited<ReturnType<App['prepareStudioSource']>>): void {
     const {png, sourceDimensions, fitted, dimensions} = prepared;
+    void this.pngChannels(png).then(channels =>
+      this.sourceChannels.update(current => ({ ...current, [id]: channels })));
     this.rawFiles.update(current => ({ ...current, [id]: png }));
     this.originalFiles.update(current => ({ ...current, [id]: original }));
     this.sourceDims[id] = sourceDimensions;
@@ -543,6 +687,7 @@ export class App implements OnDestroy {
 
   private invalidateOutput(): void {
     this.segmentArtifacts.set(this.currentSegments());
+    this.reconstructFailed.set(false);
     if (this.resultUrl()) URL.revokeObjectURL(this.resultUrl()!);
     this.resultUrl.set(null);
     this.resultBlob.set(null);
@@ -804,6 +949,7 @@ export class App implements OnDestroy {
       observations: [],
     };
     this.busy.set(true);
+    this.reconstructFailed.set(false);
     const sourceRevision = this.derivedRevision();
     this.requestAbort = new AbortController();
     const modeLabel = this.processingMode === 'quality' ? 'Quality' : this.processingMode === 'enhanced' ? 'Enhanced' : 'Fast';
@@ -842,7 +988,9 @@ export class App implements OnDestroy {
       this.status.set(`${modeLabel} GLB is ready.`);
       this.openStudioPage('model');
     } catch (error) {
-      this.status.set(error instanceof DOMException && error.name === 'AbortError' ? 'Request cancelled.' :
+      const aborted = error instanceof DOMException && error.name === 'AbortError';
+      if (!aborted) this.reconstructFailed.set(true);
+      this.status.set(aborted ? 'Request cancelled.' :
         error instanceof Error ? error.message : 'Object reconstruction failed.');
     } finally {
       this.requestAbort = null;

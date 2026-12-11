@@ -48,10 +48,10 @@ type GeometryReport={vertices:number;faces:number;processing_ms:number;estimated
       (pointerup)="pointerUp($event)" (pointerleave)="pointerUp()" (wheel)="wheel($event)"></canvas>
     <p>Drag to rotate · Shift+drag to pan · scroll to zoom. Full wireframe uses all mesh edges. Adaptive detail shows a central region, then all edges when zoomed in. Select a region by dragging on the canvas.</p>
   }
-</section>`,styles:[`.geometry-panel{border:1px solid #355b6b;border-radius:16px;padding:24px;margin:18px 0;background:#102938;color:#e6f5f8}
-.geometry-panel p{color:#b9d0d8}.geometry-controls{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0}.geometry-panel label{display:grid;gap:6px}
-.geometry-panel input,.geometry-panel select{background:#081b27;color:#fff;border:1px solid #5b8492;padding:6px;max-width:100%}
-.geometry-panel button{margin:8px 8px 8px 0;padding:8px}.geometry-canvas{width:100%;height:480px;background:#0b1721;touch-action:none;cursor:grab}
+</section>`,styles:[`.geometry-panel{border:1px solid #dce1ee;border-radius:16px;padding:24px;margin:18px 0;background:#ffffff;color:#172033;box-shadow:0 4px 16px #2037780d}
+.geometry-panel p{color:#5b6478}.geometry-controls{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0}.geometry-panel label{display:grid;gap:6px}
+.geometry-panel input,.geometry-panel select{background:#ffffff;color:#172033;border:1px solid #dce1ee;padding:6px;max-width:100%}
+.geometry-panel button{margin:8px 8px 8px 0;padding:8px;background:linear-gradient(135deg,#ffad42,#e65a00);color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}.geometry-canvas{width:100%;height:480px;background:#eef0fa;touch-action:none;cursor:grab}
 .view-buttons{display:flex;flex-wrap:wrap;gap:5px}`]})
 export class ObjectGeometryWorkbench implements OnChanges,OnDestroy {
   private readonly volumeState=inject(ObjectVolumeState);

@@ -49,10 +49,10 @@ type Snapshot={width:number;height:number;count:number;metadata:string;map:Uint3
   </div>
   <p>{{summary()}}</p>
 </section>`,styles:[`
-.segment-panel{border:1px solid #244253;border-radius:18px;background:#0e2432;padding:26px;margin-top:18px}.hint{margin:8px 0;color:#b2c3ce;font-size:.88rem}
+.segment-panel{border:1px solid #dce1ee;border-radius:18px;background:#ffffff;padding:26px;margin-top:18px;box-shadow:0 4px 16px #2037780d}.hint{margin:8px 0;color:#5b6478;font-size:.88rem}
 .controls{display:flex;flex-wrap:wrap;gap:14px;margin:16px 0;align-items:center}.controls label{display:flex;gap:7px;align-items:center}
-.controls input[type=number]{width:75px}button{background:#63e0ce;color:#08212a;border:0;border-radius:8px;padding:9px;cursor:pointer}
-button:disabled{opacity:.5}canvas{display:block;max-width:100%;max-height:640px;background:repeating-conic-gradient(#aaa 0% 25%,#eee 0% 50%) 50%/20px 20px;image-rendering:pixelated}
+.controls input[type=number]{width:75px}button{background:linear-gradient(135deg,#ffad42,#e65a00);color:#fff;border:0;border-radius:8px;padding:9px;cursor:pointer;font-weight:700}
+button:disabled{opacity:.5}canvas{display:block;max-width:100%;max-height:640px;background:repeating-conic-gradient(#d8dcea 0% 25%,#f5f6fc 0% 50%) 50%/20px 20px;image-rendering:pixelated}
 ` ]})
 export class ObjectSegmentationWorkbench implements OnChanges, OnDestroy {
   @ViewChild('preview') preview!:ElementRef<HTMLCanvasElement>;

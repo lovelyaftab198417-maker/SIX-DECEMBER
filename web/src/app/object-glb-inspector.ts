@@ -95,6 +95,7 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
   @Input() projection: 'perspective' | 'orthographic' = 'perspective';
   @Input() background: 'neutral' | 'sunrise' | 'transparent' = 'sunrise';
   @Input() intensity = 1;
+  @Input() rotate = false;
   @Output() closeRequested=new EventEmitter<void>();
   @ViewChild('canvas') canvas!: ElementRef<HTMLCanvasElement>;
   protected readonly status=signal('Choose a GLB to inspect.');
@@ -189,6 +190,12 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
     if (!this.renderer) return;
     if (changes['projection']) this.updateProjection();
     if (changes['intensity']) this.updateLighting();
+    if (changes['rotate'] && this.controls && this.autoOrbit() !== this.rotate) {
+      this.autoOrbit.set(this.rotate);
+      this.controls.autoRotate = this.rotate;
+      this.lastFrame = 0;
+      this.requestRender();
+    }
     if (changes['visible'] && this.visible) this.requestRender();
     if (changes['generatedGlb']) {
       if (this.generatedGlb) void this.load(this.generatedGlb);
