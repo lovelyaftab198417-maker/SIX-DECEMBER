@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ObjectVolumeState } from './object-volume-state';
-import { RAM_LIMITS, imageFitScale, resolveRamProfile, type RamLimits, type RamProfile } from './ram-profile';
+import { RAM_LIMITS, fitImageDimensions, resolveRamProfile, type RamLimits, type RamProfile } from './ram-profile';
 
 type ViewName = 'front' | 'back' | 'right' | 'left';
 type Mask = { status(): string; foreground(): number; binary_png(): Uint8Array; free(): void };
@@ -137,8 +137,8 @@ export class StepTwoSequential {
         await new Promise<void>(resolve => setTimeout(resolve, 0));
         const bitmap = await createImageBitmap(file);
         try {
-          const scale = imageFitScale(bitmap.width, bitmap.height, this.limits());
-          const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(bitmap.width * scale)); canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          const [width, height] = fitImageDimensions(bitmap.width, bitmap.height, this.limits());
+          const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
           const ctx = canvas.getContext('2d', { willReadFrequently: true }); if (!ctx) throw new Error('Canvas unavailable.');
           ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
           let image = ctx.getImageData(0, 0, canvas.width, canvas.height); let rgba = image.data;

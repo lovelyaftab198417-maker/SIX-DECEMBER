@@ -1,10 +1,12 @@
-import { Component, ElementRef, ViewChild, signal } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import type { StepMaskArtifact } from './reconstruction-artifacts';
+import { RAM_LIMITS, fitImageToRamProfile, resolveRamProfile, type RamProfile } from './ram-profile';
 
 type Mask = {
   width(): number; height(): number; status(): string; foreground(): number; background(): number;
   regions(): number; coverage(): number; bounds_json(): string; soft(): Uint8Array; binary(): Uint8Array;
-  soft_png(): Uint8Array; binary_png(): Uint8Array; correct(x:number,y:number,radius:number,foreground:boolean):void;
+  soft_png(): Uint8Array; binary_png(): Uint8Array; correct(x:number,y:number,radius:number,foreground:boolean):void; free():void;
 };
 type MaskModule = { default(input?: string | URL): Promise<unknown>; BrowserObjectMask: new(
   rgba:Uint8Array,width:number,height:number,threshold:number|undefined,noiseArea:number|undefined,
@@ -15,8 +17,12 @@ type MaskModule = { default(input?: string | URL): Promise<unknown>; BrowserObje
   template: `
   <section class="mask-panel" aria-labelledby="mask-title">
     <p class="eyebrow">STEP 02 · LOCAL WASM</p><h2 id="mask-title">Object Mask Engine</h2>
-    <p>Load an image to inspect its alpha channel. Fully opaque images need a separate segmentation module.</p>
-    <input type="file" accept="image/png,image/webp,image/jpeg" (change)="loadImage($event)" aria-label="Load object image" />
+    <p>Choose a Step 1 view to inspect its alpha channel. Fully opaque images need an aligned foreground mask in Step 3.</p>
+    <div class="mask-settings">
+      <label>Step 1 view <select [(ngModel)]="sourceView"><option value="front">Front</option><option value="back">Back</option><option value="left">Left</option><option value="right">Right</option></select></label>
+      <button type="button" (click)="loadSelectedSource()" [disabled]="!sourceFiles[sourceView]">Load selected view</button>
+      <span>{{sourceFiles[sourceView]?.name || 'Choose this view in Step 1 first'}}</span>
+    </div>
     <div class="mask-settings">
       <label>Alpha threshold {{threshold}} <input type="range" min="0" max="255" [(ngModel)]="threshold" (change)="process()" /></label>
       <label>Noise area <input type="number" min="1" max="10000" [(ngModel)]="noiseArea" (change)="process()" /></label>
@@ -33,7 +39,7 @@ type MaskModule = { default(input?: string | URL): Promise<unknown>; BrowserObje
     </div>
     <p role="status">{{status()}}</p>
     <canvas #preview (pointerdown)="correct($event)" aria-label="Object mask preview; click to correct binary mask"></canvas>
-    <div class="mask-actions"><button type="button" (click)="download('binary')" [disabled]="!mask">Download binary PNG</button><button type="button" (click)="download('soft')" [disabled]="!mask">Download soft PNG</button></div>
+    <div class="mask-actions"><button type="button" (click)="download('binary')" [disabled]="!mask || mask.status() !== 'ready'">Download binary PNG</button><button type="button" (click)="download('soft')" [disabled]="!mask || mask.status() !== 'ready'">Download soft PNG</button></div>
   </section>`,
   styles: [`
     .mask-panel{border:1px solid #244253;border-radius:18px;background:#0e2432;padding:26px;margin-top:18px}
@@ -46,38 +52,90 @@ type MaskModule = { default(input?: string | URL): Promise<unknown>; BrowserObje
     button:disabled{opacity:.5}
   `]
 })
-export class ObjectMaskWorkbench {
+export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
   @ViewChild('preview') preview!: ElementRef<HTMLCanvasElement>;
+  @Output() maskReady = new EventEmitter<{ view: string; source: File; artifact: StepMaskArtifact | null }>();
+  @Input() sourceFiles: Record<string, File | undefined> = {};
+  @Input() ramProfile: RamProfile = 'auto';
+  protected sourceView = 'front';
   protected status = signal('Choose a local image.');
   protected threshold = 128; protected noiseArea = 1;
   protected erode = false; protected dilate = false; protected open = false; protected close = false;
   protected mode = 'original'; protected radius = 4; protected paint = true;
   protected mask: Mask | null = null;
   private original: ImageData | null = null;
+  private loadedFile: File | null = null;
+  private loadedView = '';
   private wasm: MaskModule | null = null;
+  private loadRequest = 0;
+  private brushStrokes: Array<{x:number;y:number;radius:number;foreground:boolean}> = [];
 
-  protected async loadImage(event: Event): Promise<void> {
-    const file = (event.target as HTMLInputElement).files?.[0]; if (!file) return;
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['sourceFiles'] && this.loadedFile && this.sourceFiles[this.loadedView] !== this.loadedFile) {
+      this.resetLoadedState('The Step 1 source changed. Load the new view before editing the mask.');
+    }
+    if (changes['ramProfile'] && !changes['ramProfile'].firstChange && this.loadedFile) {
+      const source = this.sourceFiles[this.loadedView];
+      if (source) void this.loadFile(source, this.loadedView);
+    }
+  }
+
+  private resetLoadedState(message: string): void {
+    ++this.loadRequest;
+    this.mask?.free(); this.mask = null; this.original = null; this.loadedFile = null; this.loadedView = '';
+    this.brushStrokes = [];
+    if (this.preview) { this.preview.nativeElement.width = 0; this.preview.nativeElement.height = 0; }
+    this.status.set(message);
+    const source = this.sourceFiles[this.sourceView];
+    if (source) this.maskReady.emit({view: this.sourceView, source, artifact: null});
+  }
+
+  protected loadSelectedSource(): void {
+    const file = this.sourceFiles[this.sourceView];
+    if (!file) { this.status.set('Choose this view in Step 1 first.'); return; }
+    void this.loadFile(file, this.sourceView);
+  }
+
+  private async loadFile(file: File, view: string): Promise<void> {
+    const request = ++this.loadRequest;
+    let bitmap: ImageBitmap | undefined;
     try {
-      const bitmap = await createImageBitmap(file);
-      if (bitmap.width * bitmap.height > 8_000_000) throw Error('Image exceeds 8 million pixels.');
+      const profile = resolveRamProfile(this.ramProfile);
+      const fitted = await fitImageToRamProfile(file, RAM_LIMITS[profile], file.name);
+      bitmap = await createImageBitmap(fitted);
       const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
       const context = canvas.getContext('2d', {willReadFrequently:true}); if (!context) throw Error('Canvas unavailable.');
-      context.drawImage(bitmap,0,0); bitmap.close(); this.original = context.getImageData(0,0,canvas.width,canvas.height);
+      context.drawImage(bitmap,0,0); const original = context.getImageData(0,0,canvas.width,canvas.height);
+      if (request !== this.loadRequest) return;
+      this.original = original;
+      this.loadedFile = file;
+      this.loadedView = view;
+      this.maskReady.emit({ view, source: file, artifact: null });
+      this.mask?.free(); this.mask = null;
+      this.brushStrokes = [];
+      if (this.preview) this.preview.nativeElement.width = this.preview.nativeElement.height = 0;
       if (!this.wasm) {
         const moduleUrl = '/object-mask-wasm/object_mask_wasm.js';
         this.wasm = await import(/* @vite-ignore */ moduleUrl) as MaskModule;
         await this.wasm.default('/object-mask-wasm/object_mask_wasm_bg.wasm');
       }
-      this.process();
-    } catch(error) { this.status.set(error instanceof Error ? error.message : String(error)); }
+      if (request === this.loadRequest) this.process();
+    } catch(error) { if (request === this.loadRequest) this.status.set(error instanceof Error ? error.message : String(error)); }
+    finally { bitmap?.close(); }
   }
   protected process(): void {
     if (!this.original || !this.wasm) return;
+    if (this.sourceFiles[this.sourceView] !== this.loadedFile || this.sourceView !== this.loadedView) {
+      this.status.set('The selected Step 1 view changed. Load it before adjusting the mask.');
+      return;
+    }
     try {
-      this.mask = new this.wasm.BrowserObjectMask(new Uint8Array(this.original.data),this.original.width,this.original.height,
+      const next = new this.wasm.BrowserObjectMask(new Uint8Array(this.original.data),this.original.width,this.original.height,
         this.threshold,this.noiseArea,this.erode,this.dilate,this.open,this.close);
-      this.updateStatus(); this.draw();
+      this.mask?.free();
+      this.mask = next;
+      for (const stroke of this.brushStrokes) next.correct(stroke.x, stroke.y, stroke.radius, stroke.foreground);
+      this.updateStatus(); this.draw(); this.publishMask();
     } catch(error) { this.status.set(String(error)); }
   }
   private updateStatus(): void {
@@ -103,11 +161,22 @@ export class ObjectMaskWorkbench {
     if (!this.mask || this.mask.status()==='segmentation_required') return;
     const rect=this.preview.nativeElement.getBoundingClientRect();
     const x=Math.floor((event.clientX-rect.left)*this.mask.width()/rect.width),y=Math.floor((event.clientY-rect.top)*this.mask.height()/rect.height);
-    try {this.mask.correct(x,y,this.radius,this.paint);this.updateStatus();this.draw();}catch(error){this.status.set(String(error));}
+    try {this.mask.correct(x,y,this.radius,this.paint);this.brushStrokes.push({x,y,radius:this.radius,foreground:this.paint});this.updateStatus();this.draw();this.publishMask();}catch(error){this.status.set(String(error));}
+  }
+  private publishMask(): void {
+    if (!this.mask || !this.loadedFile || !this.loadedView || this.mask.status() !== 'ready'
+      || this.sourceFiles[this.loadedView] !== this.loadedFile) return;
+    const bytes = this.mask.binary_png();
+    const file = new File([Uint8Array.from(bytes)], `${this.loadedView}-step-02-mask.png`, { type: 'image/png' });
+    this.maskReady.emit({ view: this.loadedView, source: this.loadedFile, artifact: {
+      source: this.loadedFile, file, width: this.mask.width(), height: this.mask.height(),
+      binary: this.mask.binary(), soft: this.mask.soft(),
+    } });
   }
   protected download(which:'binary'|'soft'): void {
-    if(!this.mask)return; const bytes=which==='binary'?this.mask.binary_png():this.mask.soft_png();
+    if(!this.mask || this.mask.status() !== 'ready')return; const bytes=which==='binary'?this.mask.binary_png():this.mask.soft_png();
     const blob=new Blob([Uint8Array.from(bytes)],{type:'image/png'});const url=URL.createObjectURL(blob);
     const link=document.createElement('a');link.href=url;link.download=`object-${which}-mask.png`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
+  ngOnDestroy(): void { this.mask?.free(); this.mask = null; }
 }

@@ -1,24 +1,131 @@
-<main class="shell">
-  <app-object-mask-workbench />
-  <app-object-segmentation-workbench />
-  <app-object-boundary-workbench />
-  <app-object-depth-workbench />
-  <app-object-volume-workbench />
-  <app-object-geometry-workbench />
-  <app-object-uv-workbench />
-  <header class="header">
-    <div>
-      <p class="eyebrow">LOCAL · ANGULAR + RUST</p>
-      <h1>Object Reconstruction Engine</h1>
-      <p class="intro">Build an estimated 3D object from calibrated transparent image views. The core applies no category-specific shape rules.</p>
+<div class="studio" [class.studio-collapsed]="!sidebarOpen()">
+  <header class="studio-header">
+    <div class="studio-topbar">
+      <div class="studio-brand">
+        <span class="studio-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="9" r="4" fill="#fff8ed"/><path d="M3 10l8 4 5 9 5-9 8-4-4 10-9 7-9-7L3 10Z" fill="currentColor"/><path d="m11 14 5 3 5-3-5 9-5-9Z" fill="#ffd580"/></svg></span>
+        <div><strong>WINGS</strong><small>Universal Object Reconstruction Engine</small></div>
+      </div>
+      <div class="studio-top-actions">
+        <span class="studio-core" title="No Core Mind health endpoint is available">Core Mind · status unavailable</span>
+        <button type="button" class="studio-health" (click)="checkService()" [title]="serviceStatus()" [disabled]="engineState() === 'checking'"><span [class.studio-online]="engineState() === 'online'"></span>{{ engineState() === 'checking' ? 'Checking engine…' : serviceStatus() }}</button>
+        <select class="studio-top-select" aria-label="Topbar RAM profile" [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="projectLocked">
+          <option value="auto">RAM Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option>
+        </select>
+        <select class="studio-top-select" aria-label="Topbar processing quality" [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()" [disabled]="projectLocked">
+          <option value="fast">Fast</option><option value="quality">Quality</option><option value="enhanced">Enhanced</option>
+        </select>
+        <button type="button" class="studio-outline" [attr.aria-expanded]="settingsOpen()" aria-controls="studio-settings" (click)="settingsOpen.set(!settingsOpen())">Settings</button>
+        <div class="studio-mode" role="group" aria-label="Studio mode">
+          <button type="button" [attr.aria-pressed]="studioMode() === 'user'" (click)="setStudioMode('user')">User Mode</button>
+          <button type="button" [attr.aria-pressed]="studioMode() === 'developer'" (click)="setStudioMode('developer')">Developer Mode</button>
+        </div>
+      </div>
     </div>
-    <div class="service">
-      <span>{{ serviceStatus() }}</span>
-      <button type="button" class="secondary" (click)="checkService()">Check local engine</button>
-    </div>
+    <nav class="studio-navbar" aria-label="Studio navigation">
+      <button type="button" class="studio-menu" [attr.aria-expanded]="sidebarOpen()" aria-controls="studio-pipeline" (click)="sidebarOpen.set(!sidebarOpen())">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+        <span>Pipeline</span>
+      </button>
+      <div class="studio-navbar-links">
+        <button type="button" (click)="openStudioPage('world')">Home</button>
+        <button type="button" [disabled]="projectLocked" (click)="newProject()">New Project</button>
+        <button type="button" [disabled]="projectLocked" (click)="projectFile.click()">Open</button>
+        <input #projectFile type="file" accept=".json,application/json" hidden (change)="openProject($event)" />
+        <button type="button" [disabled]="projectLocked" (click)="sourcePicker.click()">Import Image</button>
+        <button type="button" (click)="promptInput.focus()">Prompt</button>
+        <button type="button" (click)="openStudioPage('model')">3D World</button>
+        <button type="button" (click)="selectOutput()">Export</button>
+      </div>
+      <button type="button" class="studio-run" (click)="saveProject()" [disabled]="projectLocked">Save <span aria-hidden="true">↓</span></button>
+    </nav>
   </header>
 
-  <section class="panel" aria-labelledby="views-title">
+  <div class="studio-layout">
+    <aside class="studio-sidebar" id="studio-pipeline" [hidden]="!sidebarOpen()">
+      <div class="studio-sidebar-title"><span>WORKFLOW</span><strong>{{ studioMode() === 'developer' ? 'Reconstruction' : 'Your workspace' }}</strong></div>
+      <nav aria-label="Reconstruction steps">
+        @if (studioMode() === 'developer') {
+          @for (step of studioSteps; track step.title) {
+            <button type="button" (click)="selectStudioStep($index + 1)" [attr.aria-current]="activeStep() === $index + 1 ? 'step' : null">
+              <span>{{ ($index + 1).toString().padStart(2, '0') }}</span>{{ step.title === 'Step ' + ($index + 1) ? 'No workbench' : step.title }}
+            </button>
+          }
+        } @else {
+          <button type="button" (click)="openStudioPage('input')" [attr.aria-current]="studioPage() === 'input' ? 'page' : null"><span>01</span>Image &amp; prompt</button>
+          <button type="button" (click)="selectOutput()" [attr.aria-current]="studioPage() === 'workbench' ? 'page' : null"><span>02</span>Reconstruction</button>
+          <button type="button" (click)="openStudioPage('model')" [attr.aria-current]="studioPage() === 'model' ? 'page' : null"><span>03</span>3D World</button>
+          <button type="button" (click)="openStudioPage('clip')" [attr.aria-current]="studioPage() === 'clip' ? 'page' : null"><span>04</span>Clips</button>
+        }
+      </nav>
+    </aside>
+
+    <main class="studio-main" id="studio-main">
+      <div class="studio-heading">
+        <div><div class="studio-kicker"><span></span> WINGS STUDIO</div><h1>Universal Object Reconstruction Studio</h1></div>
+      </div>
+      <section class="studio-workspace" aria-label="Central workspace">
+        <div class="studio-tabs" role="group" aria-label="Workspace views">
+          <button type="button" [attr.aria-pressed]="studioPage() === 'world' || studioPage() === 'model'" (click)="openStudioPage('model')">3D World</button>
+          <button type="button" [attr.aria-pressed]="studioPage() === 'input'" (click)="openStudioPage('input')">Source Image</button>
+          <button type="button" [attr.aria-pressed]="studioPage() === 'clip'" (click)="openStudioPage('clip')">Clips</button>
+          @if (studioMode() === 'developer') {
+            <button type="button" [attr.aria-pressed]="studioPage() === 'workbench'" (click)="selectStudioStep(activeStep())">Workbench</button>
+          }
+        </div>
+        @if (studioPage() === 'clip') {
+          <section class="studio-clips" aria-label="Clip viewer">
+            <h2>Clip viewer</h2>
+            <p>Clip generation is unavailable. Open an existing video to play it here.</p>
+            <label class="studio-file">Open video <input type="file" accept="video/*,.mp4,.webm,.ogv" (change)="loadClip($event)" /></label>
+            @if (clipUrl()) {
+              <video #video controls playsinline [src]="clipUrl()" (loadeddata)="clipStatus.set('Clip ready to play.')" (error)="clipStatus.set('This video could not be decoded.')" aria-label="Local clip playback"></video>
+              <button type="button" class="studio-outline" (click)="replayClip(video)" [disabled]="clipStatus() !== 'Clip ready to play.'">Replay from start</button>
+            }
+            <p role="status">{{ clipStatus() }}</p>
+          </section>
+        }
+        @if (studioPage() === 'world' || studioPage() === 'input') {
+          <div class="studio-stage" [class.source-stage]="studioPage() === 'input' && inputPreview()">
+            @if (studioPage() === 'input' && inputPreview()) {
+              <figure class="studio-source"><img [src]="inputPreview()" [alt]="importView() + ' original source image'" />
+                <figcaption>{{ originalFiles()[importView()]?.name }} · {{ originalDimensions() }}</figcaption>
+              </figure>
+            } @else {
+              <div class="studio-stage-grid" aria-hidden="true"></div>
+              <div class="studio-stage-content">
+                <svg class="studio-stage-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  @if (studioPage() === 'input') {
+                    <rect x="11" y="12" width="42" height="40" rx="5"/><circle cx="25" cy="24" r="4"/><path d="m12 44 14-12 8 7 8-10 10 10"/>
+                  } @else {
+                    <path d="m32 8 21 12v24L32 56 11 44V20L32 8Z M11 20l21 12 21-12 M32 32v24 M21.5 14l21 12v12"/>
+                  }
+                </svg>
+                @switch (studioPage()) {
+                  @case ('world') {
+                    <h2>3D World</h2><p>Import an object image or open an existing GLB.</p>
+                    <button type="button" class="studio-stage-action" (click)="openStudioPage('model')">Open GLB viewer <span aria-hidden="true">↗</span></button>
+                  }
+                  @case ('input') { <h2>No source image for this view</h2><p>Import a PNG, JPEG or WebP to display it here.</p> }
+                }
+              </div>
+            }
+          </div>
+        }
+        @if (inspectorOpen()) {
+          <div [hidden]="studioPage() !== 'model'">
+          @defer (on immediate) {
+            <app-object-glb-inspector [generatedGlb]="resultBlob()" [visible]="studioPage() === 'model'"
+              [projection]="viewerProjection" [background]="viewerBackground" [intensity]="viewerIntensity"
+              (closeRequested)="openStudioPage('world')" />
+          }
+          </div>
+        }
+        <div class="studio-tools" [hidden]="studioPage() !== 'workbench'">
+          @if (!activeTool()) {
+            <div class="studio-unavailable"><h2>{{ currentStep().title }}</h2><p>{{ currentStep().note }}</p></div>
+          }
+          @for (revision of [toolsRevision()]; track revision) {
+  <section class="panel" aria-labelledby="views-title" [hidden]="activeTool() !== 'views'">
     <div class="section-heading">
       <div>
         <p class="eyebrow">01 · INPUT</p>
@@ -29,40 +136,56 @@
     <p>Step 1 preserves original identity and boundary. Use front, back, left and right references; prompt-generated views are synthetic references.</p>
     <div class="web-image-input">
       <label for="webpage-image-url">Image URL from a webpage</label>
-      <input id="webpage-image-url" type="url" [(ngModel)]="webpageImageUrl" placeholder="https://example.com/object.jpg" />
+      <input id="webpage-image-url" type="url" [(ngModel)]="webpageImageUrl" placeholder="https://example.com/object.jpg" [disabled]="profileBusy() || inputBusy() > 0" />
       <button type="button" class="secondary" [disabled]="webpageImageBusy() || !webpageImageUrl.trim()" (click)="importWebpageImage()">{{ webpageImageBusy() ? 'Converting…' : 'Import as PNG' }}</button>
       <p role="status">{{ webpageImageStatus() }}</p>
     </div>
     <div class="person-cutout">
       <h3>Prepare a person PNG</h3>
       <p>Optional person-only background removal; existing transparency is preserved. Opaque person images use a model downloaded on first use; your image stays in the browser. Output is resized to fit Fast mode. For Quality mode, use an already transparent original PNG directly in Object views.</p>
-      <label>Person PNG <input type="file" accept="image/png,.png" (change)="onCutoutSource($event)" [disabled]="cutoutBusy()" /></label>
+      <label>Person PNG <input type="file" accept="image/png,.png" (change)="onCutoutSource($event)" [disabled]="cutoutBusy() || profileBusy() || inputBusy() > 0" /></label>
       <button type="button" class="secondary" (click)="prepareCutout()" [disabled]="cutoutBusy() || !cutoutSource()">Remove person background</button>
       <p role="status">{{ cutoutStatus() }}</p>
       @if (cutoutUrl()) {
         <img [src]="cutoutUrl()" alt="Prepared person cutout preview" />
-        <button type="button" class="secondary" (click)="useCutout()">Use cutout for Front</button>
+        <button type="button" class="secondary" (click)="useCutout()" [disabled]="profileBusy() || inputBusy() > 0">Use cutout for Front</button>
       }
     </div>
-    <label>Processing path <select [(ngModel)]="processingMode"><option value="fast">Fast · silhouette GLB</option><option value="quality">Quality · staged volume and texture</option><option value="enhanced">Enhanced · adaptive surface quality with feature preservation</option></select></label>
-    <label>RAM profile <select [(ngModel)]="ramProfile"><option value="auto">Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option></select></label>
+    <label>Processing path <select [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()"><option value="fast">Fast · silhouette GLB</option><option value="quality">Quality · staged volume and texture</option><option value="enhanced">Enhanced · adaptive surface quality with feature preservation</option></select></label>
+    <label>RAM / pixel profile <select [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="profileBusy() || inputBusy() > 0 || webpageImageBusy() || cutoutBusy()">
+      <option value="auto">Auto detect</option>
+      @for (profile of pixelProfiles; track profile[0]) {
+        <option [value]="profile[0]">{{ profile[1].memoryGiB }} GB · {{ profile[1].maxImagePixels / 1000000 }} MP · {{ profile[1].maxImageSide }} px side</option>
+      }
+    </select></label>
+    <p class="note">{{ ramPixelSummary() }}. RAM profile caps source pixels; Fast, Quality or Enhanced mode selects the geometry detail cap.</p>
     <label>Reconstruction mode <select [(ngModel)]="inputMode"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
     <div class="view-grid">
       @for (view of cameraViews; track view.id) {
-        <label class="view-card">
+        <div class="view-card">
           <span class="camera">{{ view.label }}</span>
-          <span class="file-name">{{ files()[view.id]?.name || 'Choose PNG' }}</span>
-          <input type="file" accept="image/png,.png,image/jpeg,.jpg,.jpeg" (change)="onFile(view.id, $event)" [attr.aria-label]="view.label + ' object image (PNG or JPG)'" />
+          <span class="file-name">{{ files()[view.id]?.name || 'Choose PNG, JPG or WebP' }}{{ pixelCounts()[view.id] ? ' · ' + pixelCounts()[view.id].toLocaleString() + ' px' : '' }}</span>
+          <button type="button" class="secondary" (click)="importView.set(view.id); sourcePicker.click()" [disabled]="projectLocked">Choose {{ view.label }} image</button>
           @if (processingMode === 'quality' || processingMode === 'enhanced') {
             <span class="file-name">{{ maskFiles()[view.id]?.name || 'Optional aligned object mask for opaque source' }}</span>
-            <input type="file" accept="image/png,.png" (change)="onMaskFile(view.id, $event)" [attr.aria-label]="view.label + ' aligned object mask PNG'" />
+            <input type="file" accept="image/png,.png" (change)="onMaskFile(view.id, $event)" [disabled]="projectLocked" [attr.aria-label]="view.label + ' aligned object mask PNG'" />
           }
-        </label>
+        </div>
       }
     </div>
   </section>
 
-  <section class="panel" aria-labelledby="settings-title">
+  <div [hidden]="activeTool() !== 'mask'"><app-object-mask-workbench [sourceFiles]="files()" [ramProfile]="ramProfile" (maskReady)="onStep2MaskReady($event)" /></div>
+  <div [hidden]="activeTool() !== 'segment'"><app-object-segmentation-workbench [sourceFiles]="files()" [sourceMasks]="segmentationMasks()" [stepMasks]="stepMasks()" (segmentsReady)="onStep3Ready($event)" /></div>
+  <div [hidden]="activeTool() !== 'boundary'"><app-object-boundary-workbench [sourceFiles]="files()" [sourceMasks]="segmentationMasks()" [segmentArtifacts]="currentSegments()" /></div>
+  @for (revision of [derivedRevision()]; track revision) {
+  <div [hidden]="activeTool() !== 'depth'"><app-object-depth-workbench /></div>
+  <div [hidden]="activeTool() !== 'volume'"><app-object-volume-workbench /></div>
+  <div [hidden]="activeTool() !== 'geometry'"><app-object-geometry-workbench /></div>
+  <div [hidden]="activeTool() !== 'uv'"><app-object-uv-workbench /></div>
+  }
+
+  <section class="panel" aria-labelledby="settings-title" [hidden]="activeTool() !== 'settings'">
     <div class="section-heading">
       <div>
         <p class="eyebrow">02 · GEOMETRY</p>
@@ -109,7 +232,7 @@
     <p class="note">Image-only silhouettes constrain the outline. Hidden surfaces and depth remain inferred. Measured 3D observations can be supplied through the Rust API.</p>
   </section>
 
-  <section class="panel action-panel" aria-labelledby="export-title">
+  <section class="panel action-panel" aria-labelledby="export-title" [hidden]="activeTool() !== 'export'">
     <div>
       <p class="eyebrow">03 · EXPORT</p>
       <h2 id="export-title">Generate object GLB</h2>
@@ -126,15 +249,15 @@
         <a class="download" [href]="resultUrl()" download="object-reconstruction.glb">Download object GLB</a>
       }
     </div>
-    <button type="button" class="primary" [disabled]="busy()" (click)="reconstruct()">{{ busy() ? 'Processing…' : 'Reconstruct object' }}</button>
+    <button type="button" class="primary" [disabled]="projectLocked" (click)="reconstruct()">{{ busy() ? 'Processing…' : 'Reconstruct object' }}</button>
     @if (busy() && processingMode === 'quality') {
       <button type="button" class="secondary" (click)="cancelReconstruction()">Cancel Quality request</button>
     }
   </section>
-  <section class="panel" aria-labelledby="lab-image-title">
+  <section class="panel" aria-labelledby="lab-image-title" [hidden]="activeTool() !== 'image-lab'">
     <p class="eyebrow">LAB · IMAGE AI</p>
     <h2 id="lab-image-title">Create an object reference</h2>
-    <p class="note">This makes a new image for exploration. It is synthetic and does not measure the hidden surfaces of an uploaded object.</p>
+    <p class="note">Creates a synthetic reference image. Generation may use API credits.</p>
     <div class="lab-image-controls">
       <label for="lab-image-prompt">Object description</label>
       <input id="lab-image-prompt" type="text" maxlength="1000" [(ngModel)]="imagePrompt" placeholder="A ceramic mug on a plain background" />
@@ -146,10 +269,89 @@
       <a class="download" [href]="generatedImageUrl()" download="object-reference.png">Download reference PNG</a>
     }
   </section>
-  <button type="button" class="secondary inspector-toggle" (click)="inspectorOpen.set(!inspectorOpen())">{{inspectorOpen() ? 'Close GLB viewer' : 'Open GLB viewer'}}</button>
-  @if (inspectorOpen()) {
-    @defer (on immediate) {
-      <app-object-glb-inspector [generatedGlb]="resultBlob()" (closeRequested)="inspectorOpen.set(false)" />
+          }
+        </div>
+        <form class="studio-composer" (ngSubmit)="acceptStudioInput()" (dragover)="$event.preventDefault()" (drop)="dropStudioFiles($event)" aria-label="Image and prompt input">
+          <div class="studio-composer-fields">
+            <label class="studio-file">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 4-5 4 5"/></svg>
+              <span>Import image</span>
+              <input #sourcePicker type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" (change)="onFile($event)" [disabled]="projectLocked" />
+            </label>
+            <select aria-label="Import camera view" name="importView" [ngModel]="importView()" (ngModelChange)="importView.set($event)" [disabled]="projectLocked">
+              @for (view of cameraViews; track view.id) { <option [value]="view.id">{{ view.label }}</option> }
+            </select>
+            <input #promptInput type="text" name="studioPrompt" maxlength="1000" aria-label="Object prompt" [(ngModel)]="imagePrompt" (ngModelChange)="composerMessage.set('')" placeholder="Describe the object or desired finish…" />
+            <button class="studio-ok" type="submit" [disabled]="inputBusy() > 0 || (!hasInput() && !imagePrompt.trim())">OK</button>
+          </div>
+          <p class="studio-composer-note" role="status">
+            @if (inputBusy() > 0) { Preparing source… }
+            @else if (composerMessage()) { {{ composerMessage() }} }
+            @else if (hasInput()) { {{ files()[importView()]?.name }} · {{ importView() }} }
+            @else { Drop PNG, JPEG or WebP files here · Prompt stays local }
+          </p>
+          @if (composerMessage() && hasInput()) {
+            <button type="button" class="studio-text" (click)="selectOutput()">Review reconstruction <span aria-hidden="true">→</span></button>
+          }
+        </form>
+      </section>
+    </main>
+
+    <aside class="studio-inspect" aria-label="Step details">
+      @if (studioPage() === 'model') {
+        <section class="studio-card">
+          <div class="studio-card-label">CAMERA &amp; LIGHTING</div>
+          <label>Camera <select [(ngModel)]="viewerProjection"><option value="perspective">Perspective</option><option value="orthographic">Orthographic</option></select></label>
+          <label>Background <select [(ngModel)]="viewerBackground"><option value="sunrise">Sunrise</option><option value="neutral">Neutral</option><option value="transparent">Transparent</option></select></label>
+          <label>Light intensity <input type="range" min="0.2" max="2" step="0.05" [ngModel]="viewerIntensity" (ngModelChange)="viewerIntensity = +$event" /></label>
+        </section>
+      }
+      <section class="studio-card" id="studio-settings" [hidden]="!settingsOpen()">
+        <div class="studio-card-label">PROJECT SETTINGS</div>
+        <label>Project name <input type="text" maxlength="80" [ngModel]="projectName()" (ngModelChange)="projectName.set($event)" (blur)="projectName.set(projectName().trim() || 'Untitled project')" /></label>
+        <button type="button" class="studio-outline" (click)="selectStudioStep(9)">Object settings <span aria-hidden="true">↗</span></button>
+      </section>
+      @if (studioMode() === 'developer') {
+      <section class="studio-card">
+        <div class="studio-card-label">STEP {{ activeStep().toString().padStart(2, '0') }} / 13</div>
+        <h2>{{ currentStep().title }}</h2>
+        <p>{{ currentStep().note }}</p>
+        <button type="button" class="studio-outline" (click)="selectStudioStep(activeStep())" [disabled]="!currentStep().tool">Open workbench <span aria-hidden="true">↗</span></button>
+        @if (studioMode() === 'developer' && activeStep() < 13) {
+          <button type="button" class="studio-text" (click)="selectStudioStep(activeStep() + 1)">Next step <span aria-hidden="true">→</span></button>
+        }
+      </section>
+      }
+      <section class="studio-card">
+        <div class="studio-card-label">OBJECT &amp; QUALITY</div>
+        <label>RAM profile <select [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="projectLocked">
+          <option value="auto">Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option>
+        </select></label>
+        <label>Processing mode <select [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()" [disabled]="projectLocked">
+          <option value="fast">Fast</option><option value="quality">Quality</option><option value="enhanced">Enhanced</option>
+        </select></label>
+        <label>Reconstruction mode <select [(ngModel)]="inputMode" [disabled]="projectLocked"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
+        <p>{{ ramPixelSummary() }}</p>
+        <dl><div><dt>Source views</dt><dd>{{ selectedCount() }} / {{ cameraViews.length }}</dd></div><div><dt>Generated GLB</dt><dd>{{ resultUrl() ? 'Available' : 'None' }}</dd></div></dl>
+        @if (resultUrl()) { <a class="studio-outline" [href]="resultUrl()" download="object-reconstruction.glb">Download GLB <span aria-hidden="true">↓</span></a> }
+      </section>
+      @if (studioMode() === 'developer') {
+        <section class="studio-card">
+          <div class="studio-card-label">IMAGE LAB</div>
+          <p>Reference generation may use API credits.</p>
+          <button type="button" class="studio-outline" (click)="openImageLab()">Image generation <span aria-hidden="true">↗</span></button>
+        </section>
+      }
+    </aside>
+  </div>
+  <footer class="studio-footer">
+    <span><span class="studio-footer-dot" [class.online]="engineState() === 'online'"></span> {{ serviceStatus() }}</span>
+    <span class="studio-footer-project" [title]="projectName()">{{ projectName() }} · {{ originalFiles()[importView()]?.name || 'No object' }}</span>
+    <span class="studio-footer-status" role="status" [title]="status()">{{ status() }}</span>
+    @if (busy()) {
+      <progress class="studio-progress" aria-label="Local reconstruction in progress"></progress>
+      <button type="button" class="studio-outline" (click)="cancelReconstruction()">Cancel</button>
     }
-  }
-</main>
+    <span class="studio-footer-ram">{{ ramProfile === 'auto' ? 'Auto RAM' : ramProfile.toUpperCase() }}</span>
+  </footer>
+</div>

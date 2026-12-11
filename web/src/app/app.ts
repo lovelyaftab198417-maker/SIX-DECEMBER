@@ -1,4 +1,4 @@
-import { Component, OnDestroy, computed, signal } from '@angular/core';
+import { Component, OnDestroy, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ObjectMaskWorkbench } from './object-mask-workbench';
 import { ObjectSegmentationWorkbench } from './object-segmentation-workbench';
@@ -8,7 +8,10 @@ import { ObjectVolumeWorkbench } from './object-volume-workbench';
 import { ObjectGeometryWorkbench } from './object-geometry-workbench';
 import { ObjectUvWorkbench } from './object-uv-workbench';
 import { ObjectGlbInspector } from './object-glb-inspector';
-import { RAM_LIMITS, fitImageToRamProfile, resolveRamProfile, resizePngTo, type RamProfile } from './ram-profile';
+import { ObjectVolumeState } from './object-volume-state';
+import { readStudioProject, writeStudioProject } from './studio-project';
+import type { SegmentArtifact, StepMaskArtifact, ViewArtifacts } from './reconstruction-artifacts';
+import { RAM_LIMITS, detectMemoryGiB, fitImageToRamProfile, resolveRamProfile, resizePngTo, type RamProfile } from './ram-profile';
 
 type Axis = [number, number, number];
 type ObjectCamera = { id: string; label: string; axis: number; horizontal: Axis; vertical: Axis; outward: Axis };
@@ -35,10 +38,303 @@ function projectionRange(axis: Axis, bounds: { min: Axis; max: Axis }): [number,
   templateUrl: './app.html',
 })
 export class App implements OnDestroy {
+  protected readonly pixelProfiles = Object.entries(RAM_LIMITS);
+  protected readonly studioSteps = [
+    { title: 'Input & Calibration', group: 1, tool: 'views', note: 'Assign source images to their camera views and set a reference length when available.' },
+    { title: 'Alpha & Mask', group: 2, tool: 'mask', note: 'Inspect alpha and prepare a foreground mask for the selected input view.' },
+    { title: 'Segmentation', group: 2, tool: 'segment', note: 'Load the source view and its aligned mask to segment the object.' },
+    { title: 'Boundary & Seams', group: 2, tool: 'boundary', note: 'Extract boundaries from the selected view and its available mask.' },
+    { title: 'Depth Estimation', group: 2, tool: 'depth', note: 'Load a source image and optionally the exported Step 04 boundary JSON.' },
+    { title: 'Volume Construction', group: 2, tool: 'volume', note: 'Load depth and evidence in the existing volume workbench.' },
+    { title: 'Geometry Generation', group: 3, tool: 'geometry', note: 'Use the current Step 06 volume or load a saved volume and its metadata.' },
+    { title: 'UV & Texture Atlas', group: 3, tool: 'uv', note: 'Load a Step 07 mesh and calibrated source views to build and bake a UV atlas.' },
+    { title: 'Object Material', group: 3, tool: 'settings', note: 'Set existing material and geometry values for export.' },
+    { title: 'Step 10', group: 3, tool: null, note: 'No standalone Step 10 control is available in this checkout.' },
+    { title: 'Step 11', group: 3, tool: null, note: 'No standalone Step 11 control is available in this checkout.' },
+    { title: 'Streamed GLB Preview', group: 3, tool: 'model', note: 'Inspect the generated GLB or load a local GLB in the existing viewer.' },
+    { title: 'Integrated Output', group: 4, tool: 'export', note: 'Generate and download the GLB using the existing local engine.' },
+  ];
+  protected readonly studioMode = signal<'user' | 'developer'>('user');
+  protected readonly studioPage = signal<'world' | 'model' | 'input' | 'clip' | 'workbench'>('world');
+  protected readonly sidebarOpen = signal(true);
+  protected readonly activeStep = signal(1);
+  protected readonly currentStep = computed(() => this.studioSteps[this.activeStep() - 1]);
+  protected readonly activeTool = signal<string | null>('views');
+  protected readonly importView = signal('front');
+  protected readonly inputPreview = signal<string | null>(null);
+  protected readonly promptDraft = signal('');
+  protected readonly composerMessage = signal('');
+  protected readonly hasInput = computed(() => !!this.files()[this.importView()]);
+  protected readonly projectName = signal('Untitled project');
+  protected readonly projectBusy = signal(false);
+  protected readonly settingsOpen = signal(false);
+  protected viewerProjection: 'perspective' | 'orthographic' = 'perspective';
+  protected viewerBackground: 'neutral' | 'sunrise' | 'transparent' = 'sunrise';
+  protected viewerIntensity = 1;
+  protected readonly clipUrl = signal<string | null>(null);
+  protected readonly clipStatus = signal('');
+  protected readonly toolsRevision = signal(0);
+  protected readonly derivedRevision = signal(0);
+  protected readonly engineState = signal<'unchecked' | 'checking' | 'online' | 'offline'>('unchecked');
+  private readonly volumeState = inject(ObjectVolumeState);
+
+  constructor() {
+    afterNextRender(() => void this.checkService());
+  }
+
+  protected get projectLocked(): boolean {
+    return this.busy() || this.projectBusy() || this.inputBusy() > 0 || this.profileBusy()
+      || this.cutoutBusy() || this.webpageImageBusy() || this.imageBusy();
+  }
+
+  protected newProject(): void {
+    if (this.projectLocked) return;
+    if ((this.selectedCount() || this.imagePrompt.trim()) && !window.confirm('Start a new project? Save this project first if you want to keep it.')) return;
+    this.clearProject();
+    this.status.set('New project. Import an image to get started.');
+  }
+
+  private clearProject(): void {
+    this.invalidateOutput();
+    this.inspectorOpen.set(false);
+    this.clearClip();
+    this.toolsRevision.update(value => value + 1);
+    this.rawFiles.set({});
+    this.originalFiles.set({});
+    this.files.set({});
+    this.maskFiles.set({});
+    this.rawMaskFiles.set({});
+    this.stepMasks.set({});
+    this.segmentArtifacts.set({});
+    this.pixelCounts.set({});
+    this.projectName.set('Untitled project');
+    this.imagePrompt = '';
+    this.promptDraft.set('');
+    this.composerMessage.set('');
+    this.referenceViewId = '';
+    this.refreshReferencePreview();
+    this.inputMode = 'multi';
+    this.processingMode = 'fast';
+    this.ramProfile = this.appliedRamProfile = 'auto';
+    Object.assign(this, { width: 1, height: 1, depth: 1, detail: 48, roughness: 0.82, metallic: 0, opacity: 1, color: '#b7c4d1' });
+    this.cutoutSource.set(null);
+    this.cutoutFile = null;
+    if (this.cutoutUrl()) URL.revokeObjectURL(this.cutoutUrl()!);
+    if (this.generatedImageUrl()) URL.revokeObjectURL(this.generatedImageUrl()!);
+    this.cutoutUrl.set(null);
+    this.generatedImageUrl.set(null);
+    this.resetReferenceTools();
+    this.activeStep.set(1);
+    this.importView.set('front');
+    this.setStudioMode('user');
+  }
+
+  private resetReferenceTools(): void {
+    this.webpageImageUrl = '';
+    this.webpageImageStatus.set('Paste a direct image URL from a webpage.');
+    this.imageStatus.set('Describe an object to create a reference image.');
+    this.cutoutStatus.set('Choose a PNG containing a person.');
+  }
+
+  protected async saveProject(): Promise<void> {
+    if (this.projectLocked) return;
+    this.projectBusy.set(true);
+    try {
+      await writeStudioProject({
+        name: this.projectName(), prompt: this.imagePrompt, mode: this.processingMode, inputMode: this.inputMode, ram: this.ramProfile,
+        dimensions: [this.width, this.height, this.depth], detail: this.detail,
+        color: this.color, roughness: this.roughness, metallic: this.metallic, opacity: this.opacity,
+        reference: this.referenceViewId ? {
+          view: this.referenceViewId, points: [this.referenceStartX, this.referenceStartY, this.referenceEndX, this.referenceEndY],
+          length: this.referenceLengthMetres, uncertainty: this.referenceUncertaintyMetres,
+        } : undefined,
+      }, this.originalFiles(), this.rawMaskFiles());
+      this.status.set('Project file prepared for download.');
+    } catch (error) {
+      this.status.set(error instanceof Error ? error.message : 'Project could not be saved.');
+    } finally { this.projectBusy.set(false); }
+  }
+
+  protected async openProject(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || this.projectLocked) return;
+    this.projectBusy.set(true);
+    try {
+      const project = await readStudioProject(file);
+      const loaded = await Promise.all(project.views.map(async ({ id, source, mask }) => {
+        const prepared = await this.prepareStudioSource(source, project.settings.ram);
+        if (!mask) return {id, source, prepared, mask, aligned: undefined};
+        const maskBitmap = await createImageBitmap(mask);
+        const matches = maskBitmap.width === prepared.sourceDimensions[0] && maskBitmap.height === prepared.sourceDimensions[1];
+        maskBitmap.close();
+        if (!matches) throw new Error(`Saved ${id} mask does not match the original image dimensions.`);
+        const aligned = await resizePngTo(mask, ...prepared.dimensions);
+        if (aligned.size > 4 * 1024 * 1024) throw new Error(`Saved ${id} aligned mask exceeds 4 MB.`);
+        return {id, source, prepared, mask, aligned};
+      }));
+      this.clearProject();
+      const settings = project.settings;
+      this.projectName.set(settings.name);
+      this.imagePrompt = settings.prompt;
+      this.promptDraft.set(settings.prompt);
+      this.ramProfile = this.appliedRamProfile = settings.ram;
+      this.processingMode = settings.mode;
+      this.inputMode = settings.inputMode;
+      [this.width, this.height, this.depth] = settings.dimensions;
+      this.detail = settings.detail;
+      this.color = settings.color;
+      this.roughness = settings.roughness;
+      this.metallic = settings.metallic;
+      this.opacity = settings.opacity;
+      this.clampDetailToProfile(this.ramProfile);
+      for (const {id, source, prepared, mask, aligned} of loaded) {
+        this.installStudioSource(id, source, prepared);
+        if (mask && aligned) {
+          this.rawMaskFiles.update(current => ({ ...current, [id]: mask }));
+          this.maskFiles.update(current => ({ ...current, [id]: aligned }));
+        }
+      }
+      if (settings.reference) {
+        this.referenceViewId = settings.reference.view;
+        this.refreshReferencePreview();
+        [this.referenceStartX, this.referenceStartY, this.referenceEndX, this.referenceEndY] = settings.reference.points;
+        this.referenceLengthMetres = settings.reference.length;
+        this.referenceUncertaintyMetres = settings.reference.uncertainty;
+      }
+      if (loaded[0]) {
+        this.importView.set(loaded[0].id);
+        this.openStudioPage('input');
+      }
+      this.status.set(`Opened ${settings.name} · ${loaded.length} source views.`);
+    } catch (error) {
+      this.status.set(error instanceof Error ? error.message : 'Project could not be opened.');
+    } finally { this.projectBusy.set(false); }
+  }
+
+  protected selectStudioStep(step: number): void {
+    this.activeStep.set(step);
+    this.activeTool.set(this.studioSteps[step - 1].tool);
+    this.studioMode.set('developer');
+    if (this.activeTool() === 'model') this.openStudioPage('model');
+    else this.studioPage.set('workbench');
+  }
+
+  protected setStudioMode(mode: 'user' | 'developer'): void {
+    this.studioMode.set(mode);
+    if (mode === 'developer') this.selectStudioStep(this.activeStep());
+    else this.openStudioPage('world');
+  }
+
+  protected openStudioPage(page: 'world' | 'model' | 'input' | 'clip'): void {
+    this.studioPage.set(page);
+    if (page === 'model') this.inspectorOpen.set(true);
+  }
+
+  protected loadClip(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('video/') && !/\.(mp4|webm|ogv)$/i.test(file.name)) {
+      this.clipStatus.set('Choose a video file supported by your browser.');
+      return;
+    }
+    this.clearClip();
+    this.clipUrl.set(URL.createObjectURL(file));
+    this.clipStatus.set(`Loading ${file.name}…`);
+  }
+
+  private clearClip(): void {
+    const url = this.clipUrl();
+    if (url) URL.revokeObjectURL(url);
+    this.clipUrl.set(null);
+    this.clipStatus.set('');
+  }
+
+  protected async replayClip(video: HTMLVideoElement): Promise<void> {
+    try {
+      video.currentTime = 0;
+      await video.play();
+    } catch {
+      this.clipStatus.set('The browser could not play this clip.');
+    }
+  }
+
+  protected selectOutput(): void {
+    this.activeStep.set(13);
+    this.activeTool.set('export');
+    this.studioPage.set('workbench');
+  }
+
+  protected acceptStudioInput(): void {
+    this.promptDraft.set(this.imagePrompt.trim());
+    this.composerMessage.set(this.promptDraft() ? 'Prompt saved for this session.' : '');
+    if (this.hasInput()) this.openStudioPage('input');
+  }
+
+  protected openImageLab(): void {
+    this.studioMode.set('developer');
+    this.activeTool.set('image-lab');
+    this.studioPage.set('workbench');
+  }
+
   protected readonly cameraViews = cameraViews;
   protected readonly files = signal<Record<string, File | undefined>>({});
+  private readonly updateInputPreview = effect(onCleanup => {
+    const file = this.originalFiles()[this.importView()];
+    const url = file ? URL.createObjectURL(file) : null;
+    this.inputPreview.set(url);
+    if (url) onCleanup(() => URL.revokeObjectURL(url));
+  });
   protected readonly maskFiles = signal<Record<string, File | undefined>>({});
+  protected readonly stepMasks = signal<ViewArtifacts<StepMaskArtifact>>({});
+  protected readonly segmentationMasks = computed(() => {
+    const masks = { ...this.maskFiles() };
+    for (const [id, artifact] of Object.entries(this.stepMasks())) {
+      if (!masks[id] && artifact && artifact.source === this.files()[id]) masks[id] = artifact.file;
+    }
+    return masks;
+  });
+  private readonly segmentArtifacts = signal<ViewArtifacts<SegmentArtifact>>({});
+  protected readonly currentSegments = computed(() => {
+    const sources = this.files(), masks = this.segmentationMasks();
+    return Object.fromEntries(Object.entries(this.segmentArtifacts()).filter(([id, artifact]) =>
+      artifact?.source === sources[id] && artifact?.maskFile === (masks[id] ?? null)));
+  });
+  private readonly rawFiles = signal<Record<string, File | undefined>>({});
+  protected readonly originalFiles = signal<Record<string, File | undefined>>({});
+  private readonly rawMaskFiles = signal<Record<string, File | undefined>>({});
   private readonly viewDims: Record<string, [number, number]> = {};
+  private readonly sourceDims: Record<string, [number, number]> = {};
+  protected readonly pixelCounts = signal<Record<string, number>>({});
+  protected readonly inputBusy = signal(0);
+  protected readonly profileBusy = signal(false);
+  private appliedRamProfile: RamProfile = 'auto';
+
+  protected onStep2MaskReady(event: { view: string; source: File; artifact: StepMaskArtifact | null }): void {
+    if (this.files()[event.view] !== event.source || (this.stepMasks()[event.view] ?? null) === event.artifact) return;
+    this.stepMasks.update(current => {
+      const next = { ...current };
+      if (event.artifact) next[event.view] = event.artifact;
+      else delete next[event.view];
+      return next;
+    });
+    this.invalidateOutput();
+  }
+
+  protected onStep3Ready(event: { view: string; source: File; artifact: SegmentArtifact | null }): void {
+    if (this.files()[event.view] !== event.source) return;
+    if (event.artifact && event.artifact.maskFile !== (this.segmentationMasks()[event.view] ?? null)) return;
+    const next = { ...this.currentSegments() };
+    if (event.artifact) next[event.view] = event.artifact;
+    else if (next[event.view]) delete next[event.view];
+    else return;
+    this.segmentArtifacts.set(next);
+    this.invalidateOutput();
+  }
+  private readonly maskRequest = new Map<string, number>();
   protected readonly selectedCount = computed(() => Object.values(this.files()).filter(Boolean).length);
   protected inputMode: 'single' | 'multi' = 'multi';
   protected processingMode: 'fast' | 'quality' | 'enhanced' = 'fast';
@@ -142,42 +438,194 @@ export class App implements OnDestroy {
   }
 
   protected async useCutout(): Promise<void> {
-    if (!this.cutoutFile) return;
-    const fitted = await fitImageToRamProfile(this.cutoutFile, RAM_LIMITS[resolveRamProfile(this.ramProfile)], 'person-cutout.png');
-    this.files.update(current => ({ ...current, front: fitted }));
-    const bitmap = await createImageBitmap(fitted);
-    try { this.viewDims['front'] = [bitmap.width, bitmap.height]; } finally { bitmap.close(); }
-    if (this.selectedCount() === 1) this.inputMode = 'single';
-    this.status.set('Person cutout selected for Front. Check the preview and reconstruction mode before generating.');
-  }
-
-  protected onFile(id: string, event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    void this.normalizeViewFile(id, file, input);
-  }
-
-  private async normalizeViewFile(id: string, file: File, input: HTMLInputElement): Promise<void> {
+    const source = this.cutoutFile;
+    if (!source || this.projectLocked) return;
+    this.inputBusy.update(count => count + 1);
     try {
-      const { imageBlobToPng } = await import('./input-to-png');
-      const png = await imageBlobToPng(file, file.name);
-      const fitted = await fitImageToRamProfile(png, RAM_LIMITS[resolveRamProfile(this.ramProfile)]);
-      if (fitted.size > 4 * 1024 * 1024) throw new Error('Converted PNG exceeds the 4 MB view limit.');
-      this.files.update(current => ({ ...current, [id]: fitted }));
+      const rawBitmap = await createImageBitmap(source);
+      const sourceDimensions: [number, number] = [rawBitmap.width, rawBitmap.height];
+      rawBitmap.close();
+      const fitted = await fitImageToRamProfile(source, RAM_LIMITS[resolveRamProfile(this.ramProfile)], 'person-cutout.png');
       const bitmap = await createImageBitmap(fitted);
-      try { this.viewDims[id] = [bitmap.width, bitmap.height]; } finally { bitmap.close(); }
-      if (id === this.referenceViewId) this.refreshReferencePreview();
-      this.status.set(`${this.selectedCount()} object views selected. Input converted to PNG.`);
-    } catch (error) {
-      this.status.set(error instanceof Error ? error.message : 'Image to PNG conversion failed.');
-      input.value = '';
+      const dimensions: [number, number] = [bitmap.width, bitmap.height];
+      bitmap.close();
+      this.rawFiles.update(current => ({ ...current, front: source }));
+      this.originalFiles.update(current => ({ ...current, front: source }));
+      this.sourceDims['front'] = sourceDimensions;
+      this.viewDims['front'] = dimensions;
+      this.pixelCounts.update(current => ({ ...current, front: dimensions[0] * dimensions[1] }));
+      this.files.update(current => ({ ...current, front: fitted }));
+      this.invalidateOutput();
+      this.rawMaskFiles.update(current => { const next = { ...current }; delete next['front']; return next; });
+      this.stepMasks.update(current => { const next = { ...current }; delete next['front']; return next; });
+      this.maskFiles.update(current => { const next = { ...current }; delete next['front']; return next; });
+      if (this.selectedCount() === 1) this.inputMode = 'single';
+      this.status.set('Person cutout selected for Front. Pixel size follows the selected RAM profile.');
+    } catch (error) { this.status.set(error instanceof Error ? error.message : 'Could not fit the person cutout to the selected RAM profile.'); }
+    finally { this.inputBusy.update(count => Math.max(0, count - 1)); }
+  }
+
+  protected async onFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    await this.importStudioFiles(files);
+  }
+
+  protected dropStudioFiles(event: DragEvent): void {
+    event.preventDefault();
+    void this.importStudioFiles(Array.from(event.dataTransfer?.files ?? []));
+  }
+
+  protected originalDimensions(): string {
+    const dimensions = this.sourceDims[this.importView()];
+    return dimensions ? dimensions.join(' × ') : '';
+  }
+
+  private async importStudioFiles(files: File[]): Promise<void> {
+    if (this.projectLocked || !files.length) return;
+    const first = this.importView();
+    const ids = [first, ...cameraViews.map(view => view.id).filter(id => id !== first && !this.files()[id])];
+    if (files.length > ids.length) {
+      this.status.set(`Choose up to ${ids.length} images for the selected and unassigned camera views.`);
+      return;
     }
+    this.inputBusy.set(1);
+    try {
+      const prepared: Awaited<ReturnType<App['prepareStudioSource']>>[] = [];
+      for (const file of files) prepared.push(await this.prepareStudioSource(file, this.ramProfile));
+      for (const [index, source] of files.entries()) {
+        const id = ids[index];
+        this.installStudioSource(id, source, prepared[index]);
+        for (const masks of [this.rawMaskFiles, this.maskFiles]) {
+          masks.update(current => { const next = { ...current }; delete next[id]; return next; });
+        }
+        this.stepMasks.update(current => { const next = { ...current }; delete next[id]; return next; });
+        if (id === this.referenceViewId) this.refreshReferencePreview();
+      }
+      this.invalidateOutput();
+      if (this.studioMode() === 'user') this.inputMode = this.selectedCount() === 1 ? 'single' : 'multi';
+      this.openStudioPage('input');
+      this.status.set(`${this.selectedCount()} object view(s) imported. Original images preserved.`);
+    } catch (error) {
+      this.status.set(error instanceof Error ? error.message : 'Image import failed.');
+    } finally { this.inputBusy.set(0); }
+  }
+
+  private async prepareStudioSource(file: File, profile: RamProfile) {
+    if (!['image/png', 'image/jpeg', 'image/webp', ''].includes(file.type)
+      || (file.type === '' && !/\.(png|jpe?g|webp)$/i.test(file.name))) throw Error('Choose a PNG, JPEG or WebP image.');
+    const { imageBlobToPng } = await import('./input-to-png');
+    const png = await imageBlobToPng(file, file.name);
+    const sourceBitmap = await createImageBitmap(png);
+    const sourceDimensions: [number, number] = [sourceBitmap.width, sourceBitmap.height];
+    sourceBitmap.close();
+    const fitted = await fitImageToRamProfile(png, RAM_LIMITS[resolveRamProfile(profile)], png.name);
+    if (fitted.size > 4 * 1024 * 1024) throw new Error('Converted PNG exceeds the 4 MB view limit.');
+    const bitmap = await createImageBitmap(fitted);
+    const dimensions: [number, number] = [bitmap.width, bitmap.height];
+    bitmap.close();
+    return { png, sourceDimensions, fitted, dimensions };
+  }
+
+  private installStudioSource(id: string, original: File, prepared: Awaited<ReturnType<App['prepareStudioSource']>>): void {
+    const {png, sourceDimensions, fitted, dimensions} = prepared;
+    this.rawFiles.update(current => ({ ...current, [id]: png }));
+    this.originalFiles.update(current => ({ ...current, [id]: original }));
+    this.sourceDims[id] = sourceDimensions;
+    this.viewDims[id] = dimensions;
+    this.pixelCounts.update(current => ({ ...current, [id]: dimensions[0] * dimensions[1] }));
+    this.files.update(current => ({ ...current, [id]: fitted }));
+  }
+
+  private invalidateOutput(): void {
+    this.segmentArtifacts.set(this.currentSegments());
+    if (this.resultUrl()) URL.revokeObjectURL(this.resultUrl()!);
+    this.resultUrl.set(null);
+    this.resultBlob.set(null);
+    this.resultSummary.set('');
+    this.volumeState.clear();
+    this.derivedRevision.update(value => value + 1);
+  }
+
+  protected ramPixelSummary(): string {
+    const limits = RAM_LIMITS[resolveRamProfile(this.ramProfile)];
+    const currentPixels = Object.values(this.pixelCounts()).reduce((sum, value) => sum + value, 0);
+    const maxDetail = Math.min((this.processingMode === 'quality' || this.processingMode === 'enhanced') ? 512 : 72, limits.maxDetail);
+    const quality = this.processingMode === 'fast' ? 'Fast' : this.processingMode === 'quality' ? 'Quality' : 'Enhanced';
+    return `${limits.memoryGiB} GB profile · up to ${limits.maxImagePixels.toLocaleString()} pixels per view · ${limits.maxImageSide}px longest side · ${currentPixels.toLocaleString()} fitted pixels selected · ${quality} detail cap ${maxDetail}`;
+  }
+
+  protected onProcessingModeChange(): void {
+    this.clampDetailToProfile(this.ramProfile);
+    this.invalidateOutput();
+  }
+
+  private clampDetailToProfile(profile: RamProfile): void {
+    const limits = RAM_LIMITS[resolveRamProfile(profile)];
+    const cap = Math.min((this.processingMode === 'quality' || this.processingMode === 'enhanced') ? 512 : 72, limits.maxDetail);
+    this.detail = Math.max(16, Math.min(this.detail, cap));
+  }
+
+  protected async onRamProfileChange(): Promise<void> {
+    if (this.inputBusy() > 0 || this.profileBusy() || this.webpageImageBusy() || this.cutoutBusy()) {
+      this.ramProfile = this.appliedRamProfile;
+      this.status.set('Finish the current image operation before changing the RAM profile.');
+      return;
+    }
+    const requestedProfile = this.ramProfile;
+    const sources = this.rawFiles();
+    const selected = cameraViews.filter(view => sources[view.id]);
+    if (!selected.length) { this.appliedRamProfile = requestedProfile; this.clampDetailToProfile(requestedProfile); return; }
+
+    this.profileBusy.set(true);
+    this.status.set(`Re-fitting selected images and masks for ${requestedProfile} RAM profile.`);
+    try {
+      const limits = RAM_LIMITS[resolveRamProfile(requestedProfile)];
+      const staged = await Promise.all(selected.map(async view => {
+        const source = sources[view.id]!;
+        const fitted = await fitImageToRamProfile(source, limits, source.name);
+        if (fitted.size > 4 * 1024 * 1024) throw new Error(`${view.label} converted PNG exceeds the 4 MB view limit for this profile.`);
+        const bitmap = await createImageBitmap(fitted);
+        const dimensions: [number, number] = [bitmap.width, bitmap.height];
+        bitmap.close();
+        const rawMask = this.rawMaskFiles()[view.id];
+        const alignedMask = rawMask ? await resizePngTo(rawMask, dimensions[0], dimensions[1]) : undefined;
+        if (alignedMask && alignedMask.size > 4 * 1024 * 1024) throw new Error(`${view.label} aligned mask exceeds the 4 MB limit after resizing.`);
+        return { id: view.id, fitted, dimensions, alignedMask };
+      }));
+      if (this.ramProfile !== requestedProfile) throw new Error('RAM profile changed during image fitting; no partial profile update was applied.');
+      const nextFiles = { ...this.files() };
+      const nextMasks = { ...this.maskFiles() };
+      const nextCounts = { ...this.pixelCounts() };
+      for (const item of staged) {
+        nextFiles[item.id] = item.fitted;
+        nextCounts[item.id] = item.dimensions[0] * item.dimensions[1];
+        this.viewDims[item.id] = item.dimensions;
+        if (item.alignedMask) nextMasks[item.id] = item.alignedMask;
+        else delete nextMasks[item.id];
+      }
+      this.files.set(nextFiles);
+      this.maskFiles.set(nextMasks);
+      this.pixelCounts.set(nextCounts);
+      this.stepMasks.set({});
+      this.invalidateOutput();
+      this.appliedRamProfile = requestedProfile;
+      this.clampDetailToProfile(requestedProfile);
+      this.status.set(`All selected views and masks now match the ${limits.memoryGiB} GB pixel budget.`);
+    } catch (error) {
+      this.ramProfile = this.appliedRamProfile;
+      this.status.set(error instanceof Error ? error.message : 'Could not apply the selected RAM profile.');
+    } finally { this.profileBusy.set(false); }
   }
 
   protected async importWebpageImage(): Promise<void> {
     const url = this.webpageImageUrl.trim();
     if (!url || this.webpageImageBusy()) return;
+    if (this.projectLocked) {
+      this.webpageImageStatus.set('Finish the current image operation before importing another image.');
+      return;
+    }
     this.webpageImageBusy.set(true);
     this.webpageImageStatus.set('Fetching and converting image to PNG…');
     try {
@@ -185,10 +633,23 @@ export class App implements OnDestroy {
       const png = await imageUrlToPng(url);
       const fitted = await fitImageToRamProfile(png, RAM_LIMITS[resolveRamProfile(this.ramProfile)]);
       if (fitted.size > 4 * 1024 * 1024) throw new Error('Converted PNG exceeds the 4 MB view limit.');
+      const rawBitmap = await createImageBitmap(png);
+      const sourceDimensions: [number, number] = [rawBitmap.width, rawBitmap.height];
+      rawBitmap.close();
       const target = cameraViews.find(view => !this.files()[view.id]) ?? cameraViews[0];
+      const fittedBitmap = await createImageBitmap(fitted);
+      const dimensions: [number, number] = [fittedBitmap.width, fittedBitmap.height];
+      fittedBitmap.close();
+      this.rawFiles.update(current => ({ ...current, [target.id]: png }));
+      this.originalFiles.update(current => ({ ...current, [target.id]: png }));
+      this.sourceDims[target.id] = sourceDimensions;
+      this.viewDims[target.id] = dimensions;
+      this.pixelCounts.update(current => ({ ...current, [target.id]: dimensions[0] * dimensions[1] }));
       this.files.update(current => ({ ...current, [target.id]: fitted }));
-      const bitmap = await createImageBitmap(fitted);
-      try { this.viewDims[target.id] = [bitmap.width, bitmap.height]; } finally { bitmap.close(); }
+      this.invalidateOutput();
+      this.rawMaskFiles.update(current => { const next = { ...current }; delete next[target.id]; return next; });
+      this.stepMasks.update(current => { const next = { ...current }; delete next[target.id]; return next; });
+      this.maskFiles.update(current => { const next = { ...current }; delete next[target.id]; return next; });
       if (target.id === this.referenceViewId) this.refreshReferencePreview();
       if (this.selectedCount() === 1) this.inputMode = 'single';
       this.webpageImageStatus.set(`PNG ready for ${target.label}: ${png.name}`);
@@ -200,29 +661,64 @@ export class App implements OnDestroy {
     }
   }
 
-  protected onMaskFile(id: string, event: Event): void {
+  protected async onMaskFile(id: string, event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-    if (file && (file.type !== 'image/png' || file.size > 4 * 1024 * 1024)) {
+    if (!file) return;
+    if (this.projectLocked) { this.status.set('Wait for the current operation to finish before choosing a mask.'); input.value = ''; return; }
+    const source = this.rawFiles()[id];
+    if (!source) { this.status.set(`Choose the ${id} source image before its aligned mask.`); input.value = ''; return; }
+    if (file.type !== 'image/png' || file.size > 4 * 1024 * 1024) {
       this.status.set('Each object mask must be a PNG under 4 MB.');
       input.value = '';
       return;
     }
-    this.maskFiles.update(current => ({ ...current, [id]: file }));
+    const request = (this.maskRequest.get(id) ?? 0) + 1;
+    this.maskRequest.set(id, request);
+    this.inputBusy.update(count => count + 1);
+    let bitmap: ImageBitmap | undefined;
+    try {
+      bitmap = await createImageBitmap(file);
+      const expected = this.sourceDims[id];
+      if (this.maskRequest.get(id) !== request) return;
+      if (this.rawFiles()[id] !== source) throw new Error(`The ${id} source changed while its mask was loading. Choose the mask again.`);
+      if (!expected || bitmap.width !== expected[0] || bitmap.height !== expected[1]) {
+        throw new Error(`The ${id} mask must match original image dimensions${expected ? ` (${expected[0]} x ${expected[1]})` : ''}.`);
+      }
+      const fittedDimensions = this.viewDims[id];
+      if (!fittedDimensions) throw new Error(`The ${id} image has no fitted pixel dimensions. Reload the source image.`);
+      const aligned = await resizePngTo(file, fittedDimensions[0], fittedDimensions[1]);
+      if (aligned.size > 4 * 1024 * 1024) throw new Error(`${id} aligned mask exceeds the 4 MB limit after resizing.`);
+      if (this.maskRequest.get(id) !== request || this.rawFiles()[id] !== source) return;
+      this.rawMaskFiles.update(current => ({ ...current, [id]: file }));
+      this.maskFiles.update(current => ({ ...current, [id]: aligned }));
+      this.stepMasks.update(current => { const next = { ...current }; delete next[id]; return next; });
+      this.invalidateOutput();
+      this.status.set(`${id} mask matches original pixels and is fitted to ${fittedDimensions[0]} x ${fittedDimensions[1]} for the selected RAM profile.`);
+    } catch (error) {
+      if (this.maskRequest.get(id) !== request) return;
+      this.status.set(error instanceof Error ? error.message : 'Could not read the aligned mask.');
+      input.value = '';
+    } finally { bitmap?.close(); this.inputBusy.update(count => Math.max(0, count - 1)); }
   }
 
   protected async checkService(): Promise<void> {
+    if (this.engineState() === 'checking') return;
+    this.engineState.set('checking');
     try {
-      const response = await fetch('/api/health');
-      if (!response.ok) throw new Error('Local Rust service did not respond.');
+      const response = await fetch('/api/health', { signal: AbortSignal.timeout(4000) });
+      const health = response.ok ? await response.json() : null;
+      if (health?.status !== 'ok' || health?.engine !== 'object-reconstruction') throw new Error('Local Rust service did not respond.');
+      this.engineState.set('online');
       this.serviceStatus.set('Rust engine ready');
     } catch {
-      this.serviceStatus.set('Start the Rust service on 127.0.0.1:8789.');
+      this.engineState.set('offline');
+      this.serviceStatus.set('Engine unavailable');
     }
   }
 
   protected async reconstruct(): Promise<void> {
-    if (this.busy()) return;
+    if (this.projectLocked) return;
     const selected = cameraViews.filter(view => this.files()[view.id]);
     if ((this.processingMode === 'quality' || this.processingMode === 'enhanced') && this.inputMode === 'multi'
       && (!this.files()['front'] || !this.files()['back'])) {
@@ -238,7 +734,7 @@ export class App implements OnDestroy {
       this.status.set('Object dimensions must be positive numbers up to 1000.');
       return;
     }
-    const detectedMemory = Math.max(2, Math.round(Number((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8)));
+    const detectedMemory = detectMemoryGiB();
     const selectedProfile = resolveRamProfile(this.ramProfile, detectedMemory);
     const ram = RAM_LIMITS[selectedProfile];
     const maxDetail = Math.min((this.processingMode === 'quality' || this.processingMode === 'enhanced') ? 512 : 72, ram.maxDetail);
@@ -297,30 +793,34 @@ export class App implements OnDestroy {
       material: { base_color: [...baseColor, this.opacity], roughness: this.roughness, metallic: this.metallic },
       observations: [],
     };
-    const body = new FormData();
-    body.append('manifest', JSON.stringify(manifest));
-    for (const view of selected) body.append(`view:${view.id}`, this.files()[view.id]!, this.files()[view.id]!.name);
-    if (this.processingMode === 'quality' || this.processingMode === 'enhanced') {
-      for (const view of selected) {
-        const mask = this.maskFiles()[view.id];
-        if (mask) {
+    this.busy.set(true);
+    const sourceRevision = this.derivedRevision();
+    this.requestAbort = new AbortController();
+    const modeLabel = this.processingMode === 'quality' ? 'Quality' : this.processingMode === 'enhanced' ? 'Enhanced' : 'Fast';
+    this.status.set(`Running ${modeLabel} Mode locally…`);
+    try {
+      const body = new FormData();
+      body.append('manifest', JSON.stringify(manifest));
+      for (const view of selected) body.append(`view:${view.id}`, this.files()[view.id]!, this.files()[view.id]!.name);
+      if (manifest.mode === 'quality' || manifest.mode === 'enhanced') {
+        for (const view of selected) {
+          const mask = this.segmentationMasks()[view.id];
+          if (!mask) continue;
           const dims = this.viewDims[view.id];
           const aligned = dims ? await resizePngTo(mask, dims[0], dims[1]) : mask;
           body.append(`mask:${view.id}`, aligned, aligned.name);
         }
       }
-    }
-    this.busy.set(true);
-    this.requestAbort = new AbortController();
-    const modeLabel = this.processingMode === 'quality' ? 'Quality' : this.processingMode === 'enhanced' ? 'Enhanced' : 'Fast';
-    this.status.set(`Running ${modeLabel} Mode locally…`);
-    try {
       const response = await fetch('/api/objects/reconstruct', { method: 'POST', body, signal: this.requestAbort.signal });
       if (!response.ok) {
         const error = await response.json() as { error?: string; stage?: string };
         throw new Error(error.stage ? `${error.stage}: ${error.error || 'failed'}` : error.error || 'Object reconstruction failed.');
       }
       const blob = await response.blob();
+      if (this.derivedRevision() !== sourceRevision) {
+        this.status.set('Source or mask changed during reconstruction. Run it again to refresh the GLB.');
+        return;
+      }
       if (this.resultUrl()) URL.revokeObjectURL(this.resultUrl()!);
       this.resultBlob.set(blob);
       this.resultUrl.set(URL.createObjectURL(blob));
@@ -329,8 +829,8 @@ export class App implements OnDestroy {
       const inferred = Number(response.headers.get('x-object-inferred-faces') || 0);
       this.resultSummary.set(`${faces.toLocaleString()} triangles · ${observed.toLocaleString()} observed · ${inferred.toLocaleString()} inferred · ${(blob.size / 1024 / 1024).toFixed(2)} MB`);
       const modeLabel = this.processingMode === 'quality' ? 'Quality' : this.processingMode === 'enhanced' ? 'Enhanced' : 'Fast';
-      this.status.set(`${modeLabel} GLB is ready. Preview opened below.`);
-      this.inspectorOpen.set(true);
+      this.status.set(`${modeLabel} GLB is ready.`);
+      this.openStudioPage('model');
     } catch (error) {
       this.status.set(error instanceof DOMException && error.name === 'AbortError' ? 'Request cancelled.' :
         error instanceof Error ? error.message : 'Object reconstruction failed.');
@@ -370,6 +870,7 @@ export class App implements OnDestroy {
   }
   ngOnDestroy(): void {
     this.requestAbort?.abort();
+    this.clearClip();
     if (this.resultUrl()) URL.revokeObjectURL(this.resultUrl()!);
     if (this.cutoutUrl()) URL.revokeObjectURL(this.cutoutUrl()!);
     if (this.generatedImageUrl()) URL.revokeObjectURL(this.generatedImageUrl()!);
