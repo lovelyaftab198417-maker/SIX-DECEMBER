@@ -1,0 +1,52 @@
+# Combined installed packages from .venv and .venv-step6.
+# Existing project requirements take precedence: FastAPI 0.159.1.
+# Faster Whisper is added for local speech transcription.
+# The second requested package is pending exact name clarification.
+
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+asgiref==3.13.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+fastapi==0.159.1
+googleapis-common-protos==1.76.0
+h11==0.16.0
+idna==3.21
+ImageIO==2.38.2
+lazy-loader==0.6
+networkx==3.7
+numpy==2.5.5
+opencv-python==5.1.0.95
+opentelemetry-api==1.45.3
+opentelemetry-exporter-http-transport==0.66b3
+opentelemetry-exporter-otlp-common==0.66b3
+opentelemetry-exporter-otlp-proto-common==1.45.3
+opentelemetry-exporter-otlp-proto-http==1.45.3
+opentelemetry-instrumentation==0.66b3
+opentelemetry-instrumentation-asgi==0.66b3
+opentelemetry-instrumentation-fastapi==0.66b3
+opentelemetry-proto==1.45.3
+opentelemetry-sdk==1.45.3
+opentelemetry-semantic-conventions==0.66b3
+opentelemetry-util-http==0.66b3
+packaging==26.4
+pillow==13.0.0
+protobuf==7.37.0
+pydantic==2.14.1
+pydantic_core==2.50.1
+requests==2.34.2
+scikit-image==0.26.0
+scipy==1.18.1
+starlette==1.10.0
+tifffile==2026.11.26
+trimesh==5.2.4
+typing_extensions==4.16.0
+typing-inspection==0.4.5
+urllib3==2.8.0
+uvicorn==0.54.0
+wrapt==2.5.2
+faster-whisper==1.2.1
+# PyAV 19 removed metadata_errors, which faster-whisper 1.2.1 still uses.
+av==18.1.1

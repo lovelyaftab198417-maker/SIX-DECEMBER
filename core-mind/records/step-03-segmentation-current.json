@@ -2,22 +2,29 @@
   "record_id": "step-03-segmentation-current",
   "step_id": "03",
   "module": "object_segmentation",
-  "status": "verified_local_core_api_browser",
+  "status": "verified_local_wasm_browser_real_reference",
   "observed": [
     "Rust segmentation tests passed: 4/4.",
-    "FastAPI service tests passed: 7/7.",
-    "Angular browser validator loaded a local PNG, ran WASM segmentation and rendered a pixel-aligned preview.",
-    "Advanced local segmentation produced 2 segments and manual correction updated the preview."
+    "The local browser validator loaded the real confident-man-green-suit reference in Step 1, generated and corrected its Step 2 mask, then loaded that mask in Step 3 and ran Advanced segmentation.",
+    "Real-reference browser result: 683 × 1024 preview, 12,084 color/superpixel segments, 187,743 foreground pixels and 12,084 metadata entries.",
+    "Manual Step 2 correction and alpha-threshold adjustment updated the mask; Step 3 kept the corresponding aligned mask and rendered successfully.",
+    "The same local browser suite passed the existing Step 4 and Step 5 browser checks."
   ],
   "evidence": [
-    {"command": ".\\u3eb\\run.ps1 cargo test --manifest-path engine/Cargo.toml --offline object_segmentation", "result": "pass: 4 passed, 0 failed"},
-    {"command": ".venv\\Scripts\\python.exe -m unittest test_ai_service.py -v", "result": "pass: 7 passed, 0 failed"},
-    {"command": "node scripts/validate-mask-browser.mjs", "result": "pass: Step 03 local PNG, WASM segmentation and pixel-aligned preview"}
+    {
+      "command": "cargo test -p object-engine-core --offline object_segmentation",
+      "result": "pass: 4 passed, 0 failed"
+    },
+    {
+      "command": "node scripts/validate-mask-browser.mjs",
+      "result": "pass: real green-suit reference through Steps 2 and 3; pixel-aligned 683 × 1024 preview; Steps 4 and 5 browser checks also passed"
+    }
   ],
   "limitations": [
-    "Intelligent/ONNX semantic segmentation is still an adapter path and was not accepted as the local basic/advanced proof.",
+    "Advanced mode output is color/superpixel segmentation, not semantic body-part labeling; the measured 12,084 region count is the current Advanced result at its default 8-pixel superpixel size.",
+    "Intelligent/ONNX semantic segmentation remains an adapter path and was not accepted as proof of semantic segmentation.",
     "This verifies segmentation masks and UI wiring, not final 3D mesh quality."
   ],
   "model_training": false,
-  "recorded_at": "2026-12-10"
+  "recorded_at": "2026-12-11"
 }

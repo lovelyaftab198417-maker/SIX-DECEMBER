@@ -1,0 +1,27 @@
+{
+  "record_id": "step-01-to-03-polish-2026-12-11",
+  "step_ids": ["01", "02", "03"],
+  "kind": "implementation_update",
+  "recorded_at": "2026-12-11",
+  "observed": [
+    "Step 1 view inputs now accept PNG, JPG and WebP; per-view request ordering prevents an older asynchronous conversion from replacing a newer selection.",
+    "Replacing a source image clears its previously selected aligned reconstruction mask.",
+    "Step 2 releases replaced WASM mask instances and closes image bitmaps on success and failure.",
+    "Step 3 accepts a same-size foreground mask for opaque source images, reads transparent-mask alpha or opaque-mask luminance, and checks mask alignment before processing.",
+    "Step 3 validates segmentation controls and handles stale image or mask loads without applying them to a newer source.",
+    "Steps 2 and 3 now load the selected Step 1 view directly; Step 3 also reads the matching Step 1 mask when one is present.",
+    "The page now renders Steps 1, 2 and 3 in that order before later workbenches."
+  ],
+  "evidence": [
+    {
+      "command": "npm run build (web)",
+      "result": "pass; Angular application bundle generated"
+    }
+  ],
+  "limitations": [
+    "Browser interaction and image-quality acceptance were not run; build success is compile evidence only.",
+    "Step 2 and Step 3 require an explicit Load selected view action after the source view is chosen.",
+    "Opaque-source segmentation still requires a user-supplied aligned mask; the engine does not produce universal semantic background removal."
+  ],
+  "model_training": false
+}

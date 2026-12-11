@@ -15,20 +15,33 @@ type InspectorStats = {vertices:number;triangles:number;meshes:number;materials:
   imports:[CommonModule],
   template:`
     <section class="panel glb-inspector" aria-labelledby="glb-inspector-title">
-      <div class="heading"><div><p class="eyebrow">GLB INSPECTION</p><h2 id="glb-inspector-title">Interactive object viewer</h2></div>
-        <button type="button" class="secondary" (click)="close()">Close viewer</button></div>
-      <p>Choose a local GLB or inspect the generated asset. Silhouette geometry and hidden surfaces are inferred unless measured evidence is supplied.</p>
-      <div class="controls">
-        <label>Local GLB <input type="file" accept=".glb,model/gltf-binary" (change)="choose($event)" /></label>
-        <button type="button" (click)="loadGenerated()" [disabled]="!generatedGlb || busy()">Load generated GLB</button>
+      <div class="heading"><h2 id="glb-inspector-title">3D World</h2><div class="controls">
+        <label class="world-file">Open GLB <input type="file" accept=".glb,model/gltf-binary" (change)="choose($event)" [disabled]="busy() || unavailable()" /></label>
+        @if (generatedGlb) { <button type="button" (click)="loadGenerated()" [disabled]="busy()">Load generated GLB</button> }
+        @if (downloadUrl()) { <a [href]="downloadUrl()" [download]="fileName()">Download GLB</a> }
+        <button type="button" (click)="close()">Close</button>
+      </div></div>
+      <div class="world-viewport" #viewport [attr.data-background]="background">
+        <canvas #canvas aria-label="Interactive GLB view; drag to orbit, scroll to zoom, right drag to pan"></canvas>
+        @if (!model || busy()) {
+          <div class="world-empty"><div><strong>{{ busy() ? 'Loading model…' : '3D viewport' }}</strong><p>{{ status() }}</p></div></div>
+        }
+        <button class="world-fullscreen" type="button" (click)="toggleFullscreen(viewport)" [disabled]="!model">Fullscreen</button>
+      </div>
+      <div class="controls world-controls">
+        @for (direction of directions; track direction) {
+          <button type="button" (click)="setDirection(direction)" [disabled]="!model">{{ direction }}</button>
+        }
         <button type="button" (click)="resetCamera()" [disabled]="!model">Reset camera</button>
-        <button type="button" (click)="setWireframe(false)" [disabled]="!model">Solid</button>
-        <button type="button" (click)="setWireframe(true)" [disabled]="!model">Wireframe</button>
-        <label>Surface view <select [value]="surfaceView" (change)="setSurfaceView($event)" [disabled]="!model">
+        <button type="button" aria-label="Zoom in" (click)="zoom(true)" [disabled]="!model">+</button>
+        <button type="button" aria-label="Zoom out" (click)="zoom(false)" [disabled]="!model">−</button>
+        <button type="button" (click)="toggleOrbit()" [attr.aria-pressed]="autoOrbit()" [disabled]="!model">Auto-rotate</button>
+        <button type="button" (click)="setWireframe(!wireframe())" [attr.aria-pressed]="wireframe()" [disabled]="!model">Wireframe</button>
+        <label>Surface <select [value]="surfaceView" (change)="setSurfaceView($event)" [disabled]="!model">
           <option value="textured">Texture + lighting</option><option value="unlit">Texture only</option>
           <option value="solid">Surface + lighting</option><option value="normals">Normals</option>
         </select></label>
-        <button type="button" (click)="resetPose()" [disabled]="!model || !hasRig()">Reset pose</button>
+        @if (hasRig()) { <button type="button" (click)="resetPose()">Reset pose</button> }
       </div>
       <p role="status">{{status()}}</p>
       <p class="stats" *ngIf="stats()">{{stats()!.vertices.toLocaleString()}} vertices · {{stats()!.triangles.toLocaleString()}} triangles ·
@@ -44,32 +57,65 @@ type InspectorStats = {vertices:number;triangles:number;meshes:number;materials:
           <span>{{joint.rotation.toFixed(2)}}</span>
         </div>
       </div>
-      <canvas #canvas aria-label="Interactive GLB view; drag to orbit, scroll to zoom, right drag to pan"></canvas>
       <p class="hint">Drag to rotate · scroll to zoom · right drag to pan. Rendering pauses while idle.</p>
     </section>`,
-  styles:[`.glb-inspector{border:1px solid #355b6b;border-radius:18px;background:#0e2432;padding:26px;margin-top:18px}
-    .heading,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.controls{justify-content:flex-start;margin:20px 0}
-    .glb-inspector button,.glb-inspector input,.glb-inspector select{background:#143445;color:#e6f5f8;border:1px solid #5b8492;border-radius:8px;padding:8px}
-    .glb-inspector button:disabled{opacity:.5}.glb-inspector canvas{display:block;width:100%;height:min(70vh,620px);min-height:320px;background:#091822;border-radius:12px;touch-action:none}
-    .glb-inspector p{color:#b9d0d8}.stats{color:#8cebdd!important}.hint{font-size:.85rem}
-    .joint-controls{background:#143445;border:1px solid #5b8492;border-radius:12px;padding:16px;margin:16px 0}
-    .joint-controls h3{color:#8cebdd;margin:0 0 12px 0;font-size:1rem}
-    .joint-control{display:flex;align-items:center;gap:12px;margin:8px 0;color:#b9d0d8}
-    .joint-control label{flex:1;display:flex;align-items:center;gap:8px}
-    .joint-control input[type=range]{flex:1}
-    .joint-control span{min-width:48px;text-align:right;font-family:monospace}`]
+  styles:[`.glb-inspector { padding: 0; }
+    .heading, .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .heading { justify-content: space-between; padding: 4px 2px 9px; }
+    .heading h2 { font-size: 16px; margin: 0; }
+    .controls button, .controls a, .controls select, .world-file, .world-fullscreen {
+      border: 1px solid var(--line, #e8dfd3); border-radius: 7px; padding: 5px 8px;
+      background: var(--paper, #fffdfa); color: var(--ink, #29251f); font-size: 12px; font-weight: 650; text-decoration: none;
+    }
+    .controls button[aria-pressed=true] { background: var(--selected, #fce4d3); color: var(--accent, #a63e16); }
+    .world-file { position: relative; cursor: pointer; }
+    .world-file input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+    .world-file:focus-within { outline: 2px solid var(--accent, #a63e16); outline-offset: 2px; }
+    .world-viewport { position: relative; border-radius: 10px; overflow: hidden; background: #f7f4ee; }
+    .world-viewport[data-background=sunrise] { background: linear-gradient(156deg, #fff8ed 22%, #ffecd2 66%, #c5e5f5); }
+    .world-viewport[data-background=transparent] { background: repeating-conic-gradient(#e8e5df 0% 25%, #fffdfa 0% 50%) 50% / 22px 22px; }
+    .world-viewport canvas { display: block; width: 100%; height: clamp(300px, 47vh, 650px); touch-action: none; }
+    .world-viewport:fullscreen canvas { height: 100dvh; }
+    .world-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; padding: 20px; }
+    .world-empty strong { font-size: 22px; }
+    .world-fullscreen { position: absolute; right: 10px; bottom: 10px; }
+    .world-controls { margin-block: 8px; }
+    .glb-inspector p { font-size: 12px; line-height: 1.4; color: var(--muted, #675d52); margin: 5px 0; }
+    .stats { overflow-wrap: anywhere; }
+    .joint-controls { border: 1px solid var(--line, #e8dfd3); border-radius: 9px; padding: 12px; margin: 10px 0; }
+    .joint-controls h3 { margin: 0 0 8px; font-size: 14px; }
+    .joint-control { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+    .joint-control label { flex: 1; display: flex; align-items: center; gap: 8px; }
+    .joint-control input[type=range] { flex: 1; }
+    .joint-control span { min-width: 45px; text-align: right; font-family: monospace; }`]
 })
 export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
   @Input() generatedGlb: Blob | null = null;
+  @Input() visible = true;
+  @Input() projection: 'perspective' | 'orthographic' = 'perspective';
+  @Input() background: 'neutral' | 'sunrise' | 'transparent' = 'sunrise';
+  @Input() intensity = 1;
   @Output() closeRequested=new EventEmitter<void>();
   @ViewChild('canvas') canvas!: ElementRef<HTMLCanvasElement>;
   protected readonly status=signal('Choose a GLB to inspect.');
   protected readonly stats=signal<InspectorStats|null>(null);
   protected readonly busy=signal(false);
+  protected readonly unavailable = signal(false);
+  protected readonly autoOrbit = signal(false);
+  protected readonly wireframe = signal(false);
+  protected readonly downloadUrl = signal<string | null>(null);
+  protected readonly fileName = signal('object-reconstruction.glb');
+  protected readonly directions = ['Front', 'Back', 'Left', 'Right', 'Top', 'Bottom'] as const;
   protected readonly jointControls=signal<{name:string;rotation:number}[]>([]);
   protected model:any=null;
   private renderer:any;private scene:any;private camera:any;private controls:any;private resizeObserver?:ResizeObserver;
   private frame=0;private generation=0;private disposed=false;private activeBlob:Blob|null=null;private activeFileKey:string|null=null;
+  private perspective: any;
+  private orthographic: any;
+  private ambient: any;
+  private key: any;
+  private fill: any;
+  private lastFrame = 0;
   private readonly loader=new GLTFLoader();
   private rig:any=null;
   private skeleton:any=null;
@@ -96,6 +142,7 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
       };
       object.material=Array.isArray(original)?original.map(convert):convert(original);
     });
+    this.setWireframe(this.wireframe());
     this.requestRender();
   }
 
@@ -108,33 +155,59 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
 
   ngAfterViewInit():void{
     const canvas=this.canvas.nativeElement;
-    this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
+    try {
+      this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
+    } catch {
+      this.unavailable.set(true);
+      this.status.set('WebGL could not start. Check browser graphics support.');
+      return;
+    }
     this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-    this.renderer.setClearColor(0x091822,0);
+    this.renderer.setClearColor(0,0);
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.scene=new THREE.Scene();
-    this.scene.add(new THREE.HemisphereLight(0xffffff,0x63788c,2.2));
-    const key=new THREE.DirectionalLight(0xffffff,2);key.position.set(3,5,6);this.scene.add(key);
-    this.camera=new THREE.PerspectiveCamera(45,1,.01,1000);
+    this.ambient = new THREE.HemisphereLight(0xf5f8ff, 0xc8af96, 1.55);
+    this.key = new THREE.DirectionalLight(0xffeddb, 1.65);
+    this.key.position.set(3, 5, 4);
+    this.fill = new THREE.DirectionalLight(0xd7eaff, .55);
+    this.fill.position.set(-4, 2, -3);
+    this.scene.add(this.ambient, this.key, this.fill);
+    this.perspective = new THREE.PerspectiveCamera(42, 1, .01, 1000);
+    this.orthographic = new THREE.OrthographicCamera(-1, 1, 1, -1, .01, 1000);
+    this.camera = this.perspective;
     this.camera.position.set(0,0,4);
     this.controls=new OrbitControls(this.camera,canvas);
     this.controls.enableDamping=false;
     this.controls.addEventListener('change',()=>this.requestRender());
     this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(canvas);
-    this.resize();
+    this.updateProjection();
+    this.updateLighting();
     if(this.generatedGlb)void this.load(this.generatedGlb);
   }
 
   ngOnChanges(changes:SimpleChanges):void{
-    if(changes['generatedGlb']&&this.renderer&&this.generatedGlb&&this.generatedGlb!==this.activeBlob)void this.load(this.generatedGlb);
+    if (!this.renderer) return;
+    if (changes['projection']) this.updateProjection();
+    if (changes['intensity']) this.updateLighting();
+    if (changes['visible'] && this.visible) this.requestRender();
+    if (changes['generatedGlb']) {
+      if (this.generatedGlb) void this.load(this.generatedGlb);
+      else if (changes['generatedGlb'].previousValue === this.activeBlob || this.busy()) this.clearModel();
+    }
   }
 
-  protected choose(event:Event):void{const file=(event.target as HTMLInputElement).files?.[0];if(file)void this.load(file);}
+  protected choose(event:Event):void{
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if(file) void this.load(file);
+  }
   protected loadGenerated():void{if(this.generatedGlb)void this.load(this.generatedGlb);}
   protected close():void{this.closeRequested.emit();}
 
   private async load(blob:Blob):Promise<void>{
     const fileKey=blob instanceof File?`${blob.name}\u0000${blob.size}\u0000${blob.lastModified}`:null;
-    if(this.disposed||this.activeBlob===blob||fileKey!==null&&fileKey===this.activeFileKey||this.busy())return;
+    if(this.disposed||!this.renderer||this.activeBlob===blob||fileKey!==null&&fileKey===this.activeFileKey)return;
     if(blob.size<20||blob.size>256*1048576){this.status.set('GLB must be 20 bytes to 256 MiB.');return;}
     const ticket=++this.generation;this.busy.set(true);this.status.set('Loading GLB locally…');
     const began=performance.now();
@@ -155,10 +228,15 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
       }
       const gltf=await this.loader.parseAsync(bytes,'');
       if(this.disposed||ticket!==this.generation){this.disposeObject(gltf.scene);return;}
-      this.restoreMaterials();this.surfaceView='textured';
-      if(this.model){this.scene.remove(this.model);this.disposeObject(this.model);this.model=null;}
+      this.releaseModel();
+      this.surfaceView='textured';
+      this.wireframe.set(false);
+      this.autoOrbit.set(false);
+      this.controls.autoRotate = false;
       this.rig=null;this.skeleton=null;this.jointControls.set([]);
       this.model=gltf.scene;this.scene.add(this.model);this.activeBlob=blob;this.activeFileKey=fileKey;
+      this.downloadUrl.set(URL.createObjectURL(blob));
+      this.fileName.set(blob instanceof File ? blob.name : 'object-reconstruction.glb');
       const worldSize=new THREE.Box3().setFromObject(this.model).getSize(new THREE.Vector3());
       const scaleInfo=document.asset?.extras?.objectScale;
       const unit=scaleInfo?.scaleMethod==='known_reference_length'&&Number.isFinite(scaleInfo.metresPerModelUnit)&&Number(scaleInfo.metresPerModelUnit)>0?'m':scaleInfo?.scaleMethod==='unknown'?'normalized units':'units unspecified';
@@ -204,6 +282,7 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
 
   protected setWireframe(enabled:boolean):void{
     if(!this.model)return;
+    this.wireframe.set(enabled);
     for(const original of this.sourceMaterials.values())for(const material of (Array.isArray(original)?original:[original])){
       if(material&&'wireframe' in material)material.wireframe=enabled;
     }
@@ -221,9 +300,75 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
     const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
     const radius=Math.max(size.x,size.y,size.z,.01);
     this.controls.target.copy(center);
-    this.camera.position.copy(center).add(new THREE.Vector3(0,0,radius*2.5));
+    this.camera.position.copy(center).add(new THREE.Vector3(0,0,radius*1.9));
+    this.camera.zoom = 1;
     this.camera.near=Math.max(radius/1000,.0001);this.camera.far=Math.max(radius*100,10);
+    this.orthographic.userData['halfHeight'] = radius * .67;
+    this.resize();
     this.camera.updateProjectionMatrix();this.controls.update();this.requestRender();
+  }
+
+  protected setDirection(direction: typeof this.directions[number]): void {
+    if (!this.model) return;
+    this.resetCamera();
+    const axes = {
+      Front: [0, 0, 1], Back: [0, 0, -1], Left: [-1, 0, 0], Right: [1, 0, 0],
+      Top: [0, 1, 0], Bottom: [0, -1, 0],
+    };
+    const distance = this.camera.position.distanceTo(this.controls.target);
+    this.camera.position.copy(this.controls.target).addScaledVector(new THREE.Vector3(...axes[direction]), distance);
+    this.controls.update();
+    this.requestRender();
+  }
+
+  protected zoom(inward: boolean): void {
+    if (!this.model) return;
+    const factor = inward ? 1.18 : 1 / 1.18;
+    this.camera.zoom = THREE.MathUtils.clamp(this.camera.zoom * factor, .25, 8);
+    this.camera.updateProjectionMatrix();
+    this.requestRender();
+  }
+
+  protected toggleOrbit(): void {
+    this.autoOrbit.update(value => !value);
+    this.controls.autoRotate = this.autoOrbit();
+    this.lastFrame = 0;
+    this.requestRender();
+  }
+
+  protected async toggleFullscreen(viewport: HTMLElement): Promise<void> {
+    try {
+      if (document.fullscreenElement === viewport) await document.exitFullscreen();
+      else await viewport.requestFullscreen();
+    } catch {
+      this.status.set('Fullscreen is unavailable in this browser context.');
+    }
+  }
+
+  private updateProjection(): void {
+    const next = this.projection === 'orthographic' ? this.orthographic : this.perspective;
+    if (next !== this.camera) {
+      next.position.copy(this.camera.position);
+      next.quaternion.copy(this.camera.quaternion);
+      next.near = this.camera.near;
+      next.far = this.camera.far;
+      next.zoom = 1;
+      if (next.isOrthographicCamera) {
+        next.userData['halfHeight'] = Math.max(.001, next.position.distanceTo(this.controls.target)
+          * Math.tan(THREE.MathUtils.degToRad(this.perspective.fov / 2)) / this.perspective.zoom);
+      }
+      this.camera = next;
+      this.controls.object = next;
+      this.controls.update();
+    }
+    this.resize();
+  }
+
+  private updateLighting(): void {
+    this.ambient.intensity = 1.55 * this.intensity;
+    this.key.intensity = 1.65 * this.intensity;
+    this.fill.intensity = .55 * this.intensity;
+    this.requestRender();
   }
 
   protected hasRig():boolean{
@@ -258,11 +403,58 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
   private resize():void{
     if(!this.renderer)return;
     const canvas=this.canvas.nativeElement,w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
-    this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.requestRender();
+    this.renderer.setSize(w,h,false);
+    const aspect = w / h;
+    if (this.camera.isOrthographicCamera) {
+      const halfHeight = this.camera.userData['halfHeight'] ?? 1;
+      const halfWidth = halfHeight * Math.max(aspect, 1);
+      const fittedHeight = halfHeight * Math.max(1, 1 / aspect);
+      Object.assign(this.camera, { top: fittedHeight, bottom: -fittedHeight, left: -halfWidth, right: halfWidth });
+    } else {
+      this.camera.aspect = aspect;
+      this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(21)) / Math.min(1, aspect)));
+    }
+    this.camera.updateProjectionMatrix();
+    this.requestRender();
   }
   private requestRender():void{
-    if(this.disposed||!this.renderer||this.frame)return;
-    this.frame=requestAnimationFrame(()=>{this.frame=0;if(!this.disposed)this.renderer.render(this.scene,this.camera);});
+    if(this.disposed||!this.renderer||!this.visible||this.frame)return;
+    this.frame=requestAnimationFrame(time=>{
+      if (this.disposed || !this.visible) { this.frame = 0; this.lastFrame = 0; return; }
+      if (this.autoOrbit() && this.model) this.controls.update(this.lastFrame ? Math.min((time - this.lastFrame) / 1000, .05) : 0);
+      this.lastFrame = time;
+      this.renderer.render(this.scene,this.camera);
+      this.frame=0;
+      if (this.autoOrbit() && this.model) this.requestRender();
+    });
+  }
+
+  private releaseModel(): void {
+    this.restoreMaterials();
+    if (this.model) {
+      this.scene.remove(this.model);
+      this.disposeObject(this.model);
+      this.model = null;
+    }
+    const url = this.downloadUrl();
+    if (url) URL.revokeObjectURL(url);
+    this.downloadUrl.set(null);
+    this.activeBlob = null;
+    this.activeFileKey = null;
+  }
+
+  private clearModel(): void {
+    this.generation++;
+    this.releaseModel();
+    this.autoOrbit.set(false);
+    this.controls.autoRotate = false;
+    this.jointControls.set([]);
+    this.rig = null;
+    this.skeleton = null;
+    this.stats.set(null);
+    this.busy.set(false);
+    this.status.set('Choose a GLB to inspect.');
+    this.requestRender();
   }
   private disposeObject(root:any):void{
     const geometries=new Set<any>(),materials=new Set<any>(),textures=new Set<any>();
@@ -279,8 +471,7 @@ export class ObjectGlbInspector implements AfterViewInit, OnChanges, OnDestroy {
     this.disposed=true;this.generation++;
     if(this.frame)cancelAnimationFrame(this.frame);
     this.resizeObserver?.disconnect();this.controls?.dispose();
-    this.restoreMaterials();
-    if(this.model){this.scene.remove(this.model);this.disposeObject(this.model);this.model=null;}
+    this.releaseModel();
     this.rig=null;this.skeleton=null;
     this.renderer?.renderLists?.dispose();this.renderer?.dispose();this.renderer?.forceContextLoss();
     this.activeBlob=null;

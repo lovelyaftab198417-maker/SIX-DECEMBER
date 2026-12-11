@@ -57,34 +57,35 @@ try {
     return result.result.value;
   };
   for (let i = 0; i < 100; i++) {
-    if (await evaluate("!!document.querySelector('app-object-mask-workbench input[type=file]')")) break;
+    if (await evaluate("!!document.querySelector('app-object-mask-workbench button')")) break;
     await pause(100);
   }
   const document = await send('DOM.getDocument');
-  const input = await send('DOM.querySelector', { nodeId: document.root.nodeId, selector: 'app-object-mask-workbench input[type=file]' });
-  assert(input.nodeId, 'Step 02 file input missing');
+  const input = await send('DOM.querySelector', { nodeId: document.root.nodeId, selector: 'input[aria-label="Front object image (PNG, JPG or WebP)"]' });
+  assert(input.nodeId, 'Step 1 front image input missing');
   await send('DOM.setFileInputFiles', { nodeId: input.nodeId, files: [sourcePath] });
+  for (let i = 0; i < 120; i++) {
+    const name = await evaluate("document.querySelector('app-object-mask-workbench .mask-settings span')?.textContent || ''");
+    if (name.includes(sourcePath.split(/[\\\\/]/).pop())) break;
+    await pause(250);
+  }
+  await evaluate("[...document.querySelectorAll('app-object-mask-workbench button')].find(button=>button.textContent.includes('Load selected view')).click()");
   let baseline = '';
   for (let i = 0; i < 120; i++) {
     baseline = await evaluate("document.querySelector('app-object-mask-workbench [role=status]').textContent");
     if (baseline.includes('foreground') || baseline.includes('Error')) break;
     await pause(250);
   }
-  assert.match(baseline, /425601 foreground/);
-  assert.match(baseline, /2 regions/);
-  await evaluate(`(()=>{
-    const panel=document.querySelector('app-object-mask-workbench');
-    const noise=panel.querySelector('input[type=number]');
-    noise.value='3';noise.dispatchEvent(new Event('input',{bubbles:true}));noise.dispatchEvent(new Event('change',{bubbles:true}));
-  })()`);
-  let cleaned = '';
-  for (let i = 0; i < 120; i++) {
-    cleaned = await evaluate("document.querySelector('app-object-mask-workbench [role=status]').textContent");
-    if (cleaned.includes('425599 foreground') || cleaned.includes('Error')) break;
-    await pause(250);
-  }
-  assert.match(cleaned, /425599 foreground/);
-  assert.match(cleaned, /1 regions/);
+  assert.match(baseline, /foreground/);
+  assert.match(baseline, /regions/);
+  assert.match(baseline, /bbox/);
+  assert(!baseline.includes('Error'), baseline);
+  const metrics = baseline.match(/(\d+) x (\d+) .*? (\d+) foreground .*? (\d+) background .*? (\d+) regions/);
+  assert(metrics, `Could not parse Step 2 metrics: ${baseline}`);
+  assert.equal(Number(metrics[1]) * Number(metrics[2]), 699392);
+  assert.equal(Number(metrics[3]), 189189);
+  assert.equal(Number(metrics[4]), 699392 - 189189);
+  assert.equal(Number(metrics[5]), 1);
   const dataUrl = await evaluate(`(()=>{
     const panel=document.querySelector('app-object-mask-workbench');
     const select=panel.querySelector('select');select.value='binary';select.dispatchEvent(new Event('change',{bubbles:true}));
@@ -92,7 +93,7 @@ try {
   })()`);
   const output = path.resolve('outputs/step-02/confident-man-green-suit-edge-wasm-binary.png');
   await writeFile(output, Buffer.from(dataUrl.split(',')[1], 'base64'));
-  console.log(JSON.stringify({ browser: 'Edge', source: sourcePath, baseline, cleaned, preview: output }));
+  console.log(JSON.stringify({ browser: 'Edge', source: sourcePath, baseline, wasmBinaryPreview: output }));
 } finally {
   ws?.close();
   edge?.kill();

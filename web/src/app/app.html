@@ -180,9 +180,9 @@
   <div [hidden]="activeTool() !== 'boundary'"><app-object-boundary-workbench [sourceFiles]="files()" [sourceMasks]="segmentationMasks()" [segmentArtifacts]="currentSegments()" /></div>
   @for (revision of [derivedRevision()]; track revision) {
   <div [hidden]="activeTool() !== 'depth'"><app-object-depth-workbench /></div>
-  <div [hidden]="activeTool() !== 'volume'"><app-object-volume-workbench /></div>
-  <div [hidden]="activeTool() !== 'geometry'"><app-object-geometry-workbench /></div>
-  <div [hidden]="activeTool() !== 'uv'"><app-object-uv-workbench /></div>
+  <div [hidden]="activeTool() !== 'volume'"><app-object-volume-workbench [ramProfile]="ramProfile" /></div>
+  <div [hidden]="activeTool() !== 'geometry'"><app-object-geometry-workbench [ramProfile]="ramProfile" /></div>
+  <div [hidden]="activeTool() !== 'uv'"><app-object-uv-workbench [ramProfile]="ramProfile" /></div>
   }
 
   <section class="panel" aria-labelledby="settings-title" [hidden]="activeTool() !== 'settings'">
@@ -201,6 +201,9 @@
       <label>Roughness <input type="number" min="0" max="1" step="0.01" [(ngModel)]="roughness" /></label>
       <label>Metallic <input type="number" min="0" max="1" step="0.01" [(ngModel)]="metallic" /></label>
       <label>Opacity <input type="number" min="0" max="1" step="0.01" [(ngModel)]="opacity" /></label>
+      <label>Camera lens (mm) <input type="number" min="18" max="200" step="1" [(ngModel)]="cameraLensMm" /></label>
+      <label>Studio light <input type="number" min="0" max="4" step="0.05" [(ngModel)]="studioLightIntensity" /></label>
+      <label>Exposure <input type="number" min="-5" max="5" step="0.1" [(ngModel)]="exposure" /></label>
     </div>
     <div class="reference-measurement">
       <h3>Known reference length (optional)</h3>

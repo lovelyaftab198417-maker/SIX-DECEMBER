@@ -1,9 +1,10 @@
 @use 'tailwindcss';
+@use 'studio';
 
 :root {
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     color: #e6f0f5;
-    background: #07131d;
+    background: #f4eee6;
 }
 
 * {

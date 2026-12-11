@@ -1,5 +1,6 @@
-import {Component,ElementRef,OnDestroy,ViewChild,signal} from '@angular/core';
+import {Component,ElementRef,Input,OnChanges,OnDestroy,SimpleChanges,ViewChild,signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
+import {RAM_LIMITS,resolveRamProfile,type RamProfile} from './ram-profile';
 
 type UvReport={geometry_fingerprint:number;face_count:number;atlas_size:[number,number];atlas_bytes:number;
   projected_faces:number;unobserved_faces:number;seam_edges:number;overlap_cells:number;degenerate_uv_faces:number;
@@ -67,7 +68,8 @@ type ProjectionJson={projection:{horizontal:number[];vertical:number[];outward:n
 .atlas-preview{max-width:100%;image-rendering:pixelated;border:1px solid #5b8492}
 .uv-canvas{width:100%;height:420px;background:#0b1721;border-radius:12px;display:block}
 .limit{color:#e8c37a!important}code{color:#8cebdd}`]})
-export class ObjectUvWorkbench implements OnDestroy {
+export class ObjectUvWorkbench implements OnChanges,OnDestroy {
+  @Input() ramProfile: RamProfile = 'auto';
   protected tileSize=8;protected atlasMiB=128;
   protected busy=signal(false);protected status=signal('Load a Step 07 mesh export, texture images and their projection JSON files.');
   protected report=signal<UvReport|null>(null);protected islandCount=signal(0);
@@ -79,6 +81,7 @@ export class ObjectUvWorkbench implements OnDestroy {
   private meshPositions?:ArrayBuffer;private meshFaces?:ArrayBuffer;private meshUvs?:Float32Array;
   private atlasPng?:Uint8Array;private previewScene?:{render(view:string):void;dispose():void};
   private worker?:Worker;private atlasObjectUrl?:string;
+  ngOnChanges(changes:SimpleChanges):void{if(changes['ramProfile']&&!changes['ramProfile'].firstChange){const limits=RAM_LIMITS[resolveRamProfile(this.ramProfile)];this.atlasMiB=Math.min(this.atlasMiB,Math.max(1,limits.volumeBudgetMiB));this.report.set(null);this.status.set('RAM profile changed. Atlas budget was safely clamped.');}}
   protected chooseMesh(kind:'positions'|'faces',event:Event):void{
     const file=(event.target as HTMLInputElement).files?.[0];
     if(kind==='positions')this.positionsFile=file;else this.facesFile=file;}
@@ -112,6 +115,9 @@ export class ObjectUvWorkbench implements OnDestroy {
         this.positionsFile.arrayBuffer(),this.facesFile.arrayBuffer(),
         Promise.all(list.map(v=>this.decodeView(v)))]);
       if(positions.byteLength%12!==0||faces.byteLength%12!==0)throw Error('Mesh buffers must be vec3/ivec3 triples.');
+      const positionValues=new Float32Array(positions),faceValues=new Uint32Array(faces),vertexCount=positionValues.length/3;
+      if(vertexCount<3||faceValues.length<3)throw Error('Mesh must contain at least one triangle.');
+      if(!positionValues.every(Number.isFinite)||Array.from(faceValues).some(index=>index>=vertexCount))throw Error('Mesh positions or face indices are invalid.');
       this.meshPositions=positions.slice(0);this.meshFaces=faces.slice(0);
       let offset=0;const meta:any[]=[];const chunks:Uint8Array[]=[];
       for(const item of decoded){meta.push({...item.meta,offset});chunks.push(item.rgba);offset+=item.rgba.length;}
@@ -123,7 +129,9 @@ export class ObjectUvWorkbench implements OnDestroy {
       this.worker.onmessage=(event:MessageEvent)=>{const data=event.data;
         if(data.type==='error'){this.status.set(data.message);this.cancel(false);}
         else if(data.type==='result'){
-          this.report.set(JSON.parse(data.report));this.islandCount.set(JSON.parse(data.islandsJson).length);
+          const parsed=JSON.parse(data.report) as UvReport;
+          if(parsed.face_count<1||parsed.atlas_size.some(value=>!Number.isSafeInteger(value)||value<1)||parsed.atlas_bytes<1||parsed.degenerate_uv_faces>0||parsed.overlap_cells<0){this.status.set('UV atlas failed geometry/overlap validation.');this.cancel(false);return;}
+          this.report.set(parsed);this.islandCount.set(JSON.parse(data.islandsJson).length);
           this.elapsedMs.set(data.elapsedMs);this.wasmLinearBytes.set(data.wasmLinearBytes);
           this.meshUvs=new Float32Array(data.uvs.buffer,data.uvs.byteOffset,data.uvs.byteLength/4);
           this.atlasPng=new Uint8Array(data.atlasPng);

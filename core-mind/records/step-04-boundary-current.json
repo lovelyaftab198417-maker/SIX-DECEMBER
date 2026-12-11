@@ -2,26 +2,43 @@
   "record_id": "step-04-boundary-current",
   "step_id": "04",
   "module": "object_boundary",
-  "kind": "current_verification",
-  "status": "verified",
+  "status": "verified_local_browser_real_reference",
+  "recorded_at": "2026-12-11",
   "observed": [
-    "Outer boundaries, internal holes, segment boundaries and boundary points are supported.",
-    "Bezier smoothing is guarded by accuracy checks.",
-    "Disconnected, nested, diagonal-touching, thin and irregular-color cases are covered.",
-    "Cancellation and normalized browser-shaped output are covered by the engine tests."
-  ],
-  "limitations": [
-    "Boundary output describes the supplied mask/segments; it does not prove physical 3D geometry.",
-    "Live browser interaction with the supplied transparent woman PNG completed successfully; the existing alpha path was selected and the ONNX opaque fallback was not triggered."
-  ],
-  "artifacts": [
-    {"path": "engine/src/object_boundary.rs", "role": "source"},
-    {"path": "web/src/app/object-boundary-workbench.ts", "role": "source"},
-    {"path": "web/src/app/object-boundary.worker.ts", "role": "source"}
+    "Rust object-boundary tests passed: 8/8 in the earlier focused core check; no Rust source changed in this update.",
+    "Step 4 now loads the selected Step 1 view and the aligned Step 1 or Step 2 mask; an opaque image without a foreground mask is rejected.",
+    "The real 683 x 1024 green-suit reference completed the Step 1 -> Step 2 -> Step 3 -> Step 4 browser flow: Step 3 produced 12,084 segments and 187,743 foreground pixels; Step 4 produced 12,491 boundaries, 100.00% object IoU and 192,362 original / 192,362 optimized points. The Step 4 WASM boundary call took about 5.8 seconds.",
+    "Replacing the source cleared the stale Step 4 preview; cancellation and the opaque-without-mask guard passed in the browser suite.",
+    "Angular production build and local browser validation passed after the wiring change."
   ],
   "evidence": [
-    {"command": "cargo test -p object-engine-core object_boundary --locked", "result": "8 passed"},
-    {"command": "node scripts/validate_onnx_boundary_live.mjs <supplied-woman-png>", "result": "Boundary extraction complete; 1027x1532; IoU 100.00%; 28655 boundaries; 14049.60 ms"}
+    {
+      "command": "npm run build (web)",
+      "result": "pass; Angular bundle generated; existing SCSS budget warning of 332 bytes"
+    },
+    {
+      "command": "node scripts/validate-mask-browser.mjs",
+      "result": "pass: real reference Step 1-4, stale source reset, opaque source guard, cancel; Step 5 fixture checks also passed"
+    },
+    {
+      "command": "cargo test -p object-engine-core --offline object_boundary (earlier focused check)",
+      "result": "pass: 8 passed, 0 failed; Rust source unchanged in this update"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "outputs/step04-browser-preview.png",
+      "role": "real-reference boundary preview"
+    },
+    {
+      "path": "scripts/validate-mask-browser.mjs",
+      "role": "local browser regression validation"
+    }
+  ],
+  "limitations": [
+    "Advanced segment boundaries remain dense at the 8-pixel cell size; the green-suit preview is a dense blue overlay. Outer, holes, segments and points can be toggled in the Step 4 panel.",
+    "Step 4 consumes the Step 1 view and aligned mask but internally recomputes segmentation; it does not consume Step 3 edits or its exact segment map.",
+    "Object IoU is a 2D silhouette reconstruction check; it does not prove mesh, hidden surfaces, camera views or final visual acceptance."
   ],
   "model_training": false
 }

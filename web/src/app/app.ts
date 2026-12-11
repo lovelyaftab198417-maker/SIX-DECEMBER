@@ -367,6 +367,9 @@ export class App implements OnDestroy {
   protected roughness = 0.82;
   protected metallic = 0;
   protected opacity = 1;
+  protected cameraLensMm = 50;
+  protected studioLightIntensity = 1;
+  protected exposure = 0;
   protected referenceViewId = '';
   protected readonly referencePreviewUrl = signal<string | null>(null);
   protected readonly referenceImageSize = signal<[number, number] | null>(null);
@@ -753,6 +756,12 @@ export class App implements OnDestroy {
       this.status.set('Material roughness, metallic and opacity must be between 0 and 1.');
       return;
     }
+    if (!Number.isFinite(this.cameraLensMm)||this.cameraLensMm<18||this.cameraLensMm>200||
+        !Number.isFinite(this.studioLightIntensity)||this.studioLightIntensity<0||this.studioLightIntensity>4||
+        !Number.isFinite(this.exposure)||this.exposure<-5||this.exposure>5) {
+      this.status.set('Camera lens, studio light and exposure values are outside the safe range.');
+      return;
+    }
     const bounds = {
       min: dimensions.map(value => -value / 2) as Axis,
       max: dimensions.map(value => value / 2) as Axis,
@@ -791,6 +800,7 @@ export class App implements OnDestroy {
         ...(view.id === this.referenceViewId && referenceMeasurement ? { reference_measurement: referenceMeasurement } : {}),
       })),
       material: { base_color: [...baseColor, this.opacity], roughness: this.roughness, metallic: this.metallic },
+      render: { camera: { projection: 'perspective', lens_mm: this.cameraLensMm }, studio_light_intensity: this.studioLightIntensity, exposure: this.exposure },
       observations: [],
     };
     this.busy.set(true);

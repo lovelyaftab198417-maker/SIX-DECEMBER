@@ -21,6 +21,10 @@ outputs/**/firefox-profile/**
 
 # Temporary Git recovery metadata; the original .git is preserved separately
 .git-repair/
+.git-incomplete-backup/
 
 # Windows placeholder file accidentally created by tooling
 nul
+
+# Consolidated Python environment
+.venv-unified/

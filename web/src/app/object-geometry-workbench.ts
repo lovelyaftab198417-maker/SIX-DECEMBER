@@ -1,7 +1,8 @@
-import {Component,ElementRef,OnDestroy,ViewChild,inject,signal} from '@angular/core';
+import {Component,ElementRef,Input,OnChanges,OnDestroy,SimpleChanges,ViewChild,inject,signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ObjectVolumeState} from './object-volume-state';
 import {MeshViewMode,ObjectGeometryViewer} from './object-geometry-viewer';
+import {RAM_LIMITS,resolveRamProfile,type RamProfile} from './ram-profile';
 
 type GeometryReport={vertices:number;faces:number;processing_ms:number;estimated_peak_bytes:number;
   inferred_faces:number;observed_faces:number;validation:{valid:boolean;watertight:boolean;consistent_winding:boolean;
@@ -52,8 +53,9 @@ type GeometryReport={vertices:number;faces:number;processing_ms:number;estimated
 .geometry-panel input,.geometry-panel select{background:#081b27;color:#fff;border:1px solid #5b8492;padding:6px;max-width:100%}
 .geometry-panel button{margin:8px 8px 8px 0;padding:8px}.geometry-canvas{width:100%;height:480px;background:#0b1721;touch-action:none;cursor:grab}
 .view-buttons{display:flex;flex-wrap:wrap;gap:5px}`]})
-export class ObjectGeometryWorkbench implements OnDestroy {
+export class ObjectGeometryWorkbench implements OnChanges,OnDestroy {
   private readonly volumeState=inject(ObjectVolumeState);
+  @Input() ramProfile: RamProfile = 'auto';
   @ViewChild('viewer') private canvas?:ElementRef<HTMLCanvasElement>;
   protected budgetMiB=512;protected maxVertices=2_000_000;protected maxFaces=4_000_000;
   protected quality:'original'|'balanced'|'high_quality'='original';protected shading:'smooth'|'flat'='smooth';
@@ -65,6 +67,7 @@ export class ObjectGeometryWorkbench implements OnDestroy {
   private bitsFile?:File;private metadataFile?:File;private worker?:Worker;private viewer?:ObjectGeometryViewer;
   private vertices?:Float32Array;private faces?:Uint32Array;private normals?:Float32Array;
   private yaw=0;private pitch=0;private zoom=1;private pan:[number,number]=[0,0];
+  ngOnChanges(changes:SimpleChanges):void{if(changes['ramProfile']&&!changes['ramProfile'].firstChange){const limits=RAM_LIMITS[resolveRamProfile(this.ramProfile)];this.budgetMiB=Math.min(this.budgetMiB,limits.volumeBudgetMiB*2);this.report.set(null);this.status.set('RAM profile changed. Geometry budget was safely clamped.');}}
   private dragging=false;private dragPan=false;private lastX=0;private lastY=0;
   protected chooseBits(event:Event):void{this.bitsFile=(event.target as HTMLInputElement).files?.[0];}
   protected chooseMetadata(event:Event):void{this.metadataFile=(event.target as HTMLInputElement).files?.[0];}
@@ -77,7 +80,8 @@ export class ObjectGeometryWorkbench implements OnDestroy {
       volume={bits:new Uint8Array(await this.bitsFile.arrayBuffer()),metadata:await this.metadataFile.text()};}
     if(!volume)throw Error('No Step 06 volume is available.');
     const metadata=JSON.parse(volume.metadata) as {dimensions:number[]};const [x,y,z]=metadata.dimensions;
-    if(volume.bits.length!==Math.ceil(x*y*z/8))throw Error('Bit-packed volume does not match metadata dimensions.');
+    if(!Array.isArray(metadata.dimensions)||metadata.dimensions.length!==3||![x,y,z].every(Number.isSafeInteger)||[x,y,z].some(value=>value<1||value>2048))throw Error('Volume metadata dimensions are invalid.');
+    const voxelCount=x*y*z;if(!Number.isSafeInteger(voxelCount)||volume.bits.length!==Math.ceil(voxelCount/8))throw Error('Bit-packed volume does not match metadata dimensions.');
     const config={max_bytes:this.budgetMiB*1048576,max_vertices:this.maxVertices,max_faces:this.maxFaces,quality:this.quality};
     this.busy.set(true);this.report.set(null);this.status.set('Geometry processing locally…');
     this.worker=new Worker(new URL('./object-geometry.worker',import.meta.url),{type:'module'});
@@ -85,7 +89,11 @@ export class ObjectGeometryWorkbench implements OnDestroy {
       if(data.type==='progress')this.status.set(`Geometry processing ${data.percent}%`);
       else if(data.type==='error'){this.status.set(data.message);this.cancel(false);}
       else if(data.type==='result'){this.vertices=data.vertices;this.faces=data.faces;this.normals=data.normals;
-        this.report.set(JSON.parse(data.report));this.elapsedMs.set(data.elapsedMs);this.wasmLinearBytes.set(data.wasmLinearBytes);
+        const report=JSON.parse(data.report) as GeometryReport;
+        const finite=(values:Float32Array)=>values.every(Number.isFinite);
+        const validArrays=!!this.vertices&&!!this.faces&&!!this.normals&&this.vertices.length===report.vertices*3&&this.faces.length===report.faces*3&&this.normals.length===this.vertices.length&&finite(this.vertices)&&finite(this.normals)&&Array.from(this.faces).every(index=>index<report.vertices);
+        if(!validArrays||report.vertices<3||report.faces<1){this.status.set('Geometry output failed mesh array validation.');this.cancel(false);return;}
+        this.report.set(report);this.elapsedMs.set(data.elapsedMs);this.wasmLinearBytes.set(data.wasmLinearBytes);
         this.status.set(this.report()!.validation.valid?'3D model ready; Mesh validation PASS.':'Mesh validation FAIL; inspect report.');
         this.cancel(false);setTimeout(()=>this.initializeViewer(),0);}};
     this.worker.postMessage({type:'run',bits:volume.bits,metadata:volume.metadata,config:JSON.stringify(config)});

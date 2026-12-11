@@ -19,8 +19,8 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Object Reconstruction Engine');
-    expect(compiled.querySelectorAll('input[type="file"]').length).toBe(20);
+    expect(compiled.querySelector('h1')?.textContent).toContain('Universal Object Reconstruction Studio');
+    expect(compiled.querySelector('form[aria-label="Image and prompt input"] input[type="file"]')).toBeTruthy();
     expect(compiled.querySelector('#mask-title')?.textContent).toContain('Object Mask Engine');
     expect(compiled.querySelector('#segment-title')?.textContent).toContain('Object Segmentation Engine');
     expect(compiled.querySelector('#boundary-title')?.textContent).toContain('Object Boundary Engine');

@@ -1,6 +1,7 @@
-import {Component,OnDestroy,inject,signal} from '@angular/core';
+import {Component,Input,OnChanges,OnDestroy,SimpleChanges,inject,signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ObjectVolumeState} from './object-volume-state';
+import {RAM_LIMITS,resolveRamProfile,type RamProfile} from './ram-profile';
 
 type Axis=[number,number,number];
 type Camera={origin:Axis;right:Axis;up:Axis;forward:Axis;projection:'orthographic'|'perspective';
@@ -58,7 +59,8 @@ const presets:InputView[]=[
 .volume-panel p{color:#b9d0d8}.volume-controls,.volume-views,.volume-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}
 .volume-panel label{display:grid;gap:6px}.volume-panel input,.volume-panel select,.volume-panel textarea{background:#081b27;color:#fff;border:1px solid #5b8492;padding:6px;max-width:100%}
 .volume-panel button{margin:8px 8px 8px 0;padding:8px}.volume-previews canvas{max-width:100%;image-rendering:pixelated;background:#000}`]})
-export class ObjectVolumeWorkbench implements OnDestroy {
+export class ObjectVolumeWorkbench implements OnChanges,OnDestroy {
+  @Input() ramProfile: RamProfile = 'auto';
   private readonly volumeState=inject(ObjectVolumeState);
   protected views=presets.map(v=>({...v}));protected mode:'single'|'hull'|'tsdf'|'ai'='single';
   protected width=256;protected height=384;protected depth=96;protected budget=64;protected thickness=.92;
@@ -66,6 +68,8 @@ export class ObjectVolumeWorkbench implements OnDestroy {
   protected busy=signal(false);protected status=signal('Upload object masks to begin.');protected result=signal<Result|null>(null);
   protected elapsed=signal(0);private worker?:Worker;private bits?:Uint8Array;private rle?:Uint8Array;private evidence?:Uint8Array;private metadata?:string;
   private projections?:{x:Uint8Array;y:Uint8Array;z:Uint8Array};private depthFile?:File;
+  ngOnChanges(changes:SimpleChanges):void{if(changes['ramProfile']&&!changes['ramProfile'].firstChange){this.applyRamLimits();this.invalidate();this.status.set('RAM profile changed. Volume settings were safely clamped.');}}
+  private applyRamLimits():void{const limits=RAM_LIMITS[resolveRamProfile(this.ramProfile)];this.width=Math.min(this.width,limits.volume[0]);this.height=Math.min(this.height,limits.volume[1]);this.depth=Math.min(this.depth,limits.volume[2]);this.budget=Math.min(this.budget,limits.volumeBudgetMiB);}
   private invalidate():void{this.worker?.terminate();this.worker=undefined;this.busy.set(false);this.result.set(null);
     this.bits=undefined;this.rle=undefined;this.evidence=undefined;this.metadata=undefined;this.projections=undefined;this.volumeState.clear();}
   protected choose(view:InputView,event:Event):void{this.invalidate();view.file=(event.target as HTMLInputElement).files?.[0];}
@@ -83,19 +87,22 @@ export class ObjectVolumeWorkbench implements OnDestroy {
     }finally{bitmap.close();}
   }
   protected async run():Promise<void>{if(this.busy())return;try{
+    this.applyRamLimits();
     if(this.mode==='tsdf'||this.mode==='ai')throw Error('This mode requires an independent adapter and calibrated input. No model is loaded.');
     const selected=this.views.filter(v=>v.file);if(selected.length<(this.mode==='single'?1:2))throw Error('Add enough separate view masks.');
+    if(this.mode==='single'&&!this.depthFile)throw Error('Step 5 depth F32 input is required for single-view volume; constant-depth fallback is disabled.');
+    if(this.mode==='hull'&&!this.cameraJson.trim())throw Error('Calibrated camera JSON is required for visual-hull volume.');
     if(![this.width,this.height,this.depth,this.budget].every(Number.isInteger)||this.depth<2||Math.min(this.width,this.height,this.budget)<1)
       throw Error('Invalid dimensions or memory budget.');
     if(this.cameraJson){const configs=JSON.parse(this.cameraJson) as {id:string;camera:Camera}[];
       for(const entry of configs){const view=selected.find(v=>v.id===entry.id);if(view)view.camera=entry.camera;}}
-    const views=[];for(const view of selected){const mask=await this.mask(view.file!);views.push({id:view.id,...mask,camera:view.camera});}
+    const views=[];let referenceSize:string|undefined;for(const view of selected){const mask=await this.mask(view.file!);const size=`${mask.width}x${mask.height}`;if(referenceSize&&referenceSize!==size)throw Error('All selected view masks must share identical dimensions.');referenceSize=size;views.push({id:view.id,...mask,camera:view.camera});}
     const config={dimensions:[this.width,this.height,this.depth],bounds_min:[-1,-1,-1],bounds_max:[1,1,1],
       max_bytes:this.budget*1048576,chunk_voxels:65536,thickness:this.thickness,front_adjust:this.frontAdjust,back_adjust:this.backAdjust};
     let depth:Float32Array|undefined,validity:Uint8Array|undefined;
     if(this.mode==='single'){const view=views[0];const n=view.width*view.height;
       if(this.depthFile){const bytes=await this.depthFile.arrayBuffer();if(bytes.byteLength!==n*4)throw Error('Depth F32 dimensions mismatch.');
-        depth=new Float32Array(bytes);}else depth=new Float32Array(n).fill(1);
+        depth=new Float32Array(bytes);}else throw Error('Step 5 depth F32 input is required.');
       validity=Uint8Array.from(view.mask,v=>v?255:0);}
     this.invalidate();this.busy.set(true);this.status.set('Processing locally…');
     this.worker=new Worker(new URL('./object-volume.worker',import.meta.url),{type:'module'});
@@ -104,7 +111,10 @@ export class ObjectVolumeWorkbench implements OnDestroy {
       else if(data.type==='error'){this.status.set(data.message);this.cancel(false);}
       else if(data.type==='result'){this.bits=data.bits;this.rle=data.rle;this.evidence=data.evidence;this.metadata=data.metadata;this.projections={x:data.x,y:data.y,z:data.z};
         this.volumeState.set(data.bits,data.metadata);
-        this.result.set(JSON.parse(data.metadata));this.elapsed.set(data.elapsedMs);this.status.set('Volume and projections ready.');
+        const parsed=JSON.parse(data.metadata) as Result;
+        const expected=parsed.dimensions[0]*parsed.dimensions[1]*parsed.dimensions[2];
+        if(!Number.isSafeInteger(expected)||parsed.occupied<0||parsed.occupied>expected||data.bits.length===0||data.rle.length===0||data.evidence.length===0){this.status.set('WASM volume output failed consistency validation.');this.cancel(false);return;}
+        this.result.set(parsed);this.elapsed.set(data.elapsedMs);this.status.set('Volume and projections ready.');
         this.cancel(false);setTimeout(()=>this.draw(),0);}};
     this.worker.postMessage({type:'run',views:JSON.stringify(views),config:JSON.stringify(config),depth,validity},
       depth&&validity?[depth.buffer,validity.buffer]:[]);
