@@ -211,6 +211,14 @@
       }
     </select></label>
     <p class="note">{{ ramPixelSummary() }}. RAM profile caps source pixels; Fast, Quality or Enhanced mode selects the geometry detail cap.</p>
+    <table class="ram-table">
+      <thead><tr><th>RAM</th><th>Volume grid X×Y×Z</th><th>Ratio</th><th>Voxels</th><th>Image px / view</th><th>Max side</th><th>Vol budget</th></tr></thead>
+      <tbody>@for (row of ramProfileRows; track row.key) {
+        <tr><td>{{ row.key.toUpperCase() }}</td><td>{{ row.grid }}</td><td>{{ row.ratio }}</td><td>{{ row.voxels }}</td>
+          <td>{{ row.limits.maxImagePixels >= 1000000 ? (row.limits.maxImagePixels / 1000000) + ' MP' : (row.limits.maxImagePixels / 1000) + ' KP' }}</td>
+          <td>{{ row.limits.maxImageSide }} px</td><td>{{ row.limits.volumeBudgetMiB }} MiB</td></tr>
+      }</tbody>
+    </table>
     <label>Reconstruction mode <select [(ngModel)]="inputMode"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
     <div class="view-grid">
       @for (view of cameraViews; track view.id) {

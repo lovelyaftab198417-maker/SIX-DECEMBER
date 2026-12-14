@@ -1,4 +1,4 @@
-import {Component,ElementRef,Input,OnChanges,OnDestroy,SimpleChanges,ViewChild,signal} from '@angular/core';
+import {afterNextRender,Component,ElementRef,inject,Injector,Input,OnChanges,OnDestroy,SimpleChanges,ViewChild,signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {RAM_LIMITS,resolveRamProfile,type RamProfile} from './ram-profile';
 
@@ -57,9 +57,9 @@ type ProjectionJson={projection:{horizontal:number[];vertical:number[];outward:n
           <option value="front">Front</option><option value="right">Right</option><option value="back">Back</option>
           <option value="top">Top</option>
         </select></label></div>
-      <canvas #preview class="uv-canvas"></canvas>
       <p class="limit">Textured preview uses the generated UVs and atlas; drag is not supported — pick a view above.</p>
     }
+    <canvas #preview class="uv-canvas" [hidden]="!previewReady()"></canvas>
   }
 </section>`,styles:[`.uv-panel{border:1px solid #dce1ee;border-radius:16px;padding:24px;margin:18px 0;background:#ffffff;color:#172033;box-shadow:0 4px 16px #2037780d}
 .uv-panel p{color:#5b6478}.uv-controls{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0;align-items:end}.uv-panel label{display:grid;gap:6px}
@@ -67,6 +67,7 @@ type ProjectionJson={projection:{horizontal:number[];vertical:number[];outward:n
 .uv-panel button{margin:8px 8px 8px 0;padding:8px;background:linear-gradient(135deg,#ffad42,#e65a00);color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}.uv-view{border:1px solid #dce1ee;border-radius:10px;margin:10px 0;padding:10px}
 .atlas-preview{max-width:100%;image-rendering:pixelated;border:1px solid #dce1ee}
 .uv-canvas{width:100%;height:420px;background:#eef0fa;border-radius:12px;display:block}
+.uv-canvas[hidden]{display:none}
 .limit{color:#e65a00!important}code{color:#203778}`]})
 export class ObjectUvWorkbench implements OnChanges,OnDestroy {
   @Input() ramProfile: RamProfile = 'auto';
@@ -76,12 +77,13 @@ export class ObjectUvWorkbench implements OnChanges,OnDestroy {
   protected elapsedMs=signal(0);protected wasmLinearBytes=signal(0);protected atlasUrl=signal<string|null>(null);
   protected previewReady=signal(false);protected previewView:'front'|'right'|'back'|'top'='front';
   @ViewChild('preview') private previewCanvas?:ElementRef<HTMLCanvasElement>;
+  private readonly injector=inject(Injector);
   protected views=signal<UvView[]>([{id:'front'}]);
   private positionsFile?:File;private facesFile?:File;
   private meshPositions?:ArrayBuffer;private meshFaces?:ArrayBuffer;private meshUvs?:Float32Array;
   private atlasPng?:Uint8Array;private previewScene?:{render(view:string):void;dispose():void};
   private worker?:Worker;private atlasObjectUrl?:string;
-  ngOnChanges(changes:SimpleChanges):void{if(changes['ramProfile']&&!changes['ramProfile'].firstChange){const limits=RAM_LIMITS[resolveRamProfile(this.ramProfile)];this.atlasMiB=Math.min(this.atlasMiB,Math.max(1,limits.volumeBudgetMiB));this.report.set(null);this.status.set('RAM profile changed. Atlas budget was safely clamped.');}}
+  ngOnChanges(changes:SimpleChanges):void{if(changes['ramProfile']&&!changes['ramProfile'].firstChange){const limits=RAM_LIMITS[resolveRamProfile(this.ramProfile)];this.atlasMiB=Math.min(this.atlasMiB,Math.max(1,limits.volumeBudgetMiB));this.clearPreview();this.report.set(null);this.status.set('RAM profile changed. Atlas budget was safely clamped.');}}
   protected chooseMesh(kind:'positions'|'faces',event:Event):void{
     const file=(event.target as HTMLInputElement).files?.[0];
     if(kind==='positions')this.positionsFile=file;else this.facesFile=file;}
@@ -124,7 +126,7 @@ export class ObjectUvWorkbench implements OnChanges,OnDestroy {
       const rgba=new Uint8Array(offset);let at=0;for(const chunk of chunks){rgba.set(chunk,at);at+=chunk.length;}
       const viewsMeta=JSON.stringify(meta);
       const config=JSON.stringify({tile_size:this.tileSize,max_atlas_bytes:this.atlasMiB*1048576});
-      this.busy.set(true);this.report.set(null);this.status.set('UV atlas processing locally…');
+      this.clearPreview();this.busy.set(true);this.report.set(null);this.status.set('UV atlas processing locally…');
       this.worker=new Worker(new URL('./object-uv.worker',import.meta.url),{type:'module'});
       this.worker.onmessage=(event:MessageEvent)=>{const data=event.data;
         if(data.type==='error'){this.status.set(data.message);this.cancel(false);}
@@ -139,19 +141,24 @@ export class ObjectUvWorkbench implements OnChanges,OnDestroy {
           this.atlasObjectUrl=URL.createObjectURL(new Blob([data.atlasPng],{type:'image/png'}));
           this.atlasUrl.set(this.atlasObjectUrl);
           this.status.set('UV atlas ready.');this.cancel(false);
-          setTimeout(()=>this.initPreview(),0);}};
+          afterNextRender(()=>void this.initPreview(),{injector:this.injector});}};
       this.worker.postMessage({type:'run',vertices:new Uint8Array(positions),faces:new Uint8Array(faces),
         evidence:new Uint8Array(0),rgba,viewsMeta,config},
         {transfer:[positions,faces,rgba.buffer]});
     }catch(error){this.status.set(String(error));this.busy.set(false);}}
   private async initPreview():Promise<void>{
-    if(!this.previewCanvas||!this.meshPositions||!this.meshFaces||!this.meshUvs||!this.atlasPng)return;
+    const canvas=this.previewCanvas?.nativeElement;
+    const meshPositions=this.meshPositions,meshFaces=this.meshFaces,meshUvs=this.meshUvs,atlasPng=this.atlasPng;
+    if(!canvas||!meshPositions||!meshFaces||!meshUvs||!atlasPng)return;
+    const isCurrent=()=>this.atlasPng===atlasPng&&this.previewCanvas?.nativeElement===canvas;
     try{
       // @ts-expect-error approved JavaScript package without bundled declarations
       const THREE=await import('three');
-      const positions=new Float32Array(this.meshPositions),faces=new Uint32Array(this.meshFaces);
-      const faceCount=faces.length/3,vertexCount=faceCount*3;
-      if(vertexCount*2>this.meshUvs.length||vertexCount*3>positions.length/3*3)throw Error('Mesh/UV size mismatch.');
+      if(!isCurrent())return;
+      const positions=new Float32Array(meshPositions),faces=new Uint32Array(meshFaces);
+      const positionCount=positions.length/3,faceCount=faces.length/3,vertexCount=faceCount*3;
+      if(!Number.isInteger(positionCount)||positionCount<3||!Number.isInteger(faceCount)||faceCount<1||
+        meshUvs.length!==vertexCount*2||faces.some(index=>index>=positionCount))throw Error('Mesh/UV size mismatch.');
       const pos=new Float32Array(vertexCount*3),nor=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2);
       for(let f=0;f<faceCount;f++){
         const ia=faces[f*3],ib=faces[f*3+1],ic=faces[f*3+2];
@@ -165,15 +172,17 @@ export class ObjectUvWorkbench implements OnChanges,OnDestroy {
           const src=faces[fi]*3;
           pos[vi]=positions[src];pos[vi+1]=positions[src+1];pos[vi+2]=positions[src+2];
           nor[vi]=nx;nor[vi+1]=ny;nor[vi+2]=nz;
-          uv[ui]=this.meshUvs[(f*3+c)*2];uv[ui+1]=this.meshUvs[(f*3+c)*2+1];
+          // WASM uses V=0 at the bottom; this unflipped canvas texture uses the PNG top row.
+          uv[ui]=meshUvs[ui];uv[ui+1]=1-meshUvs[ui+1];
         }
       }
       const geometry=new THREE.BufferGeometry();
       geometry.setAttribute('position',new THREE.BufferAttribute(pos,3));
       geometry.setAttribute('normal',new THREE.BufferAttribute(nor,3));
       geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));
-      const blob=new Blob([this.atlasPng as BlobPart],{type:'image/png'});
+      const blob=new Blob([atlasPng as BlobPart],{type:'image/png'});
       const bitmap=await createImageBitmap(blob);
+      if(!isCurrent()){bitmap.close();geometry.dispose();return;}
       const texCanvas=document.createElement('canvas');texCanvas.width=bitmap.width;texCanvas.height=bitmap.height;
       const tctx=texCanvas.getContext('2d');if(!tctx)throw Error('Canvas 2D unavailable.');
       tctx.drawImage(bitmap,0,0);bitmap.close();
@@ -181,12 +190,12 @@ export class ObjectUvWorkbench implements OnChanges,OnDestroy {
       texture.colorSpace=THREE.SRGBColorSpace;texture.flipY=false;
       const material=new THREE.MeshStandardMaterial({map:texture,side:THREE.DoubleSide,roughness:0.9,metalness:0});
       const mesh=new THREE.Mesh(geometry,material);
-      const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1721);
+      const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1721);scene.add(mesh);
       scene.add(new THREE.AmbientLight(0xffffff,1.2));
       const dir=new THREE.DirectionalLight(0xffffff,1.5);dir.position.set(2,3,4);scene.add(dir);
       const camera=new THREE.PerspectiveCamera(40,1,0.01,100);
-      const renderer=new THREE.WebGLRenderer({canvas:this.previewCanvas.nativeElement,antialias:true});
-      renderer.setSize(this.previewCanvas.nativeElement.clientWidth||640,420,false);
+      const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+      renderer.setSize(canvas.parentElement?.clientWidth||640,420,false);
       renderer.outputColorSpace=THREE.SRGBColorSpace;
       const box=new THREE.Box3().setFromBufferAttribute(geometry.getAttribute('position'));
       const center=box.getCenter(new THREE.Vector3()),radius=box.getSize(new THREE.Vector3()).length()/2||1;
@@ -195,10 +204,11 @@ export class ObjectUvWorkbench implements OnChanges,OnDestroy {
         camera.lookAt(center);camera.updateProjectionMatrix();renderer.render(scene,camera);};
       this.previewScene={render,dispose:()=>{renderer.dispose();geometry.dispose();material.dispose();texture.dispose();}};
       this.previewReady.set(true);this.renderPreview();
-    }catch(error){this.status.set(`UV atlas ready; textured preview unavailable: ${String(error)}`);}}
+    }catch(error){if(isCurrent())this.status.set(`UV atlas ready; textured preview unavailable: ${String(error)}`);}}
+  private clearPreview():void{this.previewReady.set(false);this.previewScene?.dispose();this.previewScene=undefined;this.atlasPng=undefined;}
   protected renderPreview():void{this.previewScene?.render(this.previewView);}
   protected cancel(user=true):void{this.worker?.terminate();this.worker=undefined;this.busy.set(false);if(user)this.status.set('UV processing cancelled.');}
   protected downloadAtlas():void{if(!this.atlasObjectUrl)return;
     const link=document.createElement('a');link.href=this.atlasObjectUrl;link.download='object-step08-atlas.png';link.click();}
-  ngOnDestroy():void{this.cancel(false);this.previewScene?.dispose();if(this.atlasObjectUrl)URL.revokeObjectURL(this.atlasObjectUrl);}
+  ngOnDestroy():void{this.cancel(false);this.clearPreview();if(this.atlasObjectUrl)URL.revokeObjectURL(this.atlasObjectUrl);}
 }

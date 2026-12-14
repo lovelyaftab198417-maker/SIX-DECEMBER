@@ -16,7 +16,7 @@ self.onmessage=async(event:MessageEvent<Run>)=>{if(event.data.type!=='run')retur
     const encoder=new TextEncoder();
     const data=[event.data.vertices,event.data.faces,event.data.evidence,event.data.rgba,
       encoder.encode(event.data.viewsMeta),encoder.encode(event.data.config)];
-    const ptrs=data.map(bytes=>{const ptr=put(wasm!,bytes);allocated.push({ptr,len:bytes.length});return ptr;});
+    const ptrs=data.map((bytes,index)=>{if(index===2&&bytes.length===0)return 0;const ptr=put(wasm!,bytes);allocated.push({ptr,len:bytes.length});return ptr;});
     const started=performance.now();
     const code=wasm.uv_run(ptrs[0],data[0].length,ptrs[1],data[1].length,
       data[2].length?ptrs[2]:0,data[2].length,ptrs[3],data[3].length,ptrs[4],data[4].length,ptrs[5],data[5].length);

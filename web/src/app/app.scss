@@ -28,6 +28,10 @@ h2 { font-size: 1.4rem; margin: 0; letter-spacing: -.03em; color: #172033; }
 .reference-image-button { display: block; max-width: 100%; margin-top: 16px; padding: 0; border: 1px solid #f58220; background: repeating-conic-gradient(#d8dcea 0% 25%, #f5f6fc 0% 50%) 50% / 20px 20px; cursor: crosshair; }
 .reference-image-button img { display: block; max-width: 100%; max-height: 360px; }
 .note { margin: 20px 0 0; font-size: .85rem; color: #5b6478; }
+.ram-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .78rem; color: #172033; }
+.ram-table th, .ram-table td { border: 1px solid #dce1ee; padding: 6px 8px; text-align: left; white-space: nowrap; }
+.ram-table th { background: #f5f6fc; color: #203778; font-weight: 700; }
+.ram-table td:first-child { font-weight: 700; color: #e65a00; }
 .action-panel { display: flex; justify-content: space-between; align-items: center; gap: 28px; }
 .action-panel p { margin-bottom: 0; }
 .primary, .secondary, .download { border: 1px solid #dce1ee; border-radius: 9px; padding: 11px 16px; font-weight: 700; text-decoration: none; white-space: nowrap; font-size: 13px; }

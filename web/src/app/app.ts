@@ -12,7 +12,7 @@ import { ObjectGlbInspector } from './object-glb-inspector';
 import { ObjectVolumeState } from './object-volume-state';
 import { readStudioProject, writeStudioProject } from './studio-project';
 import type { SegmentArtifact, StepMaskArtifact, ViewArtifacts } from './reconstruction-artifacts';
-import { RAM_LIMITS, detectMemoryGiB, fitImageToRamProfile, resolveRamProfile, resizePngTo, type RamProfile } from './ram-profile';
+import { RAM_LIMITS, RAM_PROFILE_KEYS, detectMemoryGiB, fitImageToRamProfile, resolveRamProfile, resizePngTo, type RamProfile } from './ram-profile';
 
 type Axis = [number, number, number];
 type ObjectCamera = { id: string; label: string; axis: number; horizontal: Axis; vertical: Axis; outward: Axis };
@@ -40,6 +40,19 @@ function projectionRange(axis: Axis, bounds: { min: Axis; max: Axis }): [number,
 })
 export class App implements OnDestroy {
   protected readonly pixelProfiles = Object.entries(RAM_LIMITS);
+  protected readonly ramProfileRows = RAM_PROFILE_KEYS.map(key => {
+    const limits = RAM_LIMITS[key];
+    const [x, y, z] = limits.volume;
+    const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
+    const d = gcd(gcd(x, y), z);
+    return {
+      key,
+      limits,
+      grid: `${x}×${y}×${z}`,
+      ratio: `${x / d}:${y / d}:${z / d}`,
+      voxels: `${((x * y * z) / 1e6).toFixed(1)}M`,
+    };
+  });
   protected readonly studioSteps = [
     { title: 'Input & Calibration', tool: 'views', note: 'Assign source images to their camera views and set a reference length when available.' },
     { title: 'Alpha / Mask', tool: 'mask', note: 'Inspect alpha and prepare a foreground mask for the selected input view.' },
