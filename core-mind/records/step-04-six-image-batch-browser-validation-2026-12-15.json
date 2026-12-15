@@ -1,0 +1,30 @@
+{
+  "record_id": "step-04-six-image-batch-browser-validation-2026-12-15",
+  "step_id": "04",
+  "module": "object_boundary",
+  "kind": "verification",
+  "observed": [
+    "Step 4 now receives batch-1 through batch-6 from the validated Step 3 handoff and checks source, mask and segment-map identity before running boundary extraction.",
+    "All six 512 x 768 batch images completed the local WASM boundary call with 100.00% object IoU.",
+    "The browser reported 6479, 5887, 5887, 5515, 5312 and 4368 boundary entries for batch-1 through batch-6."
+  ],
+  "inferred": [
+    "The six-image path is now valid through Step 4 boundary extraction without changing the existing four-camera reconstruction contract."
+  ],
+  "limitations": [
+    "This validates boundary extraction and IoU against the current Step 3 maps; Step 5 depth has not yet been wired to these batch IDs.",
+    "Boundary entries are geometric contours and segment boundaries, not semantic part labels."
+  ],
+  "artifacts": [
+    { "path": "web/src/app/object-boundary-workbench.ts", "role": "source" },
+    { "path": "web/src/app/app.html", "role": "source" },
+    { "path": "scripts/validate_step01_step02_batch_browser.mjs", "role": "test" }
+  ],
+  "evidence": [
+    { "command": "npm run build", "result": "pass: Angular application bundle generated; existing app.scss budget warning only" },
+    { "command": "node scripts/validate_step01_step02_batch_browser.mjs outputs/step-01/green-suit-8gb-six-png http://localhost:4200/", "result": "pass: 6/6 Step 1 masks, 6/6 Step 2 loads, 6/6 Step 3 segment maps and 6/6 Step 4 boundary results at 100.00% IoU" },
+    { "command": "node scripts/core-mind-ledger.mjs validate", "result": "pass" }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-15"
+}

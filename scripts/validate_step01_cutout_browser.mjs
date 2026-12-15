@@ -5,13 +5,16 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const sourcePath = process.argv[2];
-if (!sourcePath) throw new Error('Usage: node scripts/validate_step01_cutout_browser.mjs <image.png>');
+const sourceArgument = process.argv[2];
+const pageUrl = process.argv[3] || 'http://localhost:4200/';
+const outputArgument = process.argv[4];
+if (!sourceArgument) throw new Error('Usage: node scripts/validate_step01_cutout_browser.mjs <image.png> [pageUrl] [output.png]');
+const sourcePath = path.resolve(sourceArgument);
 await access(sourcePath);
 const profile = await mkdtemp(path.join(tmpdir(), 'object-step01-cutout-'));
 const chrome = spawn(chromePath, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run',
-  `--user-data-dir=${profile}`, '--remote-debugging-port=0', 'http://127.0.0.1:4218/',
+  `--user-data-dir=${profile}`, '--remote-debugging-port=0', pageUrl,
 ], { stdio: 'ignore', windowsHide: true });
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 let ws;
@@ -23,7 +26,7 @@ try {
   }
   assert(port, 'Chrome debug port unavailable');
   const target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json())
-    .find(item => item.type === 'page' && item.url.includes('4218'));
+    .find(item => item.type === 'page' && item.url.startsWith(pageUrl));
   assert(target, 'Local Step 01 page unavailable');
   ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
@@ -86,9 +89,11 @@ try {
         const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);
       });
     })()`);
-    const output = path.resolve('outputs/step-01/confident-man-green-suit-browser-cutout.png');
-    await writeFile(output, Buffer.from(dataUrl.split(',')[1], 'base64'));
-    result.cutout = output;
+    if (outputArgument) {
+      const output = path.resolve(outputArgument);
+      await writeFile(output, Buffer.from(dataUrl.split(',')[1], 'base64'));
+      result.cutout = output;
+    }
     await evaluate(`(()=>{
       const button=[...document.querySelectorAll('.person-cutout button')].find(item=>item.textContent.includes('Use cutout'));
       button.click();
@@ -96,13 +101,13 @@ try {
     for (let i = 0; i < 20; i++) {
       result.useCutout = await evaluate(`(()=>({
         selected:document.querySelector('.view-grid .file-name')?.textContent?.trim(),
-        status:document.querySelector('.action-panel [role=status]')?.textContent?.trim()
+        status:document.querySelector('.studio-footer-status[role=status]')?.textContent?.trim()
       }))()`);
-      if (result.useCutout.selected === 'person-cutout.png') break;
+      if (result.useCutout.selected?.startsWith('person-cutout.png')) break;
       await pause(100);
     }
-    assert.equal(result.useCutout.selected, 'person-cutout.png', 'Use cutout did not select +Z');
-    assert.match(result.useCutout.status, /Person cutout selected for \+Z/);
+    assert.match(result.useCutout.selected || '', /^person-cutout\.png(?:\s·\s[\d,]+\s+px)?$/, 'Use cutout did not select Front');
+    assert.match(result.useCutout.status, /Person cutout selected for Front/);
   }
   console.log(JSON.stringify({ source: sourcePath, status, ...result }));
   if (!status.includes('Cutout ready')) process.exitCode = 1;

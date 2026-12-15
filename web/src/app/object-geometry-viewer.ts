@@ -18,7 +18,7 @@ export class ObjectGeometryViewer {
         vec3 n=vec3(cy*aNormal.x+sy*aNormal.z,aNormal.y,-sy*aNormal.x+cy*aNormal.z);
         n=vec3(n.x,cp*n.y-sp*n.z,sp*n.y+cp*n.z);
         vPosition=r;vLight=0.58+0.42*abs(dot(normalize(n),normalize(vec3(0.35,0.6,1.0))));
-        gl_Position=vec4((r.xy*uScale+uPan)/vec2(uAspect,1.0),r.z*uScale*0.35,1.0);}`;
+        gl_Position=vec4((r.xy*uScale+uPan)/vec2(uAspect,1.0),-r.z*uScale*0.35,1.0);}`;
     const fragment=`#version 300 es
       precision highp float;in float vLight;in vec3 vPosition;uniform vec3 uColor;uniform bool uUnlit,uFlatShading;out vec4 color;
       void main(){vec3 n=normalize(cross(dFdx(vPosition),dFdy(vPosition)));
@@ -77,11 +77,11 @@ export class ObjectGeometryViewer {
     gl.uniform1i(uniform('uFlatShading'),shading==='flat'?1:0);
     if(mode==='solid'||mode==='overlay'||mode==='wireframe'||mode==='adaptive'||mode==='region'){
       if(mode==='wireframe')gl.colorMask(false,false,false,false);
-      if(mode==='overlay'||mode==='adaptive'||mode==='region'){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);}
+      if(mode!=='solid'){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);}
       gl.uniform1i(uniform('uUnlit'),0);gl.uniform3f(uniform('uColor'),.67,.8,.9);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.indices);gl.drawElements(gl.TRIANGLES,this.faceIndices,gl.UNSIGNED_INT,0);
       if(mode==='wireframe')gl.colorMask(true,true,true,true);
-      if(mode==='overlay'||mode==='adaptive'||mode==='region')gl.disable(gl.POLYGON_OFFSET_FILL);
+      if(mode!=='solid')gl.disable(gl.POLYGON_OFFSET_FILL);
     }if(mode!=='solid'){
       if(mode==='region'||mode==='adaptive'&&zoom<2){const box=mode==='region'&&region?region:
         [width*.3,height*.25,width*.4,height*.5] as [number,number,number,number];
@@ -91,7 +91,9 @@ export class ObjectGeometryViewer {
         gl.enable(gl.SCISSOR_TEST);gl.scissor(left,height-bottom,Math.max(0,right-left),Math.max(0,bottom-top));
       }
       gl.uniform1i(uniform('uUnlit'),1);gl.uniform3f(uniform('uColor'),.3,.85,.92);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.wires);gl.drawElements(gl.LINES,this.wireIndices,gl.UNSIGNED_INT,0);}
+      gl.depthFunc(gl.LEQUAL);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.wires);gl.drawElements(gl.LINES,this.wireIndices,gl.UNSIGNED_INT,0);
+      gl.depthFunc(gl.LESS);}
     gl.disable(gl.SCISSOR_TEST);
     if(showNormals){gl.uniform1i(uniform('uUnlit'),1);gl.uniform3f(uniform('uColor'),1,.72,.22);
       gl.disableVertexAttribArray(1);gl.vertexAttrib3f(1,0,0,1);gl.bindBuffer(gl.ARRAY_BUFFER,this.normalLines);

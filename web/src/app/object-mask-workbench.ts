@@ -31,7 +31,7 @@ type MaskModule = { default(): Promise<unknown>; BrowserObjectMask: new(
       </div>
     }
     <div class="mask-settings">
-      <label>Step 1 view <select [(ngModel)]="sourceView">
+      <label>Step 1 view <select [(ngModel)]="sourceView" (ngModelChange)="changeView()">
         <option value="front">Front</option><option value="back">Back</option><option value="left">Left</option><option value="right">Right</option>
         @if (filteredBatch.length) { <optgroup label="Step 1 six-image handoff">@for (item of filteredBatch; track item.id) { <option [value]="item.id">Image {{ item.index }} · {{ item.file.name }}</option> }</optgroup> }
       </select></label>
@@ -52,6 +52,8 @@ type MaskModule = { default(): Promise<unknown>; BrowserObjectMask: new(
       <label><input type="radio" name="mask-brush" [value]="true" [(ngModel)]="paint" /> Add</label>
       <label><input type="radio" name="mask-brush" [value]="false" [(ngModel)]="paint" /> Remove</label>
     </div>
+    <button type="button" (click)="undo()" [disabled]="!brushStrokes.length">Undo brush</button>
+    <button type="button" (click)="resetMask()" [disabled]="!mask">Reset mask</button>
     <p role="status">{{status()}}</p>
     <canvas #preview (pointerdown)="correct($event)" aria-label="Object mask preview; click to correct binary mask"></canvas>
     <div class="mask-actions"><button type="button" (click)="download('binary')" [disabled]="!mask || mask.status() !== 'ready'">Download binary PNG</button><button type="button" (click)="download('soft')" [disabled]="!mask || mask.status() !== 'ready'">Download soft PNG</button></div>
@@ -86,7 +88,26 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
   private loadedView = '';
   private wasm: MaskModule | null = null;
   private loadRequest = 0;
-  private brushStrokes: Array<{x:number;y:number;radius:number;foreground:boolean}> = [];
+  protected brushStrokes: Array<{x:number;y:number;radius:number;foreground:boolean}> = [];
+
+  private readonly edits = new WeakMap<File, ReturnType<ObjectMaskWorkbench['snapshot']>>();
+  private snapshot() {
+    const {threshold, noiseArea, erode, dilate, open, close} = this;
+    return { threshold, noiseArea, erode, dilate, open, close, brushStrokes: [...this.brushStrokes] };
+  }
+  private defaults = this.snapshot();
+  protected changeView(): void {
+    this.resetLoadedState('Load the selected view to edit its mask.');
+    Object.assign(this, this.defaults, {brushStrokes: []});
+  }
+  protected undo(): void {
+    this.brushStrokes.pop();
+    this.process();
+  }
+  protected resetMask(): void {
+    Object.assign(this, this.defaults, {brushStrokes: []});
+    this.process();
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if ((changes['sourceFiles'] || changes['filteredBatch']) && this.loadedFile && this.selectedSource(this.loadedView) !== this.loadedFile) {
@@ -108,8 +129,6 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
     this.brushStrokes = [];
     if (this.preview) { this.preview.nativeElement.width = 0; this.preview.nativeElement.height = 0; }
     this.status.set(message);
-    const source = this.selectedSource();
-    if (source) this.maskReady.emit({view: this.sourceView, source, artifact: null});
   }
 
   protected loadSelectedSource(): void {
@@ -119,7 +138,8 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
   }
 
   private async loadFile(file: File, view: string): Promise<void> {
-    const request = ++this.loadRequest;
+    this.resetLoadedState('Loading mask…');
+    const request = this.loadRequest;
     let bitmap: ImageBitmap | undefined;
     try {
       const profile = resolveRamProfile(this.ramProfile);
@@ -128,27 +148,31 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
       const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
       const context = canvas.getContext('2d', {willReadFrequently:true}); if (!context) throw Error('Canvas unavailable.');
       context.drawImage(bitmap,0,0); const original = context.getImageData(0,0,canvas.width,canvas.height);
-      if (request !== this.loadRequest) return;
+      if (request !== this.loadRequest || this.selectedSource() !== file) return;
       this.original = original;
       this.loadedFile = file;
       this.loadedView = view;
-      this.maskReady.emit({ view, source: file, artifact: null });
-      this.mask?.free(); this.mask = null;
-      this.brushStrokes = [];
-      if (this.preview) this.preview.nativeElement.width = this.preview.nativeElement.height = 0;
+      const saved = this.edits.get(file);
+      Object.assign(this, saved ?? this.defaults, {brushStrokes: [...(saved?.brushStrokes ?? [])]});
       if (!this.wasm) {
         const moduleUrl = '/object-mask-wasm/object_mask_wasm.js';
-        this.wasm = await import(/* @vite-ignore */ moduleUrl) as MaskModule;
-        await this.wasm.default();
+        const module = await import(/* @vite-ignore */ moduleUrl) as MaskModule;
+        await module.default();
+        this.wasm = module;
       }
-      if (request === this.loadRequest) this.process();
+      if (request === this.loadRequest) this.process(!saved);
     } catch(error) { if (request === this.loadRequest) this.status.set(error instanceof Error ? error.message : String(error)); }
     finally { bitmap?.close(); }
   }
-  protected process(): void {
+  protected process(publish = true): void {
     if (!this.original || !this.wasm) return;
     if (this.selectedSource() !== this.loadedFile || this.sourceView !== this.loadedView) {
       this.status.set('The selected Step 1 view changed. Load it before adjusting the mask.');
+      return;
+    }
+    if (!Number.isInteger(this.threshold) || this.threshold < 0 || this.threshold > 255 ||
+        !Number.isInteger(this.noiseArea) || this.noiseArea < 1 || this.noiseArea > 10000) {
+      this.status.set('Use an integer threshold (0–255) and noise area (1–10000). Last mask retained.');
       return;
     }
     try {
@@ -157,12 +181,14 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
       this.mask?.free();
       this.mask = next;
       for (const stroke of this.brushStrokes) next.correct(stroke.x, stroke.y, stroke.radius, stroke.foreground);
-      this.updateStatus(); this.draw(); this.publishMask();
+      this.updateStatus(); this.draw();
+      if (publish) this.publishMask();
     } catch(error) { this.status.set(String(error)); }
   }
   private updateStatus(): void {
     if (!this.mask) return;
     if (this.mask.status() === 'segmentation_required') {this.status.set('Fully opaque image: background segmentation required.');return;}
+    if (this.mask.status() === 'empty') { this.status.set('Empty mask. Last accepted mask retained. Reset or undo to recover.'); return; }
     const bounds = JSON.parse(this.mask.bounds_json()) as {x:number;y:number;width:number;height:number}|null;
     this.status.set(`${this.mask.width()} × ${this.mask.height()} · ${this.mask.foreground()} foreground · ${this.mask.background()} background · ${this.mask.coverage().toFixed(2)}% coverage · ${this.mask.regions()} regions · bbox ${bounds ? `${bounds.x},${bounds.y} ${bounds.width}×${bounds.height}` : 'empty'}`);
   }
@@ -181,6 +207,9 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
   }
   protected correct(event: PointerEvent): void {
     if (!this.mask || this.mask.status()==='segmentation_required') return;
+    if (!Number.isInteger(this.radius) || this.radius < 0 || this.radius > 256) {
+      this.status.set('Brush radius must be an integer from 0 to 256.'); return;
+    }
     const rect=this.preview.nativeElement.getBoundingClientRect();
     const x=Math.floor((event.clientX-rect.left)*this.mask.width()/rect.width),y=Math.floor((event.clientY-rect.top)*this.mask.height()/rect.height);
     try {this.mask.correct(x,y,this.radius,this.paint);this.brushStrokes.push({x,y,radius:this.radius,foreground:this.paint});this.updateStatus();this.draw();this.publishMask();}catch(error){this.status.set(String(error));}
@@ -188,6 +217,7 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
   private publishMask(): void {
     if (!this.mask || !this.loadedFile || !this.loadedView || this.mask.status() !== 'ready'
       || this.selectedSource(this.loadedView) !== this.loadedFile) return;
+    this.edits.set(this.loadedFile, this.snapshot());
     const bytes = this.mask.binary_png();
     const file = new File([Uint8Array.from(bytes)], `${this.loadedView}-step-02-mask.png`, { type: 'image/png' });
     this.maskReady.emit({ view: this.loadedView, source: this.loadedFile, artifact: {
@@ -198,7 +228,7 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
   protected download(which:'binary'|'soft'): void {
     if(!this.mask || this.mask.status() !== 'ready')return; const bytes=which==='binary'?this.mask.binary_png():this.mask.soft_png();
     const blob=new Blob([Uint8Array.from(bytes)],{type:'image/png'});const url=URL.createObjectURL(blob);
-    const link=document.createElement('a');link.href=url;link.download=`object-${which}-mask.png`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const link=document.createElement('a');link.href=url;link.download=`${this.loadedView}-${which}-mask.png`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  ngOnDestroy(): void { this.mask?.free(); this.mask = null; }
+  ngOnDestroy(): void { ++this.loadRequest; this.mask?.free(); this.mask = null; }
 }

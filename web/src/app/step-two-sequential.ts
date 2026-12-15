@@ -5,7 +5,7 @@ import { RAM_LIMITS, fitImageDimensions, resolveRamProfile, type RamLimits, type
 
 type ViewName = 'front' | 'back' | 'right' | 'left';
 type Mask = { status(): string; foreground(): number; binary_png(): Uint8Array; free(): void };
-type MaskModule = { default(input: string): Promise<unknown>; BrowserObjectMask: new(
+type MaskModule = { default(): Promise<unknown>; BrowserObjectMask: new(
   rgba: Uint8Array, width: number, height: number, threshold: number, noise: number,
   erode: boolean, dilate: boolean, open: boolean, close: boolean) => Mask };
 type Result = { view: ViewName; pixels: number; colors: number; texture: number; maskUrl: string; imageUrl: string; width: number; height: number };
@@ -128,7 +128,7 @@ export class StepTwoSequential {
       if (phase === 'mask' && !this.module) {
         const url = '/object-mask-wasm/object_mask_wasm.js';
         const loaded = await import(/* @vite-ignore */ url) as MaskModule;
-        await loaded.default('/object-mask-wasm/object_mask_wasm_bg.wasm');
+        await loaded.default();
         this.module = loaded;
       }
       for (const view of this.views) {

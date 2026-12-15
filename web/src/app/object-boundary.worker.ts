@@ -9,7 +9,7 @@ type Boundary = {
   free(): void;
 };
 type BoundaryModule = {
-  default(input: string): Promise<unknown>;
+  default(): Promise<unknown>;
   BrowserBoundary: new (
     rgba: Uint8Array, binary: Uint8Array, soft: Uint8Array, segmentMap: Uint32Array,
     width: number, height: number, tolerance: number, minimumIou: number, maxBytes: number,
@@ -35,7 +35,7 @@ self.onmessage = async (event: MessageEvent<Request>) => {
     }
     const url = '/object-boundary-wasm/object_boundary_wasm.js';
     const module = await import(/* @vite-ignore */ url) as BoundaryModule;
-    await module.default('/object-boundary-wasm/object_boundary_wasm_bg.wasm');
+    await module.default();
     const start = performance.now();
     // The WASM contract validates matching foreground and extracts rings from the exact IDs.
     boundary = new module.BrowserBoundary(rgba, binary, soft, segmentMap, width, height,

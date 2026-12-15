@@ -1,0 +1,31 @@
+{
+  "record_id": "step-03-six-image-batch-browser-validation-2026-12-15",
+  "step_id": "03",
+  "module": "object_segmentation",
+  "kind": "verification",
+  "observed": [
+    "Step 3 now receives the six-image Step 2 handoff as selectable batch-1 through batch-6 sources.",
+    "Each batch source carries its same-size Step 2 binary and soft WASM mask into the local segmentation worker.",
+    "All six 512 x 768 images completed Advanced local segmentation with non-zero segment maps: 6321, 5789, 5789, 5281, 5111 and 4227 segments."
+  ],
+  "inferred": [
+    "The six-image browser path is now valid through Step 3 segmentation, with source and mask identity checks still active."
+  ],
+  "limitations": [
+    "This verifies local segmentation output and handoff identity; it does not yet wire the batch IDs into the Step 4 boundary workbench or calibrated volume camera contract.",
+    "Segment counts are geometric connected/color regions, not semantic body-part labels."
+  ],
+  "artifacts": [
+    { "path": "web/src/app/object-segmentation-workbench.ts", "role": "source" },
+    { "path": "web/src/app/app.ts", "role": "source" },
+    { "path": "web/src/app/app.html", "role": "source" },
+    { "path": "scripts/validate_step01_step02_batch_browser.mjs", "role": "test" }
+  ],
+  "evidence": [
+    { "command": "npm run build", "result": "pass: Angular application bundle generated; existing app.scss budget warning only" },
+    { "command": "node scripts/validate_step01_step02_batch_browser.mjs outputs/step-01/green-suit-8gb-six-png http://localhost:4200/", "result": "pass: 6/6 Step 1 masks, 6/6 Step 2 loads, 6/6 Step 3 Advanced segmentation outputs" },
+    { "command": "node scripts/core-mind-ledger.mjs validate", "result": "pass" }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-15"
+}

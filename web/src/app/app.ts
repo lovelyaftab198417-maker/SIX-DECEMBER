@@ -66,11 +66,11 @@ export class App implements OnDestroy {
     { title: 'Depth Estimation', tool: 'depth', note: 'Load a source image and optionally the exported Step 04 boundary JSON.' },
     { title: 'Volume Construction', tool: 'volume', note: 'Load depth and evidence in the existing volume workbench.' },
     { title: 'Geometry Generation', tool: 'geometry', note: 'Use the current Step 06 volume or load a saved volume and its metadata.' },
-    { title: 'Mesh Optimization', tool: 'geometry', note: 'Mesh quality and optimization budgets are configured inside the Geometry workbench.' },
-    { title: 'Surface Refinement', tool: null, note: 'No standalone Step 09 surface-refinement control is available in this checkout.' },
-    { title: 'UV Unwrapping', tool: 'uv', note: 'Load a Step 07 mesh and calibrated source views to build and bake a UV atlas.' },
-    { title: 'Texture Mapping', tool: 'uv', note: 'Bake surface texture from the calibrated source views into the UV atlas.' },
-    { title: 'Material & Render', tool: 'settings', note: 'Set material, camera, lighting and export values for the final render.' },
+    { title: 'UV Unwrapping', tool: 'uv', note: 'Use the validated Step 07 mesh and matching views to bake a texture atlas.' },
+    { title: 'Surface Refinement', tool: 'uv', note: 'Refine the textured surface while protecting sharp folds and UV seams.' },
+    { title: 'Mesh Optimization', tool: 'uv', note: 'Compact refined positions and preserve triangle order and per-corner UVs.' },
+    { title: 'Texture Mapping', tool: 'finish', note: 'Reproject camera colors onto the optimized mesh. Estimated colors are stored separately.' },
+    { title: 'Material & Render', tool: 'settings', note: 'Inspect the textured mesh under soft lighting and export the current view.' },
     { title: 'Final Output', tool: 'export', note: 'Generate and download the GLB using the existing local engine.' },
   ];
   private readonly sanitizer = inject(DomSanitizer);
@@ -96,6 +96,10 @@ export class App implements OnDestroy {
   protected readonly sidebarOpen = signal(true);
   protected readonly rightOpen = signal(true);
   protected readonly rightTab = signal<'controls' | 'settings'>('controls');
+  protected readonly uvReady = signal(false);
+  protected readonly surfaceStage = signal(0);
+  protected readonly mapped = signal(false);
+  protected readonly rendered = signal(false);
   protected readonly activeStep = signal(1);
   protected readonly reconstructFailed = signal(false);
   protected readonly currentStep = computed(() => this.studioSteps[this.activeStep() - 1]);
@@ -157,6 +161,7 @@ export class App implements OnDestroy {
     }
     this.projectName.set('Untitled project');
     this.imagePrompt = '';
+    this.volumePrompt = '';
     this.promptDraft.set('');
     this.composerMessage.set('');
     this.referenceViewId = '';
@@ -323,7 +328,12 @@ export class App implements OnDestroy {
       case 2: return Object.keys(this.stepMasks()).length > 0
         || (['quality', 'enhanced'].includes(this.processingMode) && Object.values(this.maskFiles()).some(Boolean));
       case 3: return Object.keys(this.currentSegments()).length > 0;
-      case 12:
+      case 6: return !!this.volumeState.current();
+      case 8: return this.uvReady();
+      case 9:
+      case 10: return this.surfaceStage()>=step;
+      case 11: return this.mapped();
+      case 12: return this.rendered();
       case 13: return !!this.resultUrl();
       default: return false;
     }
@@ -342,7 +352,7 @@ export class App implements OnDestroy {
     { label: 'Depth', detail: 'workbench', thumb: null, target: 5 },
     { label: 'Volume', detail: this.volumeState.current() ? 'volume loaded' : 'not run', thumb: null, target: 6 },
     { label: 'Mesh', detail: 'workbench', thumb: null, target: 7 },
-    { label: 'Texture', detail: 'workbench', thumb: null, target: 10 },
+    { label: 'Texture', detail: this.uvReady()?'atlas ready':'workbench', thumb: null, target: 8 },
     { label: 'Render', detail: this.resultUrl() ? 'GLB ready' : 'not run', thumb: null, target: 12 },
     { label: '3D World', detail: this.resultUrl() ? 'viewable' : 'empty', thumb: null, target: 'model' as const },
   ]);
@@ -470,6 +480,16 @@ export class App implements OnDestroy {
   });
   protected readonly sourceChannels = signal<Record<string, string>>({});
   protected readonly stepMasks = signal<ViewArtifacts<StepMaskArtifact>>({});
+  // Keep the original filter results for Step 2. Later stages share the edited mask.
+  protected readonly maskedBatch = computed(() => {
+    const masks = this.stepMasks();
+    return (this.stepOneFilterBatch()?.items ?? []).map(item => {
+      const mask = masks[item.id];
+      if (!mask || mask.source !== item.file) return item;
+      return { ...item, status: 'ready' as const, binaryFile: mask.file, softFile: null,
+        binary: mask.binary, soft: mask.soft };
+    });
+  });
   protected readonly segmentationMasks = computed(() => {
     const masks = { ...this.maskFiles() };
     for (const [id, artifact] of Object.entries(this.stepMasks())) {
@@ -479,7 +499,12 @@ export class App implements OnDestroy {
   });
   private readonly segmentArtifacts = signal<ViewArtifacts<SegmentArtifact>>({});
   protected readonly currentSegments = computed(() => {
-    const sources = this.files(), masks = this.segmentationMasks();
+    const sources = { ...this.files() } as Record<string, File | undefined>;
+    const masks = { ...this.segmentationMasks() } as Record<string, File | undefined>;
+    for (const item of this.maskedBatch()) {
+      sources[item.id] = item.file;
+      if (item.status === 'ready' && item.binaryFile) masks[item.id] = item.binaryFile;
+    }
     return Object.fromEntries(Object.entries(this.segmentArtifacts()).filter(([id, artifact]) =>
       artifact?.source === sources[id] && artifact?.maskFile === (masks[id] ?? null)));
   });
@@ -531,8 +556,11 @@ export class App implements OnDestroy {
   }
 
   protected onStep3Ready(event: { view: string; source: File; artifact: SegmentArtifact | null }): void {
-    if (this.files()[event.view] !== event.source) return;
-    if (event.artifact && event.artifact.maskFile !== (this.segmentationMasks()[event.view] ?? null)) return;
+    const batchItem = this.maskedBatch().find(item => item.id === event.view);
+    const expectedSource = this.files()[event.view] ?? batchItem?.file;
+    const expectedMask = this.segmentationMasks()[event.view] ?? (batchItem?.status === 'ready' ? batchItem.binaryFile : null);
+    if (expectedSource !== event.source) return;
+    if (event.artifact && event.artifact.maskFile !== expectedMask) return;
     const next = { ...this.currentSegments() };
     if (event.artifact) next[event.view] = event.artifact;
     else if (next[event.view]) delete next[event.view];
@@ -555,6 +583,16 @@ export class App implements OnDestroy {
   protected readonly status = signal('Add transparent PNG images from at least two different camera axes.');
   protected readonly serviceStatus = signal('Not checked');
   protected readonly resultUrl = signal<string | null>(null);
+  private localFinal?:Blob;
+  protected acceptFinal(blob:Blob|null){
+    if(!blob&&(!this.localFinal||this.resultBlob()!==this.localFinal))return;
+    if(this.resultUrl())URL.revokeObjectURL(this.resultUrl()!);
+    this.localFinal=blob??undefined;
+    this.resultBlob.set(blob);
+    this.resultUrl.set(blob?URL.createObjectURL(blob):null);
+    this.resultSummary.set(blob?'Step 12 textured surface · '+(blob.size/1048576).toFixed(2)+' MiB':'');
+    if(blob)this.status.set('Local GLB ready. Unmapped faces use neutral gray.');
+  }
   protected readonly resultBlob = signal<Blob | null>(null);
   protected readonly inspectorOpen = signal(false);
   protected readonly resultSummary = signal('');
@@ -802,6 +840,7 @@ export class App implements OnDestroy {
     this.resultUrl.set(null);
     this.resultBlob.set(null);
     this.resultSummary.set('');
+    this.uvReady.set(false);
     this.volumeState.clear();
     this.derivedRevision.update(value => value + 1);
   }
@@ -1123,8 +1162,9 @@ export class App implements OnDestroy {
   protected cancelReconstruction(): void {
     this.requestAbort?.abort();
   }
-  protected async generateReferenceImage(): Promise<void> {
-    const prompt = this.imagePrompt.trim();
+  protected volumePrompt = '';
+  protected async generateReferenceImage(description=this.imagePrompt): Promise<void> {
+    const prompt = description.trim();
     if (prompt.length < 3 || this.imageBusy()) return;
     this.imageBusy.set(true);
     this.imageStatus.set('Generating reference image...');

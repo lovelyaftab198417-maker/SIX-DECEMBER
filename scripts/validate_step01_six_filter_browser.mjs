@@ -135,6 +135,32 @@ try {
     await pause(250);
   }
   assert.match(step2Status, /512 × 768|foreground|coverage/);
+  if (process.argv.includes('--mask-review')) {
+    const readMask = "document.querySelector('.mask-panel [role=status]').textContent";
+    const switchMask = async index => {
+      await evaluate(`(()=>{
+        const select=document.querySelector('.mask-panel select');
+        select.value='batch-${index}';
+        select.dispatchEvent(new Event('change',{bubbles:true}));
+      })()`);
+      await waitFor("document.querySelector('.mask-panel canvas').width===0",'Clear previous preview');
+      await evaluate("document.querySelector('.mask-panel button').click()");
+      await waitFor(readMask+".includes('foreground')",'Load mask '+index);
+      return await evaluate(readMask);
+    };
+    await evaluate(`(()=>{
+      const canvas=document.querySelector('.mask-panel canvas'), rect=canvas.getBoundingClientRect();
+      if(!rect.width) throw Error('Mask preview hidden');
+      canvas.dispatchEvent(new PointerEvent('pointerdown',{clientX:rect.left+rect.width*.05,clientY:rect.top+rect.height*.05}));
+    })()`);
+    await waitFor(readMask+'!=='+JSON.stringify(step2Status),'Brush edit');
+    const edited=await evaluate(readMask);
+    for(let i=2;i<=6;i++) console.log(i,await switchMask(i));
+    assert.equal(await switchMask(1),edited);
+    await evaluate("[...document.querySelectorAll('.mask-panel button')].find(b=>b.textContent.includes('Undo brush')).click()");
+    await waitFor(readMask+'==='+JSON.stringify(step2Status),'Restore original mask');
+    console.log('PASS six masks, preview clearing, edit restoration and undo');
+  }
   console.log(JSON.stringify({ sourceDir, files, ...result, step2Status }));
   if (process.argv[4]) {
     await click('.studio-step');

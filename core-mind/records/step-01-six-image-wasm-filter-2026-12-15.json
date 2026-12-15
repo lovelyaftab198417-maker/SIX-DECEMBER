@@ -1,0 +1,33 @@
+{
+  "record_id": "step-01-six-image-wasm-filter-2026-12-15",
+  "step_id": "01",
+  "module": "object_image_input",
+  "kind": "implementation",
+  "observed": [
+    "Step 1 now accepts exactly six images for a dedicated local WASM pre-filter, converts them to PNG, applies the selected RAM profile, and aligns all six to one output dimension.",
+    "The batch filter runs the checked-in Rust object-mask WASM inside a worker and publishes per-image status, alpha coverage, bounds, binary mask bytes and mask PNG files for the Step 2 handoff.",
+    "Step 2 receives the six-image handoff and can load an individual filtered batch image through the existing Object Mask Engine while retaining the calibrated Front, Back, Left and Right reconstruction slots."
+  ],
+  "inferred": [
+    "The Step 1 input gate now catches mismatched PNG dimensions and alpha-mask problems before later reconstruction stages consume the selected six-image batch."
+  ],
+  "limitations": [
+    "The six files are a batch handoff and are not automatically assigned to six calibrated camera directions; the current reconstruction contract remains four named camera views.",
+    "Fully opaque sources are reported as segmentation_required by the object-agnostic WASM mask engine and are not falsely treated as already segmented."
+  ],
+  "artifacts": [
+    { "path": "web/src/app/step-one-wasm-filter.ts", "role": "source" },
+    { "path": "web/src/app/step-one-filter.worker.ts", "role": "source" },
+    { "path": "web/src/app/object-mask-workbench.ts", "role": "source" },
+    { "path": "web/src/app/app.ts", "role": "source" },
+    { "path": "web/src/app/app.html", "role": "source" },
+    { "path": "scripts/validate_step01_six_filter_browser.mjs", "role": "test" }
+  ],
+  "evidence": [
+    { "command": "npm run build", "result": "pass: Angular application bundle and step-one-filter-worker generated; existing app.scss budget warning only" },
+    { "command": "node scripts/validate_step01_six_filter_browser.mjs outputs/step-01/green-suit-8gb-six-png http://localhost:4200/", "result": "pass: 6/6 filtered, all 512x768, 6 masks ready, Step 2 WASM load reported 106339 foreground and 27.04% coverage" },
+    { "command": "node scripts/core-mind-ledger.mjs validate", "result": "pass" }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-15"
+}

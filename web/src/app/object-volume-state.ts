@@ -1,9 +1,10 @@
 import {Injectable,signal} from '@angular/core';
 
-export type SharedObjectVolume={bits:Uint8Array;metadata:string};
+import type {TextureSource} from './uv-input';
+export type SharedObjectVolume={bits:Uint8Array;metadata:string;sources?:readonly TextureSource[]};
 @Injectable({providedIn:'root'})
 export class ObjectVolumeState {
   readonly current=signal<SharedObjectVolume|null>(null);
-  set(bits:Uint8Array,metadata:string):void{this.current.set({bits,metadata});}
+  set(bits:Uint8Array,metadata:string,sources?:readonly TextureSource[]):void{this.current.set({bits,metadata,sources});}
   clear():void{this.current.set(null);}
 }

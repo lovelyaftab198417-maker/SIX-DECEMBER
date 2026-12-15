@@ -16,6 +16,13 @@ $workerToken = -join ((48..57) + (97..122) | Get-Random -Count 48 | ForEach-Obje
 
 $jobs = @(
     @{
+        Name = 'python-depth (8791)'
+        Port = 8791
+        File = "$root\.venv-unified\Scripts\python.exe"
+        Args = @('scripts\depth_service.py')
+        WorkDir = $root
+    },
+    @{
         Name = 'object-engine (8789)'
         Port = 8789
         File = "$root\target\debug\object-engine-service.exe"
@@ -60,7 +67,7 @@ foreach ($job in $jobs) {
 
 Write-Host ''
 Write-Host 'Ports:' -ForegroundColor Cyan
-foreach ($port in 4200, 8789, 8790, 8792) {
+foreach ($port in 4200, 8789, 8790, 8791, 8792) {
     $state = if (Test-Port $port) { 'UP' } else { 'starting...' }
     Write-Host "  $port : $state"
 }

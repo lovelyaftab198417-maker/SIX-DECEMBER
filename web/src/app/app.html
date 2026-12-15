@@ -265,14 +265,37 @@
   </section>
 
   <div [hidden]="activeTool() !== 'mask'"><app-object-mask-workbench [sourceFiles]="files()" [filteredBatch]="stepOneFilterBatch()?.items ?? []" [ramProfile]="ramProfile" (maskReady)="onStep2MaskReady($event)" /></div>
-  <div [hidden]="activeTool() !== 'segment'"><app-object-segmentation-workbench [sourceFiles]="files()" [sourceMasks]="segmentationMasks()" [stepMasks]="stepMasks()" (segmentsReady)="onStep3Ready($event)" /></div>
-  <div [hidden]="activeTool() !== 'boundary'"><app-object-boundary-workbench [sourceFiles]="files()" [sourceMasks]="segmentationMasks()" [segmentArtifacts]="currentSegments()" /></div>
+  <div [hidden]="activeTool() !== 'segment'"><app-object-segmentation-workbench [sourceFiles]="files()" [sourceMasks]="segmentationMasks()" [stepMasks]="stepMasks()" [filteredBatch]="maskedBatch()" (segmentsReady)="onStep3Ready($event)" /></div>
+  <div [hidden]="activeTool() !== 'boundary'"><app-object-boundary-workbench #boundaryStage [sourceFiles]="files()" [sourceMasks]="segmentationMasks()" [segmentArtifacts]="currentSegments()" [filteredBatch]="maskedBatch()" /></div>
   <!-- A revision change must discard worker state and downloads from the previous inputs. -->
   @for (revision of [derivedRevision()]; track 'derived-' + revision) {
-  <div [hidden]="activeTool() !== 'depth'"><app-object-depth-workbench /></div>
-  <div [hidden]="activeTool() !== 'volume'"><app-object-volume-workbench [ramProfile]="ramProfile" /></div>
-  <div [hidden]="activeTool() !== 'geometry'"><app-object-geometry-workbench [ramProfile]="ramProfile" /></div>
-  <div [hidden]="activeTool() !== 'uv'"><app-object-uv-workbench [ramProfile]="ramProfile" /></div>
+  <div [hidden]="activeTool() !== 'depth'"><app-object-depth-workbench #depthStage [boundaries]="boundaryStage.depthInputs()" [ramProfile]="ramProfile" [filteredBatch]="maskedBatch()" [segmentArtifacts]="currentSegments()" /></div>
+  <div [hidden]="activeTool() !== 'volume'"><app-object-volume-workbench [depths]="depthStage.outputs()" [ramProfile]="ramProfile">
+    <details>
+      <summary>Generate a synthetic reference</summary>
+      <p>Only your description goes to the image service. Charges may apply. The PNG stays separate from the volume.</p>
+      <label>Object and camera angle <input maxlength="1000" [(ngModel)]="volumePrompt" /></label>
+      <button type="button" [disabled]="imageBusy() || volumePrompt.trim().length<3" (click)="generateReferenceImage(volumePrompt)">Generate reference PNG</button>
+      <p>{{imageStatus()}}</p>
+      @if (generatedImageUrl(); as url) {
+        <img width="192" [src]="url" alt="Latest synthetic lab reference" />
+        <a [href]="url" download="synthetic-reference.png">Download synthetic PNG</a>
+      }
+    </details>
+  </app-object-volume-workbench></div>
+  <div [hidden]="activeTool() !== 'geometry'"><app-object-geometry-workbench #geometryStage [ramProfile]="ramProfile" /></div>
+  <div [hidden]="activeTool() !== 'uv'"><app-object-uv-workbench #uvStage [stage]="activeStep()" (surfaceChange)="surfaceStage.set($event)" [mesh]="geometryStage.uvMesh()" (readyChange)="uvReady.set($event)" [ramProfile]="ramProfile" /></div>
+  <div [hidden]="activeStep()!==11 && activeStep()!==12" data-finish>
+    @if(uvStage.finishInput();as source){
+      <app-object-uv-workbench [finish]="source" [mesh]="source.mesh" [ramProfile]="ramProfile"
+        [stage]="activeStep()===13?13:activeStep()===12?12:11" [roughness]="roughness" [metallic]="metallic"
+        (finalModel)="acceptFinal($event)" (exportError)="status.set($event)"
+        [light]="studioLightIntensity" [opacity]="opacity"
+        (readyChange)="mapped.set($event)" (renderChange)="rendered.set($event)" />
+    } @else {
+      <p>Complete Steps 08–10 to map the optimized mesh.</p>
+    }
+  </div>
   }
 
   <ng-template #referenceControls>
@@ -343,6 +366,7 @@
     <div>
       <p class="eyebrow">13 · EXPORT</p>
       <h2 id="export-title">Generate object GLB</h2>
+      @if(mapped()){<p>Step 12 surface export runs locally. Reconstruct object starts a separate reconstruction from the source images.</p>}
       @if (processingMode === 'fast') {
         <p class="note">Fast Mode uses the existing silhouette path. Hidden depth is inferred from object bounds.</p>
       } @else if (processingMode === 'quality') {

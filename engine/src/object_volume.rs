@@ -177,7 +177,7 @@ fn cross(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
         a[0] * b[1] - a[1] * b[0],
     ]
 }
-fn check_config(config: &VolumeConfig, _source_bytes: usize) -> Result<usize, String> {
+fn check_config(config: &VolumeConfig, source_bytes: usize) -> Result<(usize, u64), String> {
     let [x, y, z] = config.dimensions;
     let n = (x as usize)
         .checked_mul(y as usize)
@@ -201,7 +201,19 @@ fn check_config(config: &VolumeConfig, _source_bytes: usize) -> Result<usize, St
     {
         return Err("Invalid volume configuration".into());
     }
-    Ok(n)
+    // Occupancy bits, evidence, source and reprojection buffers, plus working space.
+    let cells = n as u64;
+    let estimate = (source_bytes as u64)
+        .checked_mul(3)
+        .and_then(|bytes| bytes.checked_add(cells.div_ceil(8) + cells + 1024 * 1024))
+        .ok_or("Volume memory estimate overflow")?;
+    if estimate > config.max_bytes as u64 {
+        return Err(format!(
+            "Volume needs an estimated {estimate} bytes; memory budget is {} bytes. Reduce the grid or increase the budget.",
+            config.max_bytes
+        ));
+    }
+    Ok((n, estimate))
 }
 fn check_view(view: &ObjectVolumeView) -> Result<(), String> {
     let n = (view.width as usize)
@@ -333,7 +345,7 @@ pub fn visual_hull(
             .checked_add(v.mask.len())
             .ok_or("Input size overflow")?;
     }
-    let n = check_config(config, source)?;
+    let (n, estimated_peak_bytes) = check_config(config, source)?;
     let start = clock_start();
     let mut bits = vec![0u8; (n + 7) / 8];
     let mut evidence = vec![0u8; n];
@@ -372,7 +384,7 @@ pub fn visual_hull(
         coordinate_system:"right_handed_x_right_y_up_z_depth_image_top_left".into(),dimensions:config.dimensions,
         bounds_min:config.bounds_min,bounds_max:config.bounds_max,occupied,observed_views:views.iter().map(|v|v.id.clone()).collect(),
         inferred_geometry:true,observed_empty_voxels:empty,inferred_occupied_voxels:occupied,unknown_voxels:unknown,
-        reprojection:Vec::new(),estimated_peak_bytes:((n+7)/8) as u64+source as u64*3+n as u64+1024*1024,
+        reprojection:Vec::new(),estimated_peak_bytes,
         elapsed_ms:0.0,limitations:vec!["Silhouette intersection constrains occupancy but cannot measure concavities or hidden surfaces.".into()]}};
     for (i, view) in views.iter().enumerate() {
         result
@@ -402,7 +414,7 @@ pub fn single_view(
     {
         return Err("Invalid aligned depth or validity".into());
     }
-    let n = check_config(config, pixels.checked_mul(6).ok_or("Input size overflow")?)?;
+    let (n, estimated_peak_bytes) = check_config(config, pixels.checked_mul(6).ok_or("Input size overflow")?)?;
     let start = clock_start();
     let mut bits = vec![0u8; (n + 7) / 8];
     let mut evidence = vec![0u8; n];
@@ -455,7 +467,7 @@ pub fn single_view(
         method:VolumeMode::SingleView,axis_order:"YXZ".into(),coordinate_system:"right_handed_x_right_y_up_z_depth_image_top_left".into(),
         dimensions:config.dimensions,bounds_min:config.bounds_min,bounds_max:config.bounds_max,occupied,observed_views:vec![view.id.clone()],
         inferred_geometry:true,observed_empty_voxels:empty,inferred_occupied_voxels:occupied,unknown_voxels:unknown,
-        reprojection:Vec::new(),estimated_peak_bytes:((n+7)/8) as u64+pixels as u64*18+n as u64+1024*1024,
+        reprojection:Vec::new(),estimated_peak_bytes,
         elapsed_ms:0.0,limitations:vec!["Symmetric thickness is inferred from one silhouette and a relative depth proxy; not physical depth.".into()]}};
     result
         .metadata
@@ -756,6 +768,11 @@ mod tests {
         let depth = vec![1.0; 256];
         let valid = vec![255; 256];
         let result = single_view(&v, &depth, &valid, &config(), None).unwrap();
+        let mut limited = config();
+        limited.max_bytes = result.metadata.estimated_peak_bytes as usize - 1;
+        assert!(matches!(single_view(&v, &depth, &valid, &limited, None), Err(e) if e.contains("memory budget")));
+        limited.max_bytes += 1;
+        assert!(single_view(&v, &depth, &valid, &limited, None).is_ok());
         assert_eq!(projection(&result, 2).unwrap(), m);
         assert!(result.metadata.inferred_geometry);
         assert_eq!(result.metadata.reprojection[0].iou, 1.0);
@@ -804,7 +821,7 @@ mod tests {
         assert!(result.metadata.reprojection.iter().all(|r| r.iou > 0.8));
         let mut low = config();
         low.max_bytes = 1;
-        assert!(visual_hull(&[a, b], &low, None).is_ok());
+        assert!(matches!(visual_hull(&[a, b], &low, None), Err(e) if e.contains("memory budget")));
     }
     #[test]
     fn rejects_invalid_camera_and_missing_view() {

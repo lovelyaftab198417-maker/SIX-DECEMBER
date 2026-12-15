@@ -107,9 +107,10 @@ def generate_object_depth(
     normalized = np.clip(distance / divisor, 0, 1).astype(np.float32)
     if normalization == "per_component_max":
         count, labels = cv2.connectedComponents(valid, connectivity=4)
-        for component in range(1, count):
-            selected = labels == component
-            normalized[selected] = distance[selected] / float(distance[selected].max())
+        maxima = np.zeros(count, dtype=np.float32)
+        np.maximum.at(maxima, labels, distance)
+        maxima[0] = 1
+        np.divide(distance, maxima[labels], out=normalized)
     normalized = np.power(normalized, gamma).astype(np.float32)
     normalized[valid == 0] = 0
     if smoothing:

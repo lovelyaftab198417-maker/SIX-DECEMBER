@@ -1,0 +1,31 @@
+{
+  "record_id": "step-05-six-image-batch-browser-validation-2026-12-15",
+  "step_id": "05",
+  "module": "object_depth",
+  "kind": "verification",
+  "observed": [
+    "Step 5 now exposes batch-1 through batch-6 from the Step 4 handoff and loads each source at 512 x 768 pixels.",
+    "The depth worker accepts the exact Step 2 binary/soft masks and Step 3 segment maps for a batch source instead of rebuilding a different mask or segment map.",
+    "All six mathematical distance-transform depth runs completed: valid pixels were 106339, 106359, 106359, 105936, 65317 and 64286, with WASM call times from 57.20 ms to 104.60 ms."
+  ],
+  "inferred": [
+    "The six-image browser path is now valid through Step 5 depth estimation with source, mask and segment-map handoff preserved."
+  ],
+  "limitations": [
+    "Depth output is a relative silhouette-derived thickness proxy; it does not measure physical depth or hidden surfaces.",
+    "Step 5 currently uses the validated mask and segment map; Step 4 boundary JSON remains an optional manual input and Step 6 volume has not yet been wired to these batch depth outputs."
+  ],
+  "artifacts": [
+    { "path": "web/src/app/object-depth-workbench.ts", "role": "source" },
+    { "path": "web/src/app/object-depth.worker.ts", "role": "source" },
+    { "path": "web/src/app/app.html", "role": "source" },
+    { "path": "scripts/validate_step01_step02_batch_browser.mjs", "role": "test" }
+  ],
+  "evidence": [
+    { "command": "npm run build", "result": "pass: Angular application bundle and depth worker generated; existing app.scss budget warning only" },
+    { "command": "node scripts/validate_step01_step02_batch_browser.mjs outputs/step-01/green-suit-8gb-six-png http://localhost:4200/", "result": "pass: 6/6 Step 1 masks, Step 2 loads, Step 3 segment maps, Step 4 boundary IoU 100% and Step 5 depth results" },
+    { "command": "node scripts/core-mind-ledger.mjs validate", "result": "pass" }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-15"
+}

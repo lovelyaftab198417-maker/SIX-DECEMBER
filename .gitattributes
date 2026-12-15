@@ -6,3 +6,8 @@ outputs/**/*.tflite filter=lfs diff=lfs merge=lfs -text
 outputs/**/*.wasm filter=lfs diff=lfs merge=lfs -text
 outputs/**/*.ply filter=lfs diff=lfs merge=lfs -text
 outputs/**/*.npz filter=lfs diff=lfs merge=lfs -text
+
+# Keep SHA-256 evidence in core-mind/training/examples stable on Windows checkouts.
+scripts/test_depth_cross_reference.py text eol=lf
+engine/src/object_mask.rs text eol=lf
+engine/src/object_depth.rs text eol=lf

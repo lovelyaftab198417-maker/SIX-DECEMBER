@@ -1,6 +1,9 @@
 //! Direct browser WebAssembly ABI for the Step 08 UV/texture stage.
 //! Mirrors the geometry/volume WASM crates: typed little-endian buffers in,
 //! numbered output buffers out. Inputs are allocated by uv_alloc.
+mod estimate;
+mod polish;
+mod visibility;
 use object_engine_core::object_uv::{
     ObjectTextureView, ObjectUvConfig, generate_object_uv_quality_cancellable,
 };
@@ -23,6 +26,7 @@ struct Output {
     report: Vec<u8>,
     uvs: Vec<u8>,
     atlas_png: Vec<u8>,
+    estimated_png: Vec<u8>,
     islands: Vec<u8>,
 }
 static LAST: Mutex<Option<Output>> = Mutex::new(None);
@@ -101,6 +105,14 @@ fn process(
         normals: Vec::new(),
         evidence: mesh_evidence,
     };
+    if mesh
+        .faces
+        .iter()
+        .flatten()
+        .any(|&i| i as usize >= mesh.vertices.len())
+    {
+        return Err("UV face index outside mesh".into());
+    }
     mesh.recompute_normals();
     mesh.validate()?;
 
@@ -127,9 +139,25 @@ fn process(
     }
     let config: ObjectUvConfig = serde_json::from_slice(config_bytes).map_err(|e| e.to_string())?;
     CANCEL.store(false, std::sync::atomic::Ordering::Relaxed);
-    let result = generate_object_uv_quality_cancellable(&mesh, &views, config, &CANCEL)
+    #[derive(Deserialize, Default)]
+    #[serde(default)]
+    struct Options {
+        polish_seams: bool,
+        compact_report: bool,
+        recheck_visibility: bool,
+        estimate_gaps: bool,
+    }
+    let options: Options = serde_json::from_slice(config_bytes).map_err(|e| e.to_string())?;
+    let tile = config.tile_size as usize;
+    let mut result = generate_object_uv_quality_cancellable(&mesh, &views, config, &CANCEL)
         .map_err(|e| e.to_string())?;
 
+    let recovery = options
+        .recheck_visibility
+        .then(|| visibility::recover(&mesh, &views, &mut result, tile));
+    let integrity = object_engine_core::object_uv_seams::validate_object_uv_result(&mesh, &result)?;
+    let seam_stats = (options.polish_seams && views.len() > 1)
+        .then(|| polish::reconcile(&mesh, &mut result, tile));
     let mut uvs = Vec::with_capacity(result.face_corner_uvs.len() * 24);
     for face in &result.face_corner_uvs {
         for uv in face {
@@ -137,10 +165,36 @@ fn process(
             uvs.extend_from_slice(&uv[1].to_le_bytes());
         }
     }
-    let report = serde_json::to_vec(&result.report).map_err(|e| e.to_string())?;
-    let islands = serde_json::to_vec(&result.islands).map_err(|e| e.to_string())?;
+    let mut summary = serde_json::to_value(&result.report).map_err(|e| e.to_string())?;
+    summary["integrity"] = serde_json::json!(integrity);
+    summary["seam_polish"] = serde_json::json!(seam_stats);
+    summary["tile_size"] = serde_json::json!(tile);
+    summary["visibility_recheck"] = serde_json::json!(recovery);
     let atlas_png = result.png()?;
+    let mut estimated_png = Vec::new();
+    if options.estimate_gaps
+        && result.report.projected_faces > 0
+        && result.report.unobserved_faces > 0
+    {
+        let filled = estimate::fill(&mesh, &mut result, tile);
+        if filled > 0 {
+            estimated_png = result.png()?;
+        }
+        summary["estimated_preview"] = serde_json::json!({
+            "inferred_faces":filled,
+            "remaining_blank":result.report.unobserved_faces-filled,
+            "max_edge_hops":estimate::HOPS
+        });
+    }
+    let report = serde_json::to_vec(&summary).map_err(|e| e.to_string())?;
+    // The UI needs the count only. Preserve the full island ABI for existing consumers.
+    let islands = if options.compact_report {
+        Vec::new()
+    } else {
+        serde_json::to_vec(&result.islands).map_err(|e| e.to_string())?
+    };
     Ok(Output {
+        estimated_png,
         report,
         uvs,
         atlas_png,
@@ -229,6 +283,7 @@ fn output(kind: u32, f: impl FnOnce(&[u8]) -> usize) -> usize {
         1 => f(&out.uvs),
         2 => f(&out.atlas_png),
         3 => f(&out.islands),
+        5 => f(&out.estimated_png),
         _ => 0,
     }
 }

@@ -1,0 +1,41 @@
+{
+  "record_id": "step-01-8gb-six-png-browser-validation-2026-12-15",
+  "step_id": "01",
+  "module": "object_image_input",
+  "kind": "verification",
+  "observed": [
+    "Six selected green-suit Step 1 PNGs were normalized to one 512 x 768 RGBA size, 393216 pixels per view, within the 8 GB profile limits of 2000000 pixels and 1448 pixels on the longest side.",
+    "The current browser cutout flow accepted the prepared 512 x 768 PNG, reported foreground and background alpha pixels, and selected the result for Front with the 393216-pixel display.",
+    "The browser validator now targets the current localhost:4200 Angular UI and current Front/footer status selectors."
+  ],
+  "inferred": [
+    "The six-image handoff is ready for Step 1 input processing at the selected 8 GB pixel budget."
+  ],
+  "limitations": [
+    "This verifies PNG dimensions, alpha handoff and current browser selection; it does not certify semantic image quality or hidden geometry.",
+    "The six files are the selected Step 1 source, cutout and generated-view variants; synthetic Top/Bottom renders are not included as original inputs."
+  ],
+  "artifacts": [
+    { "path": "web/src/app/input-to-png.ts", "role": "source" },
+    { "path": "web/src/app/person-cutout.ts", "role": "source" },
+    { "path": "scripts/validate_step01_cutout_browser.mjs", "role": "test" },
+    { "path": "outputs/step-01/green-suit-8gb-six-png/confident-man-green-suit-browser-cutout.png", "role": "output" },
+    { "path": "outputs/step-01/green-suit-8gb-six-png/green-suit-768-browser-cutout.png", "role": "output" },
+    { "path": "outputs/step-01/green-suit-8gb-six-png/green-suit-768-source.png", "role": "output" },
+    { "path": "outputs/step-01/green-suit-8gb-six-png/green-suit-ai-back-768.png", "role": "output" },
+    { "path": "outputs/step-01/green-suit-8gb-six-png/green-suit-ai-left-768.png", "role": "output" },
+    { "path": "outputs/step-01/green-suit-8gb-six-png/green-suit-ai-right-768.png", "role": "output" }
+  ],
+  "evidence": [
+    {
+      "command": "node scripts/validate_step01_cutout_browser.mjs outputs/step-01/green-suit-8gb-six-png/confident-man-green-suit-browser-cutout.png http://localhost:4200/",
+      "result": "pass: 512x768 preview, foreground 106339, background 286877, selected Front at 393216 pixels"
+    },
+    {
+      "command": "Pillow verification of outputs/step-01/green-suit-8gb-six-png",
+      "result": "pass: 6 PNG files, all 512x768 RGBA"
+    }
+  ],
+  "model_training": false,
+  "recorded_at": "2026-12-15"
+}

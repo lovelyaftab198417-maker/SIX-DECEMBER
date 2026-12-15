@@ -21,10 +21,10 @@ self.onmessage=async(event:MessageEvent<Run>)=>{if(event.data.type!=='run')retur
     const code=wasm.uv_run(ptrs[0],data[0].length,ptrs[1],data[1].length,
       data[2].length?ptrs[2]:0,data[2].length,ptrs[3],data[3].length,ptrs[4],data[4].length,ptrs[5],data[5].length);
     if(code!==0){const raw=new TextDecoder().decode(take(wasm,4));throw Error(raw||'UV processing failed.');}
-    const report=new TextDecoder().decode(take(wasm,0)),uvs=take(wasm,1),atlasPng=take(wasm,2),islandsJson=new TextDecoder().decode(take(wasm,3));
-    self.postMessage({type:'result',report,uvs,islandsJson,atlasPng,elapsedMs:performance.now()-started,
+    const report=new TextDecoder().decode(take(wasm,0)),uvs=take(wasm,1),atlasPng=take(wasm,2),estimatedPng=take(wasm,5);
+    self.postMessage({type:'result',report,uvs,atlasPng,estimatedPng,elapsedMs:performance.now()-started,
       wasmLinearBytes:wasm.memory.buffer.byteLength},
-      {transfer:[uvs.buffer,atlasPng.buffer]});
+      {transfer:[uvs.buffer,atlasPng.buffer,estimatedPng.buffer]});
   }catch(error){self.postMessage({type:'error',message:String(error)});}finally{
     if(wasm)for(const item of allocated)wasm.uv_dealloc(item.ptr,item.len);}
 };
