@@ -2,13 +2,14 @@ import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Outpu
 import { FormsModule } from '@angular/forms';
 import type { StepMaskArtifact } from './reconstruction-artifacts';
 import { RAM_LIMITS, fitImageToRamProfile, resolveRamProfile, type RamProfile } from './ram-profile';
+import type { StepOneFilterResult } from './step-one-wasm-filter';
 
 type Mask = {
   width(): number; height(): number; status(): string; foreground(): number; background(): number;
   regions(): number; coverage(): number; bounds_json(): string; soft(): Uint8Array; binary(): Uint8Array;
   soft_png(): Uint8Array; binary_png(): Uint8Array; correct(x:number,y:number,radius:number,foreground:boolean):void; free():void;
 };
-type MaskModule = { default(input?: string | URL): Promise<unknown>; BrowserObjectMask: new(
+type MaskModule = { default(): Promise<unknown>; BrowserObjectMask: new(
   rgba:Uint8Array,width:number,height:number,threshold:number|undefined,noiseArea:number|undefined,
   erode:boolean,dilate:boolean,open:boolean,close:boolean)=>Mask };
 
@@ -18,10 +19,24 @@ type MaskModule = { default(input?: string | URL): Promise<unknown>; BrowserObje
   <section class="mask-panel" aria-labelledby="mask-title">
     <p class="eyebrow">STEP 02 · LOCAL WASM</p><h2 id="mask-title">Object Mask Engine</h2>
     <p>Choose a Step 1 view to inspect its alpha channel. Fully opaque images need an aligned foreground mask in Step 3.</p>
+    @if (filteredBatch.length) {
+      <div class="mask-handoff" data-step-two-handoff>
+        <strong>Step 1 WASM handoff: {{ filteredBatch.length }} filtered images</strong>
+        <span>All six are {{ filteredBatch[0].width }} × {{ filteredBatch[0].height }} px PNG files.</span>
+        <div class="batch-list">
+          @for (item of filteredBatch; track item.id) {
+            <span>{{ item.index }} · {{ item.status === 'ready' ? 'mask ready' : item.status === 'segmentation_required' ? 'needs segmentation' : item.status }}</span>
+          }
+        </div>
+      </div>
+    }
     <div class="mask-settings">
-      <label>Step 1 view <select [(ngModel)]="sourceView"><option value="front">Front</option><option value="back">Back</option><option value="left">Left</option><option value="right">Right</option></select></label>
-      <button type="button" (click)="loadSelectedSource()" [disabled]="!sourceFiles[sourceView]">Load selected view</button>
-      <span>{{sourceFiles[sourceView]?.name || 'Choose this view in Step 1 first'}}</span>
+      <label>Step 1 view <select [(ngModel)]="sourceView">
+        <option value="front">Front</option><option value="back">Back</option><option value="left">Left</option><option value="right">Right</option>
+        @if (filteredBatch.length) { <optgroup label="Step 1 six-image handoff">@for (item of filteredBatch; track item.id) { <option [value]="item.id">Image {{ item.index }} · {{ item.file.name }}</option> }</optgroup> }
+      </select></label>
+      <button type="button" (click)="loadSelectedSource()" [disabled]="!selectedSource()">Load selected view</button>
+      <span>{{selectedSource()?.name || 'Choose this view in Step 1 first'}}</span>
     </div>
     <div class="mask-settings">
       <label>Alpha threshold {{threshold}} <input type="range" min="0" max="255" [(ngModel)]="threshold" (change)="process()" /></label>
@@ -46,6 +61,8 @@ type MaskModule = { default(input?: string | URL): Promise<unknown>; BrowserObje
     .mask-settings{display:flex;flex-wrap:wrap;gap:20px;margin:18px 0;color:#5b6478;align-items:center}
     .mask-settings label{display:flex;align-items:center;gap:8px}
     .mask-settings input[type=number]{width:76px}
+    .mask-handoff{display:grid;gap:7px;border:1px solid #cde7d8;border-radius:12px;padding:12px;background:#f4fbf6;color:#177245}
+    .mask-handoff span{font-size:.88rem;color:#4c6c59}.batch-list{display:flex;flex-wrap:wrap;gap:7px}.batch-list span{border:1px solid #cde7d8;border-radius:999px;padding:3px 8px;background:#fff}
     canvas{display:block;max-width:100%;max-height:640px;background:repeating-conic-gradient(#d8dcea 0% 25%,#f5f6fc 0% 50%) 50%/20px 20px;image-rendering:pixelated;touch-action:none}
     .mask-actions{display:flex;gap:12px;margin-top:18px}
     button{background:linear-gradient(135deg,#ffad42,#e65a00);border:0;border-radius:8px;padding:10px;color:#fff;cursor:pointer;font-weight:700}
@@ -56,6 +73,7 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
   @ViewChild('preview') preview!: ElementRef<HTMLCanvasElement>;
   @Output() maskReady = new EventEmitter<{ view: string; source: File; artifact: StepMaskArtifact | null }>();
   @Input() sourceFiles: Record<string, File | undefined> = {};
+  @Input() filteredBatch: readonly StepOneFilterResult[] = [];
   @Input() ramProfile: RamProfile = 'auto';
   protected sourceView = 'front';
   protected status = signal('Choose a local image.');
@@ -71,13 +89,17 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
   private brushStrokes: Array<{x:number;y:number;radius:number;foreground:boolean}> = [];
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['sourceFiles'] && this.loadedFile && this.sourceFiles[this.loadedView] !== this.loadedFile) {
+    if ((changes['sourceFiles'] || changes['filteredBatch']) && this.loadedFile && this.selectedSource(this.loadedView) !== this.loadedFile) {
       this.resetLoadedState('The Step 1 source changed. Load the new view before editing the mask.');
     }
     if (changes['ramProfile'] && !changes['ramProfile'].firstChange && this.loadedFile) {
-      const source = this.sourceFiles[this.loadedView];
+      const source = this.selectedSource(this.loadedView);
       if (source) void this.loadFile(source, this.loadedView);
     }
+  }
+
+  protected selectedSource(view = this.sourceView): File | undefined {
+    return this.sourceFiles[view] ?? this.filteredBatch.find(item => item.id === view)?.file;
   }
 
   private resetLoadedState(message: string): void {
@@ -86,12 +108,12 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
     this.brushStrokes = [];
     if (this.preview) { this.preview.nativeElement.width = 0; this.preview.nativeElement.height = 0; }
     this.status.set(message);
-    const source = this.sourceFiles[this.sourceView];
+    const source = this.selectedSource();
     if (source) this.maskReady.emit({view: this.sourceView, source, artifact: null});
   }
 
   protected loadSelectedSource(): void {
-    const file = this.sourceFiles[this.sourceView];
+    const file = this.selectedSource();
     if (!file) { this.status.set('Choose this view in Step 1 first.'); return; }
     void this.loadFile(file, this.sourceView);
   }
@@ -117,7 +139,7 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
       if (!this.wasm) {
         const moduleUrl = '/object-mask-wasm/object_mask_wasm.js';
         this.wasm = await import(/* @vite-ignore */ moduleUrl) as MaskModule;
-        await this.wasm.default('/object-mask-wasm/object_mask_wasm_bg.wasm');
+        await this.wasm.default();
       }
       if (request === this.loadRequest) this.process();
     } catch(error) { if (request === this.loadRequest) this.status.set(error instanceof Error ? error.message : String(error)); }
@@ -125,7 +147,7 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
   }
   protected process(): void {
     if (!this.original || !this.wasm) return;
-    if (this.sourceFiles[this.sourceView] !== this.loadedFile || this.sourceView !== this.loadedView) {
+    if (this.selectedSource() !== this.loadedFile || this.sourceView !== this.loadedView) {
       this.status.set('The selected Step 1 view changed. Load it before adjusting the mask.');
       return;
     }
@@ -165,7 +187,7 @@ export class ObjectMaskWorkbench implements OnChanges, OnDestroy {
   }
   private publishMask(): void {
     if (!this.mask || !this.loadedFile || !this.loadedView || this.mask.status() !== 'ready'
-      || this.sourceFiles[this.loadedView] !== this.loadedFile) return;
+      || this.selectedSource(this.loadedView) !== this.loadedFile) return;
     const bytes = this.mask.binary_png();
     const file = new File([Uint8Array.from(bytes)], `${this.loadedView}-step-02-mask.png`, { type: 'image/png' });
     this.maskReady.emit({ view: this.loadedView, source: this.loadedFile, artifact: {

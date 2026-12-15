@@ -1,5 +1,6 @@
-import { Component, OnDestroy, afterNextRender, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, ViewChild, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { DomSanitizer, type SafeHtml } from '@angular/platform-browser';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ObjectMaskWorkbench } from './object-mask-workbench';
 import { ObjectSegmentationWorkbench } from './object-segmentation-workbench';
@@ -10,9 +11,10 @@ import { ObjectGeometryWorkbench } from './object-geometry-workbench';
 import { ObjectUvWorkbench } from './object-uv-workbench';
 import { ObjectGlbInspector } from './object-glb-inspector';
 import { ObjectVolumeState } from './object-volume-state';
-import { readStudioProject, writeStudioProject } from './studio-project';
+import type { StepOneJob } from './step-one-job';
 import type { SegmentArtifact, StepMaskArtifact, ViewArtifacts } from './reconstruction-artifacts';
 import { RAM_LIMITS, RAM_PROFILE_KEYS, detectMemoryGiB, fitImageToRamProfile, resolveRamProfile, resizePngTo, type RamProfile } from './ram-profile';
+import { StepOneWasmFilter, type StepOneFilterBatch } from './step-one-wasm-filter';
 
 type Axis = [number, number, number];
 type ObjectCamera = { id: string; label: string; axis: number; horizontal: Axis; vertical: Axis; outward: Axis };
@@ -33,12 +35,15 @@ function projectionRange(axis: Axis, bounds: { min: Axis; max: Axis }): [number,
 }
 
 @Component({
-  imports: [FormsModule, ObjectMaskWorkbench, ObjectSegmentationWorkbench, ObjectBoundaryWorkbench, ObjectDepthWorkbench, ObjectVolumeWorkbench, ObjectGeometryWorkbench, ObjectUvWorkbench, ObjectGlbInspector],
+  imports: [FormsModule, NgTemplateOutlet, ObjectMaskWorkbench, ObjectSegmentationWorkbench, ObjectBoundaryWorkbench, ObjectDepthWorkbench, ObjectVolumeWorkbench, ObjectGeometryWorkbench, ObjectUvWorkbench, ObjectGlbInspector, StepOneWasmFilter],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App implements OnDestroy {
+  @ViewChild(StepOneWasmFilter) private stepOneFilterComponent?: StepOneWasmFilter;
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private restoreJob?: StepOneJob;
   protected readonly pixelProfiles = Object.entries(RAM_LIMITS);
   protected readonly ramProfileRows = RAM_PROFILE_KEYS.map(key => {
     const limits = RAM_LIMITS[key];
@@ -120,12 +125,12 @@ export class App implements OnDestroy {
 
   protected get projectLocked(): boolean {
     return this.busy() || this.projectBusy() || this.inputBusy() > 0 || this.profileBusy()
-      || this.cutoutBusy() || this.webpageImageBusy() || this.imageBusy();
+      || this.cutoutBusy() || this.webpageImageBusy() || this.imageBusy() || this.stepOneFilterBusy();
   }
 
   protected newProject(): void {
     if (this.projectLocked) return;
-    if ((this.selectedCount() || this.imagePrompt.trim()) && !window.confirm('Start a new project? Save this project first if you want to keep it.')) return;
+    if ((this.selectedCount() || this.stepOneFilterBatch() || this.imagePrompt.trim()) && !window.confirm('Start a new project? This clears the current views and any filtered batch.')) return;
     this.clearProject();
     this.status.set('New project. Import an image to get started.');
   }
@@ -138,16 +143,24 @@ export class App implements OnDestroy {
     this.rawFiles.set({});
     this.originalFiles.set({});
     this.files.set({});
+    this.stepOneFilterBatch.set(null);
+    this.stepOneFilterBusy.set(false);
+    this.stepOneFilterComponent?.clear();
     this.maskFiles.set({});
     this.rawMaskFiles.set({});
     this.stepMasks.set({});
     this.segmentArtifacts.set({});
     this.pixelCounts.set({});
+    for (const view of cameraViews) {
+      delete this.viewDims[view.id];
+      delete this.sourceDims[view.id];
+    }
     this.projectName.set('Untitled project');
     this.imagePrompt = '';
     this.promptDraft.set('');
     this.composerMessage.set('');
     this.referenceViewId = '';
+    this.referenceLengthMetres = this.referenceUncertaintyMetres = null;
     this.refreshReferencePreview();
     this.inputMode = 'multi';
     this.processingMode = 'fast';
@@ -178,15 +191,17 @@ export class App implements OnDestroy {
     if (this.projectLocked) return;
     this.projectBusy.set(true);
     try {
+      const { writeStudioProject } = await import('./studio-project');
       await writeStudioProject({
         name: this.projectName(), prompt: this.imagePrompt, mode: this.processingMode, inputMode: this.inputMode, ram: this.ramProfile,
         dimensions: [this.width, this.height, this.depth], detail: this.detail,
         color: this.color, roughness: this.roughness, metallic: this.metallic, opacity: this.opacity,
         reference: this.referenceViewId ? {
+          size: this.viewDims[this.referenceViewId],
           view: this.referenceViewId, points: [this.referenceStartX, this.referenceStartY, this.referenceEndX, this.referenceEndY],
           length: this.referenceLengthMetres, uncertainty: this.referenceUncertaintyMetres,
         } : undefined,
-      }, this.originalFiles(), this.rawMaskFiles());
+      }, this.originalFiles(), this.rawMaskFiles(), this.stepOneFilterBatch()?.items.map(item => item.source));
       this.status.set('Project file prepared for download.');
     } catch (error) {
       this.status.set(error instanceof Error ? error.message : 'Project could not be saved.');
@@ -200,6 +215,7 @@ export class App implements OnDestroy {
     if (!file || this.projectLocked) return;
     this.projectBusy.set(true);
     try {
+      const { readStudioProject } = await import('./studio-project');
       const project = await readStudioProject(file);
       const loaded = await Promise.all(project.views.map(async ({ id, source, mask }) => {
         const prepared = await this.prepareStudioSource(source, project.settings.ram);
@@ -212,8 +228,15 @@ export class App implements OnDestroy {
         if (aligned.size > 4 * 1024 * 1024) throw new Error(`Saved ${id} aligned mask exceeds 4 MB.`);
         return {id, source, prepared, mask, aligned};
       }));
-      this.clearProject();
+      // Decode and validate a saved batch before replacing the current project.
       const settings = project.settings;
+      let batch: StepOneFilterBatch | null = null;
+      if (project.batch) {
+        const { StepOneJob } = await import('./step-one-job');
+        this.restoreJob = new StepOneJob();
+        batch = await this.restoreJob.run(project.batch, settings.ram);
+      }
+      this.clearProject();
       this.projectName.set(settings.name);
       this.imagePrompt = settings.prompt;
       this.promptDraft.set(settings.prompt);
@@ -237,18 +260,23 @@ export class App implements OnDestroy {
       if (settings.reference) {
         this.referenceViewId = settings.reference.view;
         this.refreshReferencePreview();
-        [this.referenceStartX, this.referenceStartY, this.referenceEndX, this.referenceEndY] = settings.reference.points;
+        this.restoreReferencePoints(settings.reference.points, settings.reference.size);
         this.referenceLengthMetres = settings.reference.length;
         this.referenceUncertaintyMetres = settings.reference.uncertainty;
       }
-      if (loaded[0]) {
+      if (batch) {
+        this.selectStudioStep(1);
+        // clearProject replaces the workbenches. Attach previews to the new instance.
+        this.changeDetector.detectChanges();
+        this.stepOneFilterComponent!.restoreBatch(batch);
+      } else if (loaded[0]) {
         this.importView.set(loaded[0].id);
         this.openStudioPage('input');
       }
-      this.status.set(`Opened ${settings.name} · ${loaded.length} source views.`);
+      this.status.set(`Opened ${settings.name} · ${this.inputSummary()}.`);
     } catch (error) {
       this.status.set(error instanceof Error ? error.message : 'Project could not be opened.');
-    } finally { this.projectBusy.set(false); }
+    } finally { this.restoreJob = undefined; this.projectBusy.set(false); }
   }
 
   protected selectStudioStep(step: number): void {
@@ -266,6 +294,10 @@ export class App implements OnDestroy {
   }
 
   protected openStudioPage(page: 'world' | 'model' | 'input' | 'clip' | 'workbench' | 'compare' | 'metrics' | 'logs' | 'history'): void {
+    if (page === 'input' && !this.inputPreview() && this.stepOneFilterBatch()) {
+      this.selectStudioStep(1);
+      return;
+    }
     this.studioPage.set(page);
     if (page === 'model') this.inspectorOpen.set(true);
   }
@@ -278,6 +310,7 @@ export class App implements OnDestroy {
   };
 
   protected stepStatus(step: number): 'pending' | 'done' | 'running' | 'failed' | 'active' {
+    if (step === 1 && this.stepOneFilterBusy()) return 'running';
     if (this.busy() && step === 13) return 'running';
     if (this.reconstructFailed() && step === 13) return 'failed';
     const done = this.stepDone(step);
@@ -286,7 +319,7 @@ export class App implements OnDestroy {
 
   private stepDone(step: number): boolean {
     switch (step) {
-      case 1: return this.selectedCount() > 0;
+      case 1: return this.selectedCount() > 0 || !!this.stepOneFilterBatch();
       case 2: return Object.keys(this.stepMasks()).length > 0
         || (['quality', 'enhanced'].includes(this.processingMode) && Object.values(this.maskFiles()).some(Boolean));
       case 3: return Object.keys(this.currentSegments()).length > 0;
@@ -302,7 +335,7 @@ export class App implements OnDestroy {
   });
 
   protected readonly pipelineStages = computed(() => [
-    { label: 'Input', detail: `${this.selectedCount()} view${this.selectedCount() === 1 ? '' : 's'}`, thumb: this.viewThumbs()[this.importView()] ?? Object.values(this.viewThumbs()).find(Boolean) ?? null, target: 'input' as const },
+    { label: 'Input', detail: this.inputSummary(), thumb: this.viewThumbs()[this.importView()] ?? Object.values(this.viewThumbs()).find(Boolean) ?? this.stepOneFilterBatch()?.items[0]?.previewUrl ?? null, target: 'input' as const },
     { label: 'Mask', detail: this.maskPreview() ? 'aligned mask loaded' : 'no mask', thumb: this.maskPreview(), target: 2 },
     { label: 'Segments', detail: Object.keys(this.currentSegments()).length ? `${Object.keys(this.currentSegments()).length} view${Object.keys(this.currentSegments()).length === 1 ? '' : 's'}` : 'not run', thumb: null, target: 3 },
     { label: 'Boundary', detail: 'workbench', thumb: null, target: 4 },
@@ -329,7 +362,7 @@ export class App implements OnDestroy {
   protected workflowStage(): 'input' | 'process' | 'model' | 'world' {
     if (this.resultUrl()) return 'world';
     if (this.busy()) return 'process';
-    if (this.selectedCount() > 0) return 'process';
+    if (this.stepDone(1)) return 'process';
     return 'input';
   }
 
@@ -406,6 +439,8 @@ export class App implements OnDestroy {
 
   protected readonly cameraViews = cameraViews;
   protected readonly files = signal<Record<string, File | undefined>>({});
+  protected readonly stepOneFilterBatch = signal<StepOneFilterBatch | null>(null);
+  protected readonly stepOneFilterBusy = signal(false);
   private readonly updateInputPreview = effect(onCleanup => {
     const file = this.originalFiles()[this.importView()];
     const url = file ? URL.createObjectURL(file) : null;
@@ -459,7 +494,11 @@ export class App implements OnDestroy {
   private appliedRamProfile: RamProfile = 'auto';
 
   protected onStep2MaskReady(event: { view: string; source: File; artifact: StepMaskArtifact | null }): void {
-    if (this.files()[event.view] !== event.source || (this.stepMasks()[event.view] ?? null) === event.artifact) return;
+    const batch = this.stepOneFilterBatch()?.items.find(item => item.id === event.view);
+    if ((this.files()[event.view] ?? batch?.file) !== event.source ||
+        (this.stepMasks()[event.view] ?? null) === event.artifact) return;
+    if (event.artifact && (event.artifact.source !== event.source ||
+        (batch && (batch.width !== event.artifact.width || batch.height !== event.artifact.height)))) return;
     this.stepMasks.update(current => {
       const next = { ...current };
       if (event.artifact) next[event.view] = event.artifact;
@@ -467,6 +506,28 @@ export class App implements OnDestroy {
       return next;
     });
     this.invalidateOutput();
+  }
+
+  protected onStepOneFilterReady(batch: StepOneFilterBatch | null): void {
+    const previous = this.stepOneFilterBatch();
+    if (previous === batch) return;
+    if (previous) {
+      const masks = { ...this.stepMasks() };
+      for (const item of previous.items) delete masks[item.id];
+      this.stepMasks.set(masks);
+    }
+    this.stepOneFilterBatch.set(batch);
+    this.invalidateOutput();
+    if (batch) {
+      const ready = batch.items.filter(item => item.status === 'ready').length;
+      this.status.set(`Step 1 WASM handoff ready: ${batch.items.length}/6 same-size PNG images · ${ready} object masks ready for Step 2.`);
+    } else if (previous) {
+      this.status.set('Filtered batch cleared.');
+    }
+  }
+
+  protected onStepOneFilterBusy(busy: boolean): void {
+    this.stepOneFilterBusy.set(busy);
   }
 
   protected onStep3Ready(event: { view: string; source: File; artifact: SegmentArtifact | null }): void {
@@ -481,6 +542,12 @@ export class App implements OnDestroy {
   }
   private readonly maskRequest = new Map<string, number>();
   protected readonly selectedCount = computed(() => Object.values(this.files()).filter(Boolean).length);
+  protected readonly inputSummary = computed(() => {
+    const count = this.selectedCount();
+    const batch = this.stepOneFilterBatch();
+    const cameras = `${count} camera view${count === 1 ? '' : 's'}`;
+    return batch ? `${count ? cameras + ' · ' : ''}${batch.items.length} batch images` : cameras;
+  });
   protected inputMode: 'single' | 'multi' = 'multi';
   protected processingMode: 'fast' | 'quality' | 'enhanced' = 'fast';
   protected ramProfile: RamProfile = 'auto';
@@ -530,20 +597,31 @@ export class App implements OnDestroy {
     if (this.referencePreviewUrl()) URL.revokeObjectURL(this.referencePreviewUrl()!);
     const file = this.files()[this.referenceViewId];
     this.referencePreviewUrl.set(file ? URL.createObjectURL(file) : null);
-    this.referenceImageSize.set(null);
+    this.referenceImageSize.set(file ? this.viewDims[this.referenceViewId] : null);
     this.referenceStartX = this.referenceStartY = this.referenceEndX = this.referenceEndY = null;
     this.nextReferencePoint = 'start';
   }
 
   protected onReferenceImageLoad(event: Event): void {
     const image = event.target as HTMLImageElement;
+    if (image.src !== this.referencePreviewUrl()) return;
     this.referenceImageSize.set([image.naturalWidth, image.naturalHeight]);
+  }
+
+  private restoreReferencePoints(points: (number | null)[], previous?: [number, number] | null): void {
+    const next = this.viewDims[this.referenceViewId];
+    [this.referenceStartX, this.referenceStartY, this.referenceEndX, this.referenceEndY] =
+      points.map((p, i) => p == null || !previous || !next || previous[i%2] === next[i%2] ? p :
+        Math.min(next[i%2] - 1, Math.round(10 * p * next[i%2] / previous[i%2]) / 10));
+    if (this.referenceStartX != null && this.referenceEndX == null) this.nextReferencePoint = 'end';
   }
 
   protected markReferencePoint(event: MouseEvent): void {
     const image = (event.currentTarget as HTMLElement).querySelector('img');
     if (!image || !image.naturalWidth || !image.naturalHeight) return;
     const rect = image.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    this.invalidateCalibration();
     const x = Math.max(0, Math.min(image.naturalWidth - 1, (event.clientX - rect.left) / rect.width * image.naturalWidth));
     const y = Math.max(0, Math.min(image.naturalHeight - 1, (event.clientY - rect.top) / rect.height * image.naturalHeight));
     if (this.nextReferencePoint === 'start') {
@@ -603,6 +681,7 @@ export class App implements OnDestroy {
       this.viewDims['front'] = dimensions;
       this.pixelCounts.update(current => ({ ...current, front: dimensions[0] * dimensions[1] }));
       this.files.update(current => ({ ...current, front: fitted }));
+      if (this.referenceViewId === 'front') this.refreshReferencePreview();
       this.invalidateOutput();
       this.rawMaskFiles.update(current => { const next = { ...current }; delete next['front']; return next; });
       this.stepMasks.update(current => { const next = { ...current }; delete next['front']; return next; });
@@ -620,6 +699,19 @@ export class App implements OnDestroy {
     await this.importStudioFiles(files);
   }
 
+  protected invalidateCalibration(): void {
+    this.invalidateOutput();
+  }
+
+  protected async assignBatchView(id: string, event: Event): Promise<void> {
+    const select = event.target as HTMLSelectElement;
+    const item = this.stepOneFilterBatch()?.items.find(image => image.id === select.value);
+    select.value = '';
+    if (!item || item.status === 'empty' || this.projectLocked) return;
+    this.importView.set(id);
+    await this.importStudioFiles([item.source], true);
+  }
+
   protected dropStudioFiles(event: DragEvent): void {
     event.preventDefault();
     void this.importStudioFiles(Array.from(event.dataTransfer?.files ?? []));
@@ -630,8 +722,13 @@ export class App implements OnDestroy {
     return dimensions ? dimensions.join(' × ') : '';
   }
 
-  private async importStudioFiles(files: File[]): Promise<void> {
+  private async importStudioFiles(files: File[], stayInWorkbench = false): Promise<void> {
     if (this.projectLocked || !files.length) return;
+    if (files.length === 6 && this.stepOneFilterComponent) {
+      this.selectStudioStep(1);
+      await this.stepOneFilterComponent.processFiles(files);
+      return;
+    }
     const first = this.importView();
     const ids = [first, ...cameraViews.map(view => view.id).filter(id => id !== first && !this.files()[id])];
     if (files.length > ids.length) {
@@ -653,7 +750,7 @@ export class App implements OnDestroy {
       }
       this.invalidateOutput();
       if (this.studioMode() === 'user') this.inputMode = this.selectedCount() === 1 ? 'single' : 'multi';
-      this.openStudioPage('input');
+      if (!stayInWorkbench) this.openStudioPage('input');
       this.status.set(`${this.selectedCount()} object view(s) imported. Original images preserved.`);
     } catch (error) {
       this.status.set(error instanceof Error ? error.message : 'Image import failed.');
@@ -711,7 +808,9 @@ export class App implements OnDestroy {
 
   protected ramPixelSummary(): string {
     const limits = RAM_LIMITS[resolveRamProfile(this.ramProfile)];
-    const currentPixels = Object.values(this.pixelCounts()).reduce((sum, value) => sum + value, 0);
+    const batch = this.stepOneFilterBatch();
+    const currentPixels = Object.values(this.pixelCounts()).reduce((sum, value) => sum + value, 0)
+      + (batch ? batch.width * batch.height * batch.items.length : 0);
     const maxDetail = Math.min((this.processingMode === 'quality' || this.processingMode === 'enhanced') ? 512 : 72, limits.maxDetail);
     const quality = this.processingMode === 'fast' ? 'Fast' : this.processingMode === 'quality' ? 'Quality' : 'Enhanced';
     return `${limits.memoryGiB} GB profile · up to ${limits.maxImagePixels.toLocaleString()} pixels per view · ${limits.maxImageSide}px longest side · ${currentPixels.toLocaleString()} fitted pixels selected · ${quality} detail cap ${maxDetail}`;
@@ -729,7 +828,7 @@ export class App implements OnDestroy {
   }
 
   protected async onRamProfileChange(): Promise<void> {
-    if (this.inputBusy() > 0 || this.profileBusy() || this.webpageImageBusy() || this.cutoutBusy()) {
+    if (this.projectLocked) {
       this.ramProfile = this.appliedRamProfile;
       this.status.set('Finish the current image operation before changing the RAM profile.');
       return;
@@ -767,6 +866,12 @@ export class App implements OnDestroy {
         else delete nextMasks[item.id];
       }
       this.files.set(nextFiles);
+      if (this.referenceViewId) {
+        const previous = this.referenceImageSize();
+        const points = [this.referenceStartX, this.referenceStartY, this.referenceEndX, this.referenceEndY];
+        this.refreshReferencePreview();
+        this.restoreReferencePoints(points, previous);
+      }
       this.maskFiles.set(nextMasks);
       this.pixelCounts.set(nextCounts);
       this.stepMasks.set({});
@@ -881,6 +986,11 @@ export class App implements OnDestroy {
   protected async reconstruct(): Promise<void> {
     if (this.projectLocked) return;
     const selected = cameraViews.filter(view => this.files()[view.id]);
+    if (!selected.length && this.stepOneFilterBatch()) {
+      this.selectStudioStep(1);
+      this.status.set('Assign camera views from your batch to run reconstruction, or open Step 2 to inspect the masks.');
+      return;
+    }
     if ((this.processingMode === 'quality' || this.processingMode === 'enhanced') && this.inputMode === 'multi'
       && (!this.files()['front'] || !this.files()['back'])) {
       this.status.set('Quality/Enhanced Mode needs both front and back images for a complete body texture.');
@@ -1040,6 +1150,7 @@ export class App implements OnDestroy {
     }
   }
   ngOnDestroy(): void {
+    this.restoreJob?.cancel();
     this.requestAbort?.abort();
     this.clearClip();
     if (this.resultUrl()) URL.revokeObjectURL(this.resultUrl()!);

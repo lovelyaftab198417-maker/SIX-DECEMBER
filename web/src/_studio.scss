@@ -274,6 +274,30 @@
 }
 
 /* Workbench panel responsiveness (moved from app.scss to keep component budget) */
+.studio-tools [aria-labelledby="views-title"] {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 22px);
+  overflow-wrap: anywhere;
+  .section-heading, .input-save { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .input-options, .view-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,205px),1fr)); gap: 12px; }
+  .input-options label, .view-card { display: grid; min-width: 0; gap: 7px; grid-template-columns: minmax(0,1fr); }
+  .input-options label { font-weight: 650; font-size: .86rem; }
+  .view-card img { width: 100%; height: 130px; object-fit: contain; }
+  select, input { width: 100%; min-width: 0; max-width: 100%; }
+  select { border: 1px solid var(--line); color: var(--ink); background: white; border-radius: 8px; padding: 9px; }
+  .input-disclosure { margin: 16px 0; padding: 14px 0; border-block: 1px solid var(--line); }
+  summary { cursor: pointer; font-weight: 650; color: var(--header-blue); }
+  .input-feedback, .input-save small { color: var(--muted); font-size: .85rem; }
+  .secondary { white-space: normal; }
+  .web-image-input { grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); }
+}
+.studio-tools .reference-measurement {
+  .reference-image-button { position: relative; }
+  .reference-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  circle, line { stroke: #ff7612; stroke-width: 2px; vector-effect: non-scaling-stroke; fill: #fff; }
+  .settings-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,136px),1fr)); }
+  select, input { min-width: 0; max-width: 100%; }
+}
 @media (max-width: 760px) {
   .action-panel { display: block; }
   .view-grid { grid-template-columns: repeat(2, 1fr); }

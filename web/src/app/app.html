@@ -75,8 +75,8 @@
 
       <section class="studio-flowcards" aria-label="Workflow stages">
         <button type="button" class="studio-flowcard blue" (click)="openStudioPage('input')">
-          <span class="studio-flowcard-dot" [class.lit]="selectedCount() > 0"></span>
-          <strong>Import Image</strong><small>{{ selectedCount() }} view{{ selectedCount() === 1 ? '' : 's' }} selected</small>
+          <span class="studio-flowcard-dot" [class.lit]="selectedCount() > 0 || !!stepOneFilterBatch()"></span>
+          <strong>Import Image</strong><small>{{ inputSummary() }}</small>
         </button>
         <span class="studio-flowcard-arrow" aria-hidden="true">→</span>
         <button type="button" class="studio-flowcard green" (click)="openStudioPage('workbench')">
@@ -176,41 +176,33 @@
           @if (!activeTool()) {
             <div class="studio-unavailable"><h2>{{ currentStep().title }}</h2><p>{{ currentStep().note }}</p></div>
           }
-          @for (revision of [toolsRevision()]; track revision) {
+          @for (revision of [toolsRevision()]; track 'project-' + revision) {
   <section class="panel" aria-labelledby="views-title" [hidden]="activeTool() !== 'views'">
     <div class="section-heading">
       <div>
         <p class="eyebrow">01 · INPUT</p>
         <h2 id="views-title">Object views</h2>
       </div>
-      <strong>{{ selectedCount() }} selected</strong>
+      <strong>{{ inputSummary() }}</strong>
     </div>
-    <p>Step 1 preserves original identity and boundary. Use front, back, left and right references; prompt-generated views are synthetic references.</p>
-    <div class="web-image-input">
-      <label for="webpage-image-url">Image URL from a webpage</label>
-      <input id="webpage-image-url" type="url" [(ngModel)]="webpageImageUrl" placeholder="https://example.com/object.jpg" [disabled]="profileBusy() || inputBusy() > 0" />
-      <button type="button" class="secondary" [disabled]="webpageImageBusy() || !webpageImageUrl.trim()" (click)="importWebpageImage()">{{ webpageImageBusy() ? 'Converting…' : 'Import as PNG' }}</button>
-      <p role="status">{{ webpageImageStatus() }}</p>
-    </div>
-    <div class="person-cutout">
-      <h3>Prepare a person PNG</h3>
-      <p>Optional person-only background removal; existing transparency is preserved. Opaque person images use a model downloaded on first use; your image stays in the browser. Output is resized to fit Fast mode. For Quality mode, use an already transparent original PNG directly in Object views.</p>
-      <label>Person PNG <input type="file" accept="image/png,.png" (change)="onCutoutSource($event)" [disabled]="cutoutBusy() || profileBusy() || inputBusy() > 0" /></label>
-      <button type="button" class="secondary" (click)="prepareCutout()" [disabled]="cutoutBusy() || !cutoutSource()">Remove person background</button>
-      <p role="status">{{ cutoutStatus() }}</p>
-      @if (cutoutUrl()) {
-        <img [src]="cutoutUrl()" alt="Prepared person cutout preview" />
-        <button type="button" class="secondary" (click)="useCutout()" [disabled]="profileBusy() || inputBusy() > 0">Use cutout for Front</button>
-      }
-    </div>
-    <label>Processing path <select [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()"><option value="fast">Fast · silhouette GLB</option><option value="quality">Quality · staged volume and texture</option><option value="enhanced">Enhanced · adaptive surface quality with feature preservation</option></select></label>
-    <label>RAM / pixel profile <select [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="profileBusy() || inputBusy() > 0 || webpageImageBusy() || cutoutBusy()">
+    <p>Import up to four camera views or process six images together.</p>
+    <div class="input-options">
+    <label>Processing path <select [(ngModel)]="processingMode" [disabled]="projectLocked" (ngModelChange)="onProcessingModeChange()"><option value="fast">Fast · silhouette GLB</option><option value="quality">Quality · staged volume and texture</option><option value="enhanced">Enhanced · adaptive surface quality with feature preservation</option></select></label>
+    <label>RAM / pixel profile <select [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="projectLocked">
       <option value="auto">Auto detect</option>
       @for (profile of pixelProfiles; track profile[0]) {
         <option [value]="profile[0]">{{ profile[1].memoryGiB }} GB · {{ profile[1].maxImagePixels / 1000000 }} MP · {{ profile[1].maxImageSide }} px side</option>
       }
     </select></label>
-    <p class="note">{{ ramPixelSummary() }}. RAM profile caps source pixels; Fast, Quality or Enhanced mode selects the geometry detail cap.</p>
+    <label>Reconstruction mode <select [disabled]="projectLocked" [(ngModel)]="inputMode"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
+    </div>
+    <p class="note">{{ ramPixelSummary() }}</p>
+    <app-step-one-wasm-filter [ramProfile]="ramProfile" [disabled]="projectLocked" (batchReady)="onStepOneFilterReady($event)" (busyChange)="onStepOneFilterBusy($event)" />
+    @if (stepOneFilterBatch()) {
+      <button type="button" class="secondary" (click)="selectStudioStep(2)" [disabled]="projectLocked">Open Step 2 · Object Mask</button>
+    }
+    <details class="input-disclosure"><summary>Compare RAM profiles</summary>
+    <div class="ram-scroll" role="region" aria-label="RAM profile comparison" tabindex="0">
     <table class="ram-table">
       <thead><tr><th>RAM</th><th>Volume grid X×Y×Z</th><th>Ratio</th><th>Voxels</th><th>Image px / view</th><th>Max side</th><th>Vol budget</th></tr></thead>
       <tbody>@for (row of ramProfileRows; track row.key) {
@@ -219,11 +211,23 @@
           <td>{{ row.limits.maxImageSide }} px</td><td>{{ row.limits.volumeBudgetMiB }} MiB</td></tr>
       }</tbody>
     </table>
-    <label>Reconstruction mode <select [(ngModel)]="inputMode"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
+    </div>
+    </details>
+    <h3>Camera views</h3>
+    <p>Choose each known direction. A batch stays separate until you assign a camera view.</p>
     <div class="view-grid">
       @for (view of cameraViews; track view.id) {
         <div class="view-card">
           <span class="camera">{{ view.label }}</span>
+          @if (viewThumbs()[view.id]; as thumb) { <img [src]="thumb" [alt]="view.label + ' camera view'" /> }
+          @if (stepOneFilterBatch(); as batch) {
+            <select [attr.aria-label]="'Assign batch image to ' + view.label" [disabled]="projectLocked" (change)="assignBatchView(view.id, $event)">
+              <option value="">Assign from batch…</option>
+              @for (item of batch.items; track item.id) {
+                <option [value]="item.id" [disabled]="item.status === 'empty'">{{ item.index }} · {{ item.source.name }}</option>
+              }
+            </select>
+          }
           <span class="file-name">{{ files()[view.id]?.name || 'Choose PNG, JPG or WebP' }}{{ pixelCounts()[view.id] ? ' · ' + pixelCounts()[view.id].toLocaleString() + ' px' : '' }}</span>
           <button type="button" class="secondary" (click)="importView.set(view.id); sourcePicker.click()" [disabled]="projectLocked">Choose {{ view.label }} image</button>
           @if (processingMode === 'quality' || processingMode === 'enhanced') {
@@ -233,18 +237,84 @@
         </div>
       }
     </div>
+    @if (activeTool() === 'views') { <ng-container [ngTemplateOutlet]="referenceControls" /> }
+    <details class="input-disclosure"><summary>Import from a URL or prepare a person cutout</summary>
+    <div class="web-image-input">
+      <label for="webpage-image-url">Image URL from a webpage</label>
+      <input id="webpage-image-url" type="url" [(ngModel)]="webpageImageUrl" placeholder="https://example.com/object.jpg" [disabled]="projectLocked" />
+      <button type="button" class="secondary" [disabled]="projectLocked || !webpageImageUrl.trim()" (click)="importWebpageImage()">{{ webpageImageBusy() ? 'Converting…' : 'Import as PNG' }}</button>
+      <p role="status">{{ webpageImageStatus() }}</p>
+    </div>
+    <div class="person-cutout">
+      <h3>Prepare a person PNG</h3>
+      <p>Optional person-only background removal; existing transparency is preserved. Opaque person images use a model downloaded on first use; your image stays in the browser. Output is resized to fit Fast mode. For Quality mode, use an already transparent original PNG directly in Object views.</p>
+      <label>Person PNG <input type="file" accept="image/png,.png" (change)="onCutoutSource($event)" [disabled]="projectLocked" /></label>
+      <button type="button" class="secondary" (click)="prepareCutout()" [disabled]="projectLocked || !cutoutSource()">Remove person background</button>
+      <p role="status">{{ cutoutStatus() }}</p>
+      @if (cutoutUrl()) {
+        <img [src]="cutoutUrl()" alt="Prepared person cutout preview" />
+        <button type="button" class="secondary" (click)="useCutout()" [disabled]="projectLocked">Use cutout for Front</button>
+      }
+    </div>
+    </details>
+    <div class="input-save">
+      <button type="button" class="secondary" [disabled]="projectLocked || (!selectedCount() && !stepOneFilterBatch())" (click)="saveProject()">Save input project</button>
+      <small>Includes original images, camera masks and settings. Reopen the JSON with Projects.</small>
+    </div>
+    <p role="status" class="input-feedback">{{ status() }}</p>
   </section>
 
-  <div [hidden]="activeTool() !== 'mask'"><app-object-mask-workbench [sourceFiles]="files()" [ramProfile]="ramProfile" (maskReady)="onStep2MaskReady($event)" /></div>
+  <div [hidden]="activeTool() !== 'mask'"><app-object-mask-workbench [sourceFiles]="files()" [filteredBatch]="stepOneFilterBatch()?.items ?? []" [ramProfile]="ramProfile" (maskReady)="onStep2MaskReady($event)" /></div>
   <div [hidden]="activeTool() !== 'segment'"><app-object-segmentation-workbench [sourceFiles]="files()" [sourceMasks]="segmentationMasks()" [stepMasks]="stepMasks()" (segmentsReady)="onStep3Ready($event)" /></div>
   <div [hidden]="activeTool() !== 'boundary'"><app-object-boundary-workbench [sourceFiles]="files()" [sourceMasks]="segmentationMasks()" [segmentArtifacts]="currentSegments()" /></div>
-  @for (revision of [derivedRevision()]; track revision) {
+  <!-- A revision change must discard worker state and downloads from the previous inputs. -->
+  @for (revision of [derivedRevision()]; track 'derived-' + revision) {
   <div [hidden]="activeTool() !== 'depth'"><app-object-depth-workbench /></div>
   <div [hidden]="activeTool() !== 'volume'"><app-object-volume-workbench [ramProfile]="ramProfile" /></div>
   <div [hidden]="activeTool() !== 'geometry'"><app-object-geometry-workbench [ramProfile]="ramProfile" /></div>
   <div [hidden]="activeTool() !== 'uv'"><app-object-uv-workbench [ramProfile]="ramProfile" /></div>
   }
 
+  <ng-template #referenceControls>
+    <div class="reference-measurement">
+      <h3>Known reference length (optional)</h3>
+      <p class="note">For an aligned orthographic image, mark both ends of a known length. This measurement applies to assigned camera views during GLB reconstruction.</p>
+      <label>Reference image
+        <select [(ngModel)]="referenceViewId" (ngModelChange)="refreshReferencePreview(); invalidateCalibration()" [disabled]="projectLocked">
+          <option value="">No metric reference</option>
+          @for (view of cameraViews; track view.id) {
+            @if (files()[view.id]) { <option [value]="view.id">{{ view.label }} · {{ files()[view.id]?.name }}</option> }
+          }
+        </select>
+      </label>
+      @if (referencePreviewUrl()) {
+        <button type="button" class="reference-image-button" (click)="markReferencePoint($event)" aria-label="Mark start and end points on reference image">
+          @if (referenceImageSize(); as dims) {
+            <svg class="reference-overlay" [attr.viewBox]="'0 0 ' + dims.join(' ')" aria-hidden="true">
+              @if (referenceStartX != null && referenceStartY != null) {
+                @if (referenceEndX != null && referenceEndY != null) {
+                  <line [attr.x1]="referenceStartX" [attr.y1]="referenceStartY" [attr.x2]="referenceEndX" [attr.y2]="referenceEndY" />
+                  <circle [attr.cx]="referenceEndX" [attr.cy]="referenceEndY" [attr.r]="dims[1] / 70" />
+                }
+                <circle [attr.cx]="referenceStartX" [attr.cy]="referenceStartY" [attr.r]="dims[1] / 70" />
+              }
+            </svg>
+          }
+          <img [src]="referencePreviewUrl()" (load)="onReferenceImageLoad($event)" alt="Selected source image for marking known length" />
+        </button>
+        <p class="note">Click once for the start and again for the end. Pixel coordinates can also be edited below.</p>
+        <div class="settings-grid" (change)="invalidateCalibration()">
+          <label>Start X (px) <input type="number" min="0" step="0.1" [(ngModel)]="referenceStartX" /></label>
+          <label>Start Y (px) <input type="number" min="0" step="0.1" [(ngModel)]="referenceStartY" /></label>
+          <label>End X (px) <input type="number" min="0" step="0.1" [(ngModel)]="referenceEndX" /></label>
+          <label>End Y (px) <input type="number" min="0" step="0.1" [(ngModel)]="referenceEndY" /></label>
+          <label>Known length (m) <input type="number" min="0.000001" step="any" [(ngModel)]="referenceLengthMetres" /></label>
+          <label>Uncertainty (m, optional) <input type="number" min="0" step="any" [(ngModel)]="referenceUncertaintyMetres" /></label>
+        </div>
+        @if (referenceImageSize()) { <p class="note">Source image: {{ referenceImageSize()![0] }} × {{ referenceImageSize()![1] }} px</p> }
+      }
+    </div>
+  </ng-template>
   <section class="panel" aria-labelledby="settings-title" [hidden]="activeTool() !== 'settings'">
     <div class="section-heading">
       <div>
@@ -265,33 +335,7 @@
       <label>Studio light <input type="number" min="0" max="4" step="0.05" [(ngModel)]="studioLightIntensity" /></label>
       <label>Exposure <input type="number" min="-5" max="5" step="0.1" [(ngModel)]="exposure" /></label>
     </div>
-    <div class="reference-measurement">
-      <h3>Known reference length (optional)</h3>
-      <p class="note">For an aligned orthographic image, mark both ends of a known length. The GLB will use metres. Without a reference, dimensions remain normalized.</p>
-      <label>Reference image
-        <select [(ngModel)]="referenceViewId" (ngModelChange)="refreshReferencePreview()">
-          <option value="">No metric reference</option>
-          @for (view of cameraViews; track view.id) {
-            @if (files()[view.id]) { <option [value]="view.id">{{ view.label }} · {{ files()[view.id]?.name }}</option> }
-          }
-        </select>
-      </label>
-      @if (referencePreviewUrl()) {
-        <button type="button" class="reference-image-button" (click)="markReferencePoint($event)" aria-label="Mark start and end points on reference image">
-          <img [src]="referencePreviewUrl()" (load)="onReferenceImageLoad($event)" alt="Selected source image for marking known length" />
-        </button>
-        <p class="note">Click once for the start and again for the end. Pixel coordinates can also be edited below.</p>
-        <div class="settings-grid">
-          <label>Start X (px) <input type="number" min="0" step="0.1" [(ngModel)]="referenceStartX" /></label>
-          <label>Start Y (px) <input type="number" min="0" step="0.1" [(ngModel)]="referenceStartY" /></label>
-          <label>End X (px) <input type="number" min="0" step="0.1" [(ngModel)]="referenceEndX" /></label>
-          <label>End Y (px) <input type="number" min="0" step="0.1" [(ngModel)]="referenceEndY" /></label>
-          <label>Known length (m) <input type="number" min="0.000001" step="any" [(ngModel)]="referenceLengthMetres" /></label>
-          <label>Uncertainty (m, optional) <input type="number" min="0" step="any" [(ngModel)]="referenceUncertaintyMetres" /></label>
-        </div>
-        @if (referenceImageSize()) { <p class="note">Source image: {{ referenceImageSize()![0] }} × {{ referenceImageSize()![1] }} px</p> }
-      }
-    </div>
+    @if (activeTool() === 'settings') { <ng-container [ngTemplateOutlet]="referenceControls" /> }
     <p class="note">Image-only silhouettes constrain the outline. Hidden surfaces and depth remain inferred. Measured 3D observations can be supplied through the Rust API.</p>
   </section>
 
@@ -386,16 +430,22 @@
         <button type="button" [attr.aria-pressed]="rightTab() === 'controls'" (click)="rightTab.set('controls')">Step Controls</button>
         <button type="button" [attr.aria-pressed]="rightTab() === 'settings'" (click)="rightTab.set('settings')">Pipeline Settings</button>
       </div>
+      <ng-template #qualityControls>
+          <label>RAM profile <select [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="projectLocked">
+            <option value="auto">Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option>
+          </select></label>
+          <label>Processing mode <select [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()" [disabled]="projectLocked">
+            <option value="fast">Fast</option><option value="quality">Quality</option><option value="enhanced">Enhanced</option>
+          </select></label>
+          <label>Input mode <select [(ngModel)]="inputMode" [disabled]="projectLocked"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
+          <p>{{ ramPixelSummary() }}</p>
+          <dl>@if (stepOneFilterBatch(); as batch) { <div><dt>Batch images</dt><dd>{{ batch.items.length }}</dd></div> }<div><dt>Assigned views</dt><dd>{{ selectedCount() }} / {{ cameraViews.length }}</dd></div><div><dt>Generated GLB</dt><dd>{{ resultUrl() ? 'Available' : 'None' }}</dd></div></dl>
+      </ng-template>
       @if (rightTab() === 'controls') {
         <section class="studio-card">
           <div class="studio-card-label">STEP {{ activeStep().toString().padStart(2, '0') }} / 13 · {{ stepStatus(activeStep()) }}</div>
           <h2>{{ currentStep().title }}</h2>
           <p>{{ currentStep().note }}</p>
-          @if (activeStep() === 1) {
-            <label>Processing path <select [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()"><option value="fast">Fast · silhouette GLB</option><option value="quality">Quality · staged volume and texture</option><option value="enhanced">Enhanced · adaptive surface quality</option></select></label>
-            <label>RAM profile <select [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="projectLocked"><option value="auto">Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option></select></label>
-            <label>Input mode <select [(ngModel)]="inputMode" [disabled]="projectLocked"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
-          }
           @if (activeStep() === 12) {
             <div class="studio-mini-grid">
               <label>Width X <input type="number" min="0.01" max="1000" step="0.1" [(ngModel)]="width" /></label>
@@ -441,15 +491,7 @@
         </section>
         <section class="studio-card">
           <div class="studio-card-label">OBJECT &amp; QUALITY</div>
-          <label>RAM profile <select [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="projectLocked">
-            <option value="auto">Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option>
-          </select></label>
-          <label>Processing mode <select [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()" [disabled]="projectLocked">
-            <option value="fast">Fast</option><option value="quality">Quality</option><option value="enhanced">Enhanced</option>
-          </select></label>
-          <label>Input mode <select [(ngModel)]="inputMode" [disabled]="projectLocked"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
-          <p>{{ ramPixelSummary() }}</p>
-          <dl><div><dt>Source views</dt><dd>{{ selectedCount() }} / {{ cameraViews.length }}</dd></div><div><dt>Generated GLB</dt><dd>{{ resultUrl() ? 'Available' : 'None' }}</dd></div></dl>
+          <ng-container [ngTemplateOutlet]="qualityControls" />
         </section>
         @if (studioPage() === 'model') {
           <section class="studio-card">
@@ -463,15 +505,7 @@
         <section class="studio-card" id="studio-settings">
           <div class="studio-card-label">PROJECT SETTINGS</div>
           <label>Project name <input type="text" maxlength="80" [ngModel]="projectName()" (ngModelChange)="projectName.set($event)" (blur)="projectName.set(projectName().trim() || 'Untitled project')" /></label>
-          <label>RAM profile <select [(ngModel)]="ramProfile" (ngModelChange)="onRamProfileChange()" [disabled]="projectLocked">
-            <option value="auto">Auto</option><option value="2gb">2 GB</option><option value="4gb">4 GB</option><option value="8gb">8 GB</option><option value="16gb">16 GB</option><option value="32gb">32 GB</option>
-          </select></label>
-          <label>Processing mode <select [(ngModel)]="processingMode" (ngModelChange)="onProcessingModeChange()" [disabled]="projectLocked">
-            <option value="fast">Fast</option><option value="quality">Quality</option><option value="enhanced">Enhanced</option>
-          </select></label>
-          <label>Input mode <select [(ngModel)]="inputMode" [disabled]="projectLocked"><option value="single">Single view</option><option value="multi">Multi view</option></select></label>
-          <p>{{ ramPixelSummary() }}</p>
-          <dl><div><dt>Source views</dt><dd>{{ selectedCount() }} / {{ cameraViews.length }}</dd></div><div><dt>Generated GLB</dt><dd>{{ resultUrl() ? 'Available' : 'None' }}</dd></div></dl>
+          <ng-container [ngTemplateOutlet]="qualityControls" />
           <div class="studio-card-actions">
             <button type="button" class="studio-outline" (click)="selectStudioStep(12)">Object settings <span aria-hidden="true">↗</span></button>
             <button type="button" class="studio-outline" (click)="selectStudioStep(13)">Final output <span aria-hidden="true">↗</span></button>
@@ -486,7 +520,7 @@
   <footer class="studio-footer">
     <span class="studio-footer-object">
       @if (inputPreview()) { <img [src]="inputPreview()" [alt]="''" /> }
-      <span class="studio-footer-file" [title]="currentFileName()">{{ currentFileName() || 'No object' }}<small>{{ originalDimensions() }}{{ originalDimensions() && currentFileType() ? ' · ' : '' }}{{ currentFileType() }}{{ sourceChannels()[importView()] ? ' · ' + sourceChannels()[importView()] : '' }}</small></span>
+      <span class="studio-footer-file" [title]="currentFileName()">{{ currentFileName() || (stepOneFilterBatch() || selectedCount() ? inputSummary() : 'No object') }}<small>{{ originalDimensions() }}{{ originalDimensions() && currentFileType() ? ' · ' : '' }}{{ currentFileType() }}{{ sourceChannels()[importView()] ? ' · ' + sourceChannels()[importView()] : '' }}</small></span>
     </span>
     <span class="studio-footer-step">{{ statusBarStep() }}</span>
     <span class="studio-footer-progress"><span>{{ pipelineProgress().percent }}%</span><progress [value]="pipelineProgress().percent" max="100" aria-label="Overall pipeline progress"></progress></span>
